@@ -2312,7 +2312,7 @@ async function roomPullState(){if(!room||isKeeperRoom())return;try{const s=await
   const j=JSON.stringify(s);if(j==lastGot)return;lastGot=j;
   const ns={...s.S,id:String(s.sid),_room:1};const i=list.findIndex(x=>x.id==ns.id);if(i>=0)list[i]=ns;else list.push(ns);
   if(S.id!=ns.id){renderAll();const sel=$('scSel'),k=list.indexOf(ns);if(sel&&k>=0){sel.value=k;sel.dispatchEvent(new Event('change'))}room.last=0;roomSave();setTimeout(roomPull,0)}else S=ns;
-  for(const k of RSH)if(s.st&&k in s.st&&s.st[k]!=null)st[k]=s.st[k];st.extra=Array.isArray(s.st?.extra)?s.st.extra:[];
+  for(const k of RSH)if(s.st&&k in s.st){if(s.st[k]==null&&(k=='rp'||k=='rc'||k=='chans'))continue;st[k]=s.st[k]}st.extra=Array.isArray(s.st?.extra)?s.st.extra:[];
   save();renderAll();if(fvOn)fvStage()}catch(e){roomMark('bad',e)}}
 setInterval(()=>{if(room&&isKeeperRoom()&&!document.hidden)roomPushState()},1500);
 setInterval(()=>{if(room&&!isKeeperRoom()&&!document.hidden)roomPullState()},15000);
