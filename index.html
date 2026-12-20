@@ -729,6 +729,22 @@ body:not(.keeper) #chgBtn{display:none}
 .qDlg .qB{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
 .qDlg button{font:inherit;font-size:14px;font-weight:600;padding:7px 16px;border-radius:8px;border:1px solid var(--line);background:transparent;color:inherit;cursor:pointer}
 .qDlg button.ok{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.roomB{font:inherit;font-size:13px;font-weight:600;padding:6px 12px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.roomB.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.roomB.bad{background:#c0392b;border-color:#c0392b;color:#fff}
+.roomD{width:min(92vw,420px)}
+.roomD label{margin-top:10px}
+.roomD label span{width:4.5em;flex:none}
+.roomD hr{border:0;border-top:1px solid var(--line);margin:16px 0 6px}
+.roomD h3 .rc{font-family:ui-monospace,monospace;letter-spacing:.04em}
+.roomD h4{margin:16px 0 6px;font-size:14px}
+.rN{font-size:13px;color:var(--sub);margin:6px 0;line-height:1.5}
+.rE{font-size:13px;color:#c0392b;min-height:1em;margin:8px 0 0}
+.rM{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.rM li{display:flex;align-items:center;gap:8px;font-size:14px}
+.rM img{width:26px;height:26px;border-radius:50%;object-fit:cover}
+.roomD details{margin-top:12px;font-size:13px}
+.roomD input[type=file]{font-size:13px;border:0;padding:0}
 .mcBar{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;align-items:center}
 .mcBar button{all:unset;cursor:pointer;font-size:12px;line-height:1.4;padding:3px 9px;border:1px solid var(--line);border-radius:4px;background:var(--pane);color:var(--ink);white-space:nowrap}
 .mcBar button:hover{border-color:var(--ink)}.mcBar button:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
@@ -1213,7 +1229,7 @@ const edB=c=>(keeper()||c.t=='pc'||(c.t=='em'&&c.n==pc.name)||(c.t=='ooc'&&!keep
 function chatEdit(row){const i=+row.dataset.ci,c=st.chat[i];if(!c||row.querySelector('.mEdBox'))return;
   if(!row.classList.contains('m'))row.innerHTML='';const ta=document.createElement('textarea');ta.className='mEdBox';ta.value=c.x||'';ta.rows=1;row.classList.add('editing');row.append(ta);
   const fit=()=>{ta.style.height='auto';ta.style.height=ta.scrollHeight+2+'px'};fit();ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length);
-  let done=false;const fin=ok=>{if(done)return;done=true;const v=ta.value.trim();if(ok&&v&&v!==c.x){c.x=v;save()}renderChat();if(fvOn)fvStage()};
+  let done=false;const fin=ok=>{if(done)return;done=true;const v=ta.value.trim();if(ok&&v&&v!==c.x){c.x=v;save();try{roomEdit(c)}catch(e){}}renderChat();if(fvOn)fvStage()};
   ta.addEventListener('input',fit);ta.addEventListener('keydown',e=>{if(e.key=='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();fin(true)}else if(e.key=='Escape'){e.preventDefault();fin(false)}});ta.addEventListener('blur',()=>fin(true))}
 function renderChat(){renderChans();const L=$('chatLog');const cs=(st.chat||[]).filter(c=>(c.ch||(c.t=='ooc'?'ooc':'main'))==chatCh);const atBottom=L.parentElement.scrollHeight-L.parentElement.scrollTop-L.parentElement.clientHeight<60;
   let prev=null;
@@ -2202,6 +2218,87 @@ renderMemo();
 window.claude?.use?.('db').then(async d=>{db=d;if(!d)return;
   try{const q=await d.collection('scenarios').get();let add=false;for(const doc of q.docs){try{const s=JSON.parse(doc.data().data);if(s?.id&&s.chapters?.length&&!list.find(x=>x.id==s.id)){list.push(s);add=true}}catch(e){}}if(add)renderAll()}catch(e){}
 }).catch(()=>{});
+/* ---------- 방(Supabase) : 방 코드 + 닉네임으로 친구와 실시간 채팅 ---------- */
+/* 주소와 공개용 키는 여기 한 곳에만 둔다. 다른 프로젝트로 옮길 때 이 두 줄만 바꾸면 된다. */
+const SB_URL='https://duvhlvfbozhorvkwfutr.supabase.co',SB_KEY='sb_publishable_qTu_BV8z8TPam8-og4bjhw_QvP8_S4r';
+const SB_LIB='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js';
+let room=ls.get('trpg-room',null),sb=null,rch=null,pulling=false,pullAgain=false;
+const inArtifact=()=>/claude\.ai$|claudeusercontent|claude\.site/.test(location.hostname)||location.origin=='null';
+function sbLoad(){if(sb)return Promise.resolve(sb);if(window.__sbMock)return Promise.resolve(sb=window.__sbMock);
+  return new Promise((ok,no)=>{if(window.supabase)return ok(sb=window.supabase.createClient(SB_URL,SB_KEY,{db:{schema:'trpg'}}));
+    const s=document.createElement('script');s.src=SB_LIB;s.onload=()=>{try{ok(sb=window.supabase.createClient(SB_URL,SB_KEY,{db:{schema:'trpg'}}))}catch(e){no(e)}};s.onerror=()=>no(new Error('lib'));document.head.append(s)})}
+const rpc=async(fn,args)=>{const c=await sbLoad();const {data,error}=await c.rpc(fn,args);if(error)throw error;return data};
+const isKeeperRoom=()=>!!(room&&room.keeper);
+const roomSave=()=>ls.set('trpg-room',room);
+function roomBody(c){const b={};for(const [k,v] of Object.entries(c))if(!['at','k','_r','_id','_ed'].includes(k))b[k]=v;b.chn=chName(c.ch||'main');return b}
+async function roomPost(c){if(!room||c._r)return;try{if(c.gm&&!isKeeperRoom())return;
+  const id=await rpc('post_message',{p_code:room.code,p_k:c.k,p_body:roomBody(c),p_gm:!!c.gm,p_keeper:room.keeper||null});
+  if(id&&id>(room.last||0)){/* 내 메시지 번호는 기억만, 다시 받지 않게 */}roomPing();roomMark('ok')}catch(e){roomMark('bad',e)}}
+async function roomEdit(c){if(!room||!c.k)return;try{await rpc('edit_message',{p_code:room.code,p_k:c.k,p_body:roomBody(c),p_keeper:room.keeper||null});roomPing()}catch(e){roomMark('bad',e)}}
+async function roomAvatar(c){if(!room||c._r||!c.a||!st.avs?.[c.a])return;try{await rpc('put_avatar',{p_code:room.code,p_hash:c.a,p_data:st.avs[c.a]});await roomEdit(c)}catch(e){roomMark('bad',e)}}
+function roomPing(){try{rch?.send({type:'broadcast',event:'ping',payload:{}})}catch(e){}}
+async function roomPull(){if(!room)return;if(pulling){pullAgain=true;return}pulling=true;
+  try{let got=0;st.chat=st.chat||[];for(let n=0;n<20;n++){const rows=await rpc('get_messages',{p_code:room.code,p_after:room.last||0,p_keeper:room.keeper||null})||[];if(!rows.length)break;
+      st.chat=st.chat||[];const need=new Set();
+      for(const r of rows){const b=r.body||{};const at=Date.parse(r.at)||Date.now();let m=st.chat.find(x=>x.k==r.k);
+        if(m){if(r.edited_at){for(const [k,v] of Object.entries(b))if(k!='chn')m[k]=v}}
+        else{m={...b,k:r.k,at,_r:1};delete m.chn;if(m.gm&&!r.gm)delete m.gm;st.chat.push(m);got++}
+        if(b.ch&&!chans().find(x=>x.id==b.ch))st.chans.push({id:b.ch,n:String(b.chn||'탭').slice(0,12)});
+        if(m.a&&!st.avs?.[m.a])need.add(m.a);room.last=Math.max(room.last||0,r.id)}
+      if(need.size){const av=await rpc('get_avatars',{p_code:room.code,p_hashes:[...need]})||[];st.avs=st.avs||{};for(const a of av)if(/^data:image\//.test(a.data))st.avs[a.hash]=a.data}
+      if(rows.length<500)break}
+    /* 고친 메시지도 받으려고 최근 것은 가끔 다시 훑는다 */
+    st.chat.sort((a,b)=>a.at-b.at);st.chat=st.chat.slice(-300);roomSave();save();renderChat();if(fvOn)fvStage();roomMark('ok')}
+  catch(e){roomMark('bad',e)}finally{pulling=false;if(pullAgain){pullAgain=false;roomPull()}}}
+async function roomEdits(){if(!room)return;try{const rows=await rpc('get_messages',{p_code:room.code,p_after:Math.max(0,(room.last||0)-60),p_keeper:room.keeper||null})||[];let ch=false;
+  for(const r of rows){if(!r.edited_at)continue;const m=(st.chat||[]).find(x=>x.k==r.k);if(m&&m._ed!=r.edited_at){for(const [k,v] of Object.entries(r.body||{}))if(k!='chn')m[k]=v;m._ed=r.edited_at;ch=true}}
+  if(ch){save();renderChat();if(fvOn)fvStage()}}catch(e){}}
+async function roomConnect(){if(!room)return;try{const c=await sbLoad();if(rch){try{c.removeChannel(rch)}catch(e){}}
+  rch=c.channel('trpg-'+room.code,{config:{broadcast:{self:false}}});rch.on('broadcast',{event:'ping'},()=>{roomPull();roomEdits()}).subscribe();
+  await roomPull()}catch(e){roomMark('bad',e)}}
+let roomErr='';function roomMark(s,e){if(s=='bad')console.warn('방 연결:',e&&(e.stack||e.message||e));roomErr=s=='bad'?(e?.message||String(e||'')):'';renderRoomBtn()}
+setInterval(()=>{if(room&&!document.hidden){roomPull();roomEdits()}},15000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&room)roomPull()});
+/* 채팅을 보낼 때·그림이 붙을 때·고칠 때 방으로도 보낸다 */
+{const _p=chatPush;chatPush=function(c){_p(c);roomPost(c)}}
+{const _s=snapAv;snapAv=async function(c,q){const r=await _s(c,q);if(r&&room&&!c._r)roomAvatar(c);return r}}
+/* 키퍼 모드: 방에 있으면 키퍼 키가 있는 사람만 */
+function roomKeeperLock(){const t=$('kp').closest('.tog');const lock=room&&!isKeeperRoom();t.style.display=lock?'none':'';if(lock&&keeper())$('kp').click()}
+/* 머리줄 버튼 */
+{const t=document.querySelector('header .tog');const w=document.createElement('div');w.className='roomW';w.innerHTML='<button type="button" class="roomB" id="roomB"></button>';t.before(w)}
+function renderRoomBtn(){const b=$('roomB');if(!b)return;b.textContent=room?'방 '+room.code+(roomErr?' · 연결 안 됨':''):'방 만들기 · 입장';b.classList.toggle('on',!!room);b.classList.toggle('bad',!!roomErr)}
+const RWORDS=['MOON','FOG','ROSE','RAVEN','OWL','TIDE','ASH','LAMP','SALT','BELL','MOTH','RAIN'];
+const rnd=n=>{const a=new Uint8Array(n);crypto.getRandomValues(a);return a};
+const newCode=()=>RWORDS[rnd(1)[0]%RWORDS.length]+'-'+String(1000+((rnd(2)[0]<<8|rnd(2)[1])%9000));
+const newSecret=()=>[...rnd(24)].map(x=>'abcdefghijkmnpqrstuvwxyz23456789'[x%32]).join('');
+async function shrinkImg(file,S=160){return new Promise(ok=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d'),w=im.naturalWidth,h=im.naturalHeight,k=Math.min(w,h);g.drawImage(im,(w-k)/2,0,k,k,0,0,S,S);URL.revokeObjectURL(im.src);ok(c.toDataURL('image/webp',.85))};im.onerror=()=>ok(null);im.src=URL.createObjectURL(file)})}
+function roomDlg(){const d=document.createElement('dialog');d.className='qDlg roomD';const x=()=>d.close();
+  if(inArtifact()&&!window.__sbMock){d.innerHTML='<h3>방</h3><p class="rN">친구와 같이 쓰는 방은 GitHub 주소에서 열어야 돼요. 이 화면은 Claude 안이라 바깥 서버에 연결할 수 없어요.</p><p class="rN"><a href="https://dptj0423-netizen.github.io/trpg-session/" target="_blank" rel="noopener">https://dptj0423-netizen.github.io/trpg-session/</a></p><div class="qB"><button type="button" class="ok">닫기</button></div>';d.querySelector('.ok').onclick=x}
+  else if(room){d.innerHTML=`<h3>방 <span class="rc"></span></h3><p class="rN">이 방 코드를 친구에게 알려주면 같은 주소에서 입장할 수 있어요.</p><div class="qB" style="justify-content:flex-start;margin-top:0"><button type="button" data-a="code">방 코드 복사</button>${isKeeperRoom()?'<button type="button" data-a="kk">키퍼 키 복사</button>':''}</div>${isKeeperRoom()?'<p class="rN">키퍼 키는 다른 기기에서 키퍼로 들어갈 때만 써요. 친구에게 주지 마세요.</p>':''}<h4>참가자</h4><ul class="rM"><li class="rN">불러오는 중…</li></ul><p class="rE"></p><div class="qB"><button type="button" data-a="out">방 나가기</button><button type="button" class="ok">닫기</button></div>`;
+    d.querySelector('.rc').textContent=room.code;d.querySelector('.ok').onclick=x;
+    d.addEventListener('click',async e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(!a)return;
+      if(a=='code'){try{await navigator.clipboard.writeText(room.code);e.target.textContent='복사했어요'}catch(er){}}
+      if(a=='kk'){try{await navigator.clipboard.writeText('KEEPER '+room.code+' '+room.keeper);e.target.textContent='복사했어요'}catch(er){}}
+      if(a=='out'){room=null;ls.set('trpg-room',null);try{rch&&sb.removeChannel(rch)}catch(er){}rch=null;roomErr='';renderRoomBtn();roomKeeperLock();x()}});
+    rpc('list_members',{p_code:room.code}).then(ms=>{const ul=d.querySelector('.rM');ul.innerHTML='';for(const m of ms||[]){const li=document.createElement('li');if(m.avatar&&/^data:image\//.test(m.avatar)){const i=document.createElement('img');i.src=m.avatar;i.alt='';li.append(i)}li.append(document.createTextNode(m.nick+(m.id==room.member?' (나)':'')));ul.append(li)}}).catch(er=>{d.querySelector('.rM').innerHTML='';d.querySelector('.rE').textContent='참가자를 못 불러왔어요: '+(er.message||er)})}
+  else{d.innerHTML=`<h3>방 만들기 · 입장</h3><label><span>닉네임</span><input id="rNick" maxlength="24" autocomplete="nickname"></label><label><span>사진</span><input id="rPic" type="file" accept="image/*"></label><p class="rN">사진은 작게 줄여서 저장해요. 안 넣어도 돼요.</p><hr><label><span>방 코드</span><input id="rCode" placeholder="예: MOON-4821" autocapitalize="characters"></label><div class="qB" style="margin-top:10px"><button type="button" class="ok" data-a="join">입장하기</button></div><hr><p class="rN">키퍼라면 방을 새로 만들어요. 만든 사람이 키퍼가 돼요.</p><div class="qB" style="margin-top:6px"><button type="button" data-a="make">새 방 만들기</button></div><details><summary>다른 기기에서 키퍼로 들어가기</summary><label><span>키퍼 키</span><input id="rKK" placeholder="KEEPER MOON-4821 …"></label><div class="qB" style="margin-top:8px"><button type="button" data-a="kk">키퍼로 입장</button></div></details><p class="rE" aria-live="polite"></p><div class="qB"><button type="button" class="no">닫기</button></div>`;
+    d.querySelector('.no').onclick=x;const er=t=>d.querySelector('.rE').textContent=t;
+    d.querySelector('#rNick').value=ls.get('trpg-nick','')||'';
+    d.addEventListener('click',async e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(!a)return;const nick=d.querySelector('#rNick').value.trim();
+      if(!nick){er('닉네임을 먼저 적어줘요.');return}ls.set('trpg-nick',nick);
+      const f=d.querySelector('#rPic').files[0];const pic=f?await shrinkImg(f):null;
+      let code,keeperKey=null;
+      if(a=='join'){code=d.querySelector('#rCode').value.trim().toUpperCase();if(!/^[A-Z0-9-]{4,24}$/.test(code)){er('방 코드를 확인해줘요. 예: MOON-4821');return}}
+      if(a=='kk'){const m=d.querySelector('#rKK').value.trim().match(/^KEEPER\s+([A-Z0-9-]{4,24})\s+(\S{16,})$/i);if(!m){er('키퍼 키 모양이 아니에요. 복사한 그대로 붙여넣어줘요.');return}code=m[1].toUpperCase();keeperKey=m[2]}
+      e.target.disabled=true;er('연결하는 중…');
+      try{if(a=='make'){for(let i=0;i<5;i++){code=newCode();keeperKey=newSecret();try{await rpc('create_room',{p_code:code,p_keeper:keeperKey});break}catch(x2){if(i==4)throw x2}}}
+        if(a=='kk'&&!await rpc('check_keeper',{p_code:code,p_keeper:keeperKey})){er('키퍼 키가 맞지 않아요.');e.target.disabled=false;return}
+        const id=await rpc('join_room',{p_code:code,p_nick:nick,p_avatar:pic,p_member:null});if(!id){er('그런 방이 없어요. 코드를 확인해줘요.');e.target.disabled=false;return}
+        room={code,member:id,nick,keeper:keeperKey,last:0};roomSave();renderRoomBtn();roomKeeperLock();if(keeperKey&&!keeper())$('kp').click();x();roomConnect()}
+      catch(x2){er('연결하지 못했어요: '+(x2.message||x2));e.target.disabled=false}})}
+  d.addEventListener('close',()=>d.remove());document.body.append(d);d.showModal()}
+document.addEventListener('click',e=>{if(e.target.closest('#roomB'))roomDlg()});
+renderRoomBtn();roomKeeperLock();if(room)roomConnect();
 }
 </script>
 </body>
