@@ -163,7 +163,7 @@ body.keeper .fig .bp,body.keeper .fig{cursor:pointer}
 .pn:hover circle{stroke-width:3}
 .pn text{fill:var(--ink);font-size:12px;font-weight:600;text-anchor:middle;stroke:none}
 .pn text.in{font-size:13px;stroke:none}
-.pn .pnBg{fill:var(--pane);stroke:none}.fvWeb .pn .pnBg{fill:var(--bg)}
+.pn .pnBg{fill:var(--pane);stroke:none}.pn:focus{outline:none}.pn:focus-visible circle{stroke-width:3}.fvWeb .pn .pnBg{fill:var(--bg)}
 .rel{stroke:var(--sub);stroke-width:1.2;opacity:.6}
 .card{margin-top:8px;padding:12px;border:1px solid var(--line);border-radius:6px;font-size:14px;min-height:64px;display:grid;gap:4px}
 .card b{font-size:15px}
@@ -352,7 +352,7 @@ body:not(.keeper) .band .ws{display:none}body:not(.keeper) .unit .info>b{display
 .fvChars{bottom:64px;display:block}.fvChars .bust{position:absolute;bottom:0;translate:-50% 0;margin:0}.fvChars .bust.half{max-width:none}.fvChars .bust.half img{height:100%;width:auto}
 .fvChars .bust.dim{opacity:1;filter:brightness(.72) saturate(.9);transform:scale(.97);z-index:0}
 .fvChars .bust.spk{filter:none;transform:none;z-index:5}.fvChars .bust.duo{filter:none;transform:none;z-index:4}
-.bust.dim,.bust.spk,.bust.duo,.fvChars .bust.dim,.fvChars .bust.spk,.fvChars .bust.duo{opacity:1!important;filter:none!important;transform:none!important}
+.bust.dim,.bust.spk,.bust.duo,.fvChars .bust.dim,.fvChars .bust.spk,.fvChars .bust.duo{opacity:1!important;transform:none!important}.bust.dim,.fvChars .bust.dim{filter:brightness(.62) saturate(.85)!important}.bust.spk,.bust.duo,.fvChars .bust.spk,.fvChars .bust.duo{filter:none!important}.fvChars .bust{transition:filter .25s}
 /* 대사창: 덜 검게 */
 .fvDlg{z-index:6;background:light-dark(#fff,#222224);color:var(--ink);border:1px solid var(--line);box-shadow:none}
 .fvDlg .fvWho{background:light-dark(#9a9ea5,#6e7279);color:#fff;border:0;padding:4px 12px}
@@ -758,14 +758,42 @@ body:not(.keeper) #chgBtn{display:none}
 .rM img{width:26px;height:26px;border-radius:50%;object-fit:cover}
 .roomD details{margin-top:12px;font-size:13px}
 .roomD input[type=file]{font-size:13px;border:0;padding:0}
-.mcBar{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;align-items:center}
+.mcBar{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0 0;align-items:center}.mcBar[hidden]{display:none}
 .mcBar button{all:unset;cursor:pointer;font-size:12px;line-height:1.4;padding:3px 9px;border:1px solid var(--line);border-radius:4px;background:var(--pane);color:var(--ink);white-space:nowrap}
 .mcBar button:hover{border-color:var(--ink)}.mcBar button:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
 .mcBar button.gm{border-style:dashed;background:var(--bg)}.mcBar .mcEd{color:var(--sub);background:none;border-color:transparent;padding:3px 6px}
 :is(#pop,.popw) .mcR{display:grid;grid-template-columns:minmax(0,130px) minmax(0,1fr);gap:6px;padding:10px 0;border-bottom:1px solid var(--line)}
-:is(#pop,.popw) .mcR input.mcN,:is(#pop,.popw) .mcR textarea{font-size:13px;padding:6px 8px}:is(#pop,.popw) .mcR textarea{font-family:ui-monospace,Menlo,monospace;resize:vertical}
+:is(#pop,.popw) .mcR input.mcN,:is(#pop,.popw) .mcR textarea{font-size:13px;padding:6px 8px}:is(#pop,.popw) .mcR textarea{font-family:ui-monospace,Menlo,monospace;resize:none;overflow:hidden;field-sizing:content;min-height:2.6em}#pop textarea,.popw textarea{resize:none}
 :is(#pop,.popw) .mcO{grid-column:1/-1;display:flex;gap:14px;align-items:center;font-size:12px;color:var(--sub)}:is(#pop,.popw) .mcO label{display:flex;gap:5px;align-items:center}:is(#pop,.popw) .mcO input{width:auto;margin:0}:is(#pop,.popw) .mcO .rwX{margin-left:auto}
 :is(#pop,.popw) .mcHelp{font-size:12px;color:var(--sub);line-height:1.7;margin:8px 0 0}:is(#pop,.popw) .mcHelp code{font-family:ui-monospace,Menlo,monospace;background:var(--pane);border-radius:3px;padding:0 4px}
+
+/* 로비 */
+body.inLobby{overflow:hidden}
+#lobby{position:fixed;inset:0;z-index:9000;background:var(--bg);display:grid;place-items:center;overflow:auto;padding:24px}
+.lbCard{width:min(640px,100%)}
+.lbCard h1{font-size:22px;font-weight:800;margin:0 0 6px;letter-spacing:-.01em}
+.lbSub{margin:0 0 22px;color:var(--sub);font-size:14px;line-height:1.6}
+.lbMe{display:flex;gap:14px;align-items:center;padding:14px 0 18px;border-bottom:1px solid var(--line)}
+.lbPic{all:unset;box-sizing:border-box;width:64px;height:64px;border:1px dashed var(--line);display:grid;place-items:center;cursor:pointer;overflow:hidden;flex:none;font-size:12px;color:var(--sub)}
+.lbPic:has(img){border-style:solid}.lbPic img{width:100%;height:100%;object-fit:cover}.lbPic:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.lbF{flex:1;display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600}
+#lobby input:not([type=file]){font:inherit;font-size:15px;padding:9px 11px;border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--ink);width:100%;box-sizing:border-box}
+.lbCols{display:grid;grid-template-columns:1fr 1fr;gap:28px;padding-top:20px}
+@media (max-width:560px){.lbCols{grid-template-columns:1fr}}
+.lbCols h2{font-size:15px;margin:0 0 4px}.lbN{margin:0 0 10px;font-size:13px;color:var(--sub);line-height:1.5}
+.lbGo{display:block;width:100%;margin-top:8px;font:inherit;font-size:14px;font-weight:700;padding:10px;border-radius:6px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+.lbGo.sub{background:transparent;color:var(--ink)}.lbGo:disabled{opacity:.5;cursor:default}
+#lobby details{margin-top:14px;font-size:13px}#lobby summary{cursor:pointer;color:var(--sub)}#lobby details input{margin-top:8px}
+#lobby input:not([type=file]):focus{outline:none;border-color:var(--ink)}
+.lbE{min-height:1.4em;color:#c0392b;font-size:13px;margin:16px 0 0}
+.lbSolo{all:unset;cursor:pointer;font-size:12px;color:var(--sub);text-decoration:underline;margin-top:6px}
+/* 플레이타임 */
+.ptW{display:none;align-items:center;gap:6px;font-size:13px}
+body.keeper .ptW{display:flex}
+.ptW .ptL{color:var(--sub)}.ptW b{font-variant-numeric:tabular-nums;font-weight:600;min-width:58px}
+.ptW.run b{color:var(--ink)}.ptW.run .ptL::before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:#2e9e5b;margin-right:6px;vertical-align:1px}
+.ptB{font:inherit;font-size:12px;padding:4px 9px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.ptB.ghost{border-color:transparent;color:var(--sub)}.ptB:hover{border-color:var(--ink)}
 </style>
 </head>
 <body>
@@ -858,9 +886,9 @@ body:not(.keeper) #chgBtn{display:none}
     </div>
     <div class="fvIn" id="fvIn"><div class="typing" id="typing" hidden aria-live="polite"></div><div class="fvGrip" id="fvGrip" role="separator" aria-orientation="horizontal" aria-label="입력칸 높이 조절" tabindex="0"></div>
       <div class="fvIt" id="fvIt"></div>
-      <div class="fvAs"><button class="av" id="chatAv" type="button" aria-label="표정 · 프사 고르기"></button><select id="chatAs" hidden aria-hidden="true" tabindex="-1"></select><div class="dd" id="chatDd"><button type="button" id="chatAsB" aria-haspopup="listbox" aria-expanded="false"><span></span><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><ul role="listbox" id="chatAsL" hidden></ul></div></div>
       <div class="mcBar" id="mcBar" aria-label="매크로"></div>
-      <textarea id="chatTx" aria-label="채팅 입력"></textarea>
+      <div class="fvAs"><button class="av" id="chatAv" type="button" aria-label="표정 · 프사 고르기"></button><select id="chatAs" hidden aria-hidden="true" tabindex="-1"></select><div class="dd" id="chatDd"><button type="button" id="chatAsB" aria-haspopup="listbox" aria-expanded="false"><span></span><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><ul role="listbox" id="chatAsL" hidden></ul></div></div>
+            <textarea id="chatTx" aria-label="채팅 입력"></textarea>
       <div class="fvSend"><span class="note" id="chatHint"></span><button class="small" id="chatClr" title="지금 탭의 채팅 기록을 모두 지워요">기록 비우기</button><button class="pri" id="chatSend">전송</button></div>
     </div>
   </div>
@@ -1120,7 +1148,7 @@ function fvStage(){const P=masked(pc,'pc'),K=kpc?masked(kpc,'kpc'):null;
   $('fvWs').innerHTML=[SO.outfit?esc(SO.outfit):'',...(SO.body||[]).map(w=>`<em>${esc(PARTS[w.p]||w.p)} · ${esc(w.t)}</em>`)].filter(Boolean).join(' · ')||(SW=='kpc'&&(SH().hide?.outfit||SH().hide?.body)?'옷·몸 상태 알 수 없음':'옷·몸 이상 없음');
   const pl=(CH().places||[]).find(p=>p.n==st.here)||null;$('fvLoc').textContent=pl?pl.n:'';
   {const cg=st.cg&&(!st.sceneAt||st.cg.at>=st.sceneAt)?st.cg:null,sc=$('fvScr');if(cg&&$('fvCgImg').getAttribute('src')!==cg.src)$('fvCgImg').src=cg.src;$('fvCg').hidden=!cg;sc.classList.toggle('cgOn',!!cg);}
-  const last=[...(st.chat||[])].reverse().find(c=>(c.t=='npc'||c.t=='kpc'||c.t=='pc')&&(c.ch||'main')=='main');const live=last&&!last.seen;
+  const last=[...(st.chat||[])].reverse().find(c=>(c.t=='npc'||c.t=='kpc'||c.t=='pc'||c.t=='nk')&&(c.ch||'main')=='main');const live=last&&!last.seen;
   const spk=live?last.t:null,npcO=spk=='npc'?(allNpcs().find(o=>o.n==last.n)||{n:last.n}):null;
   const cls=w=>spk?(spk==w?' spk':' dim'):'';
   const key=live?(last.k||last.at):0,fresh=key&&key!==fvLastKey;
@@ -1137,19 +1165,25 @@ function fvCast(P,K,cur){const lines=[];for(const c of [...(st.chat||[])].revers
   const rank=x=>x.t=='pc'?-1:x.t=='kpc'?1e4:npcOrder.indexOf(x.o.n);ppl.sort((a,b)=>rank(a)-rank(b));
   const fc=$('fvChars'),sig=ppl.map(x=>x.id+'~'+(x.e||'')).join('|');
   if(fc.dataset.sig!==sig){const had=new Set((fc.dataset.ids||'').split('|'));fc.dataset.sig=sig;fc.dataset.ids=ppl.map(x=>x.id).join('|');
-    fc.innerHTML=ppl.map(x=>bustHtml(x.o,x.t,had.has(x.id)?'':' in',x.e).replace('<div class="bust','<div data-id="'+esc(x.id)+'" class="bust')).join('');fc.dataset.n=ppl.length;const n=ppl.length,span=n>=4?66:n==3?50:34;[...fc.children].forEach((b,i)=>b.style.left=(n==1?50:50-span/2+span*i/(n-1))+'%')}
+    fc.innerHTML=ppl.map(x=>bustHtml(x.o,x.t,had.has(x.id)?'':' in',x.e).replace('<div class="bust','<div data-id="'+esc(x.id)+'" class="bust')).join('');fc.dataset.n=ppl.length;const n=ppl.length,span=n>=4?66:n==3?50:34;[...fc.children].forEach((b,i)=>b.style.left=(n==1?50:50-span/2+span*i/(n-1))+'%');fvSpread();[...fc.children].forEach(b=>window.__fvRO?.observe(b))}
   const sid=cur?cur.t+':'+cur.n:'';
   /* 탐사자와 KPC가 바로 이어서 주고받는 중이면 둘 다 밝게 */
   const prev=lines[1],duo=cur&&prev&&((cur.t=='pc'&&prev.t=='kpc')||(cur.t=='kpc'&&prev.t=='pc'))?prev.t+':'+prev.n:'';
   fc.querySelectorAll('.bust').forEach(b=>{const on=b.dataset.id==sid,lit=on||b.dataset.id==duo;b.classList.toggle('spk',on);b.classList.toggle('duo',!on&&lit);b.classList.toggle('dim',!!sid&&!lit)})}
+/* 서 있는 인물 사이 간격을 그림 너비와 상관없이 똑같이 */
+function fvSpread(){const fc=$('fvChars');if(!fc)return;const bs=[...fc.children];const n=bs.length;if(n<2)return;const W=fc.clientWidth;if(!W)return;
+  const ws=bs.map(b=>b.getBoundingClientRect().width);if(ws.some(w=>!w))return;const sum=ws.reduce((a,b)=>a+b,0);
+  const g=Math.min(W*.04,(W*.94-sum)/(n-1));let x=(W-(sum+g*(n-1)))/2;bs.forEach((b,i)=>{b.style.left=(x+ws[i]/2)+'px';x+=ws[i]+g})}
+let fvRaf=0;window.__fvRO=window.ResizeObserver?new ResizeObserver(()=>{cancelAnimationFrame(fvRaf);fvRaf=requestAnimationFrame(()=>{try{fvSpread()}catch(e){}})}):null;
+addEventListener('resize',()=>{try{fvSpread()}catch(e){}});
 function bustHtml(o,who,cls,e){const half=bustOf(o,e);const img=half||okImg(o.img);if(half)cls=(cls||'')+' half';
   return `<div class="bust${cls||''}" data-who="${who}" title="${esc(o.n||o.name||'')}">${img?`<img src="${esc(img)}" alt="${esc(o.n||o.name||'')}">`:figSvg(o,0).replace('viewBox="0 0 100 180"','viewBox="0 0 100 112"')}</div>`}
 function typeLine(x){clearInterval(fvTyping);fvTyping=null;const el=$('fvLine');
   if(matchMedia('(prefers-reduced-motion: reduce)').matches){el.innerHTML=fmtLine(x);return}
   let i=0;el.innerHTML='';fvTyping=setInterval(()=>{i+=2;el.innerHTML=fmtLine(x.slice(0,i));if(i>=x.length){clearInterval(fvTyping);fvTyping=null}},28)}
-$('fvX').addEventListener('click',e=>{e.stopPropagation();clearInterval(fvTyping);fvTyping=null;const last=[...(st.chat||[])].reverse().find(c=>c.t=='npc'||c.t=='kpc'||c.t=='pc');if(last){last.seen=1;save()}fvStage()});
-$('fvDlg').addEventListener('click',()=>{if(fvTyping){clearInterval(fvTyping);fvTyping=null;const last=[...(st.chat||[])].reverse().find(c=>c.t=='npc'||c.t=='kpc'||c.t=='pc');if(last)$('fvLine').innerHTML=fmtLine(dlgText(last.x));return}
-  const last=[...(st.chat||[])].reverse().find(c=>c.t=='npc'||c.t=='kpc'||c.t=='pc');if(last){last.seen=1;save()}fvStage()});
+$('fvX').addEventListener('click',e=>{e.stopPropagation();clearInterval(fvTyping);fvTyping=null;const last=[...(st.chat||[])].reverse().find(c=>c.t=='npc'||c.t=='kpc'||c.t=='pc'||c.t=='nk');if(last){last.seen=1;save()}fvStage()});
+$('fvDlg').addEventListener('click',()=>{if(fvTyping){clearInterval(fvTyping);fvTyping=null;const last=[...(st.chat||[])].reverse().find(c=>c.t=='npc'||c.t=='kpc'||c.t=='pc'||c.t=='nk');if(last)$('fvLine').innerHTML=fmtLine(dlgText(last.x));return}
+  const last=[...(st.chat||[])].reverse().find(c=>c.t=='npc'||c.t=='kpc'||c.t=='pc'||c.t=='nk');if(last){last.seen=1;save()}fvStage()});
 /* 대사창에는 괄호 속 지문을 빼고 대사만. 대사가 없으면 ... */
 const dlgText=x=>plainText(x).replace(/\([^)]*\)|（[^）]*）/g,'').replace(/\s+/g,' ').trim()||'...';
 const fmtLine=x=>esc(x);
@@ -1180,8 +1214,9 @@ const saveAs=o=>{if(o&&o.npc)npcShPut(o);else (o===kpc&&kpc!==pc)?saveKpc():save
 let npcEditN=null;const seT=()=>npcEditN!=null?npcShGet(npcEditN):SH();
 const npcNames=()=>[...new Set([...allNpcs().filter(o=>!isK(o)).map(o=>o.n),...Object.keys(npcShAll())])].filter(n=>n&&n!==pc.name&&!(kpc&&n===kpc.name));
 function npcNew(){const ex=new Set([...npcNames(),...(st.extra||[]).map(x=>x.n)]);let n='새 NPC',k=2;while(ex.has(n))n='새 NPC '+(k++);st.extra=st.extra||[];st.extra.push({n,t:'',show:'',extra:1,ch:null});save();return n}
-const asObj=()=>{const as=$('chatAs').value;if(kpc&&as==kpc.name)return kpc;if(as==pc.name||!keeper())return pc;return npcShGet(as)};
-function fvChatAs(){const opts=[pc.name];if(keeper()&&kpc)opts.push(kpc.name);const base=opts.length;if(keeper())opts.push(...npcNames());const v=$('chatAs').value;$('chatAs').innerHTML=opts.map(n=>`<option>${esc(n)}</option>`).join('');if(opts.includes(v))$('chatAs').value=v;
+const myNick=()=>window.__nick||'';const nickObj=()=>({name:myNick(),n:myNick(),nk:1,avImg:window.__pic||'',faces:[]});
+const asObj=()=>{const as=$('chatAs').value;if(myNick()&&as==myNick()&&as!=pc.name)return nickObj();if(kpc&&as==kpc.name)return kpc;if(as==pc.name||!keeper())return pc;return npcShGet(as)};
+function fvChatAs(){const opts=[pc.name];if(myNick()&&myNick()!=pc.name)opts.unshift(myNick());if(keeper()&&kpc)opts.push(kpc.name);const base=opts.length;if(keeper())opts.push(...npcNames());const v=$('chatAs').value;$('chatAs').innerHTML=opts.map(n=>`<option>${esc(n)}</option>`).join('');if(opts.includes(v))$('chatAs').value=v;else if(myNick()&&opts.includes(myNick()))$('chatAs').value=myNick();
   const o=asObj(),cur=$('chatAs').value,f=faceOf(o);$('chatAv').innerHTML=avHtml(o,o.name,o.face);$('chatAsB').firstChild.textContent=cur;
   $('chatAsL').innerHTML=opts.map((n,i)=>i<base?`<li role="option" tabindex="-1" aria-selected="${n==cur}" data-as="${esc(n)}">${esc(n)}</li>`:`<li role="option" tabindex="-1" class="npcLi${i==base?' first':''}" aria-selected="${n==cur}" data-as="${esc(n)}"><span>${esc(n)}</span><button type="button" class="ddSh${npcSh(n)?' has':''}" data-npcsh="${esc(n)}" tabindex="-1" title="${esc(n)} 시트${npcSh(n)?' 열기':' 만들기'}" aria-label="${esc(n)} 시트"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="6" y="3.5" width="12" height="17" rx="2.2"/><path d="M9.5 9.5h5M9.5 13.5h5"/></svg></button></li>`).join('')+(keeper()?`<li role="option" tabindex="-1" class="addLi${opts.length==base?' first':''}" data-addnpc>+ NPC 추가</li>`:'')}
 const ddOpen=on=>{$('chatAsL').hidden=!on;$('chatAsB').setAttribute('aria-expanded',on);if(on)($('chatAsL').querySelector('[aria-selected=true]')||$('chatAsL').firstChild)?.focus()};
@@ -1238,7 +1273,7 @@ async function snapAv(c,quiet){if(c.a||(c.t!='pc'&&c.t!='kpc'&&c.t!='npc'))retur
   put(st);const cur=ls.get(stKey(),null);if(cur&&cur.chat){put(cur);ls.set(stKey(),cur)}else save();
   if(!quiet)renderChat();return 1}
 async function snapAll(){let n=0;for(const c of (st.chat||[]).slice())if(!c.a&&await snapAv(c,1))n++;if(n)renderChat()}
-const edB=c=>(keeper()||c.t=='pc'||(c.t=='em'&&c.n==pc.name)||(c.t=='ooc'&&!keeper()))?'<button class="mEd" type="button" title="수정" aria-label="메시지 수정"><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M11 2.5l2.5 2.5L6 12.5 3 13l.5-3z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg></button>':'';
+const edB=c=>(keeper()||c.t=='pc'||(c.nk&&c.n==myNick())||(c.t=='em'&&c.n==pc.name)||(c.t=='ooc'&&!keeper()))?'<button class="mEd" type="button" title="수정" aria-label="메시지 수정"><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M11 2.5l2.5 2.5L6 12.5 3 13l.5-3z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg></button>':'';
 function chatEdit(row){const i=+row.dataset.ci,c=st.chat[i];if(!c||row.querySelector('.mEdBox'))return;
   if(!row.classList.contains('m'))row.innerHTML='';const ta=document.createElement('textarea');ta.className='mEdBox';ta.value=c.x||'';ta.rows=1;row.classList.add('editing');row.append(ta);
   const fit=()=>{ta.style.height='auto';ta.style.height=ta.scrollHeight+2+'px'};fit();ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length);
@@ -1252,9 +1287,9 @@ function renderChat(){renderChans();const L=$('chatLog');const cs=(st.chat||[]).
     if(c.t=='w')return `<div class="wsp"><span>${esc(c.n)} → ${esc(c.to)} (귓속말)</span>${richText(c.x)}</div>`;
     {const ci=cocInfo(c);if(ci){const o=c.n==pc.name?pc:kpc&&c.n==kpc.name?kpc:npcFind(c.n);const me=keeper()?!!(kpc&&kpc!==pc&&c.n==kpc.name):c.n==pc.name;prev=null;return `<div class="m r2 coc${me?' kp':''}"><span class="av">${c.a&&st.avs?.[c.a]?`<img src="${st.avs[c.a]}" alt="" style="object-position:center">`:avHtml(o,c.n,c.e)}</span><div class="tx"><b class="by">${esc(c.n)}:</b>${cocCard(ci)}</div></div>`}}
     if(c.t=='roll')return `<div class="rl${c.gm?' gm':''}"><span>${esc(c.n)} · ${esc(c.x)}</span><b>${c.v}</b>${c.r&&c.r!='굴림'?`<em class="${/실패/.test(c.r)?'ng':''}">${esc(c.r)}</em>`:''}</div>`;
-    const o=c.t=='kpc'?kpc:c.t=='pc'?pc:c.t=='npc'?npcFind(c.n):null;
+    const o=c.nk?null:c.t=='kpc'?kpc:c.t=='pc'?pc:c.t=='npc'?npcFind(c.n):null;
     const cont=p&&p.n==c.n&&p.t==c.t&&c.at-p.at<5*60e3&&(p.a||p.e||'')==(c.a||c.e||'');
-    return `<div data-ci="${st.chat.indexOf(c)}" class="m r2${c.ch=='ooc'?' ooc':''}${cont?' cont':''}${(keeper()?c.t=='kpc':c.t=='pc')?' kp':''}">${cont?'':`<span class="av">${c.a&&st.avs?.[c.a]?`<img src="${st.avs[c.a]}" alt="" style="object-position:center">`:avHtml(o,c.n,c.e)}</span>`}<div class="tx">${cont?'':`<b class="by">${esc(c.n)}:</b>`}${richText(c.x)}</div>${edB(c)}</div>`}).join(''):`<div class="empty">${chatCh=='main'?'아직 대화가 없어요. 아래에 첫 롤플을 적어봐요.':esc(chName(chatCh))+' 탭은 아직 비어 있어요.'}</div>`;
+    return `<div data-ci="${st.chat.indexOf(c)}" class="m r2${c.ch=='ooc'?' ooc':''}${cont?' cont':''}${(c.nk?c.n==myNick():keeper()?c.t=='kpc':c.t=='pc')?' kp':''}">${cont?'':`<span class="av">${c.a&&st.avs?.[c.a]?`<img src="${st.avs[c.a]}" alt="" style="object-position:center">`:avHtml(o,c.n,c.e)}</span>`}<div class="tx">${cont?'':`<b class="by">${esc(c.n)}:</b>`}${richText(c.x)}</div>${edB(c)}</div>`}).join(''):`<div class="empty">${chatCh=='main'?'아직 대화가 없어요. 아래에 첫 롤플을 적어봐요.':esc(chName(chatCh))+' 탭은 아직 비어 있어요.'}</div>`;
   if(atBottom||1)L.parentElement.scrollTop=L.parentElement.scrollHeight}
 function diceExpr(x){const m=x.replace(/\s/g,'').match(/^(\d*)d(\d+)([+-]\d+)?$/i);if(!m)return null;const n=Math.min(20,+(m[1]||1)),f=+m[2],b=+(m[3]||0);const rs=Array.from({length:n},()=>1+Math.floor(Math.random()*f));return{v:rs.reduce((a,c)=>a+c,0)+b,r:rs.join('+')+(b?(b>0?'+':'')+b:'')}}
 /* 연습용: /더미 4, /더미 2 로 더미 대화 넣기 */
@@ -1281,6 +1316,7 @@ function chatSend(){const x=$('chatTx').value.trim();if(!x)return;if(/\?\{[^|}]+
   const rm=x.match(/^\/r(?:oll)?\s+(.+)$/i);
   if(rm){const q=rm[1].trim(),sk=Object.keys(pc.skills).find(k=>k==q);if(sk){sheetView='pc';rollSk=sk;rollBp=autoBp(pc);$('chatTx').value='';return rollView()}
     const d=diceExpr(q);if(!d){$('chatHint').textContent='/r 1d100, /r 2d6+1, /r 관찰력 처럼 적어요';return}chatPush({t:'roll',n:as,x:q+' ('+d.r+')',v:d.v,r:'굴림',ch:chatCh})}
+  else if(asObj().nk){const pic=window.__pic||'',a=pic?avHash(pic):'';if(a){st.avs=st.avs||{};st.avs[a]=pic}chatPush({t:chatCh=='main'?'nk':'ooc',nk:1,n:as,x,ch:chatCh,...(a?{a}:{})})}
   else{const t=chatCh=='main'?(kpc&&as==kpc.name?'kpc':as==pc.name?'pc':'npc'):'ooc';const fo=faceOf(asObj());chatPush({t,n:as,x,ch:chatCh,...(fo?{e:fo.n}:{})});
     if(t=='pc'&&$('sit')){$('sit').value=as+': '+x}}
   $('chatTx').value=''}
@@ -1491,7 +1527,7 @@ const loadIm=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i
 function cropTo(im,f){const nw=im.naturalWidth,nh=im.naturalHeight,sz=f.w*nw;const c=document.createElement('canvas');c.width=c.height=128;c.getContext('2d').drawImage(im,f.x*nw,f.y*nh,sz,sz,0,0,128,128);let u=c.toDataURL('image/webp',.9);if(!u.startsWith('data:image/webp'))u=c.toDataURL('image/png');return u}
 async function faceAvs(o){for(const f of o.faces||[]){try{f.av=cropTo(await loadIm(f.src),o.avBox)}catch(err){delete f.av}}}
 /* 표정 고르기 */
-function facePick(){const o=asObj(),fs=o.faces||[];
+function facePick(){if(asObj().nk){window.__nickPic?.();return}const o=asObj(),fs=o.faces||[];
   if(fs.length<2)return avCrop();
   const cur=faceOf(o);
   popOpen(`<h4>표정 <small>${esc(o.name)}</small></h4><div class="note">고른 표정은 다음 대사부터 나와요. 이름을 두 번 누르면 바꿀 수 있어요. 채팅에 <b>/표정 이름</b>으로도 바꿀 수 있어요.</div>
@@ -2105,10 +2141,11 @@ renderWsQ();
 /* ---------- 매크로 (롤20 매크로 바처럼 한 번 누르면 바로 실행) ---------- */
 const MC_DEF=[{id:'d1',n:'1d100',x:'/r 1d100',gm:0,bar:1},{id:'d2',n:'1d6',x:'/r 1d6',gm:0,bar:1},{id:'d3',n:'관찰력',x:'/r 관찰력',gm:0,bar:1},{id:'d4',n:'심리학',x:'/r 심리학',gm:0,bar:1},
  {id:'d5',n:'비밀 굴림',x:'/gr 1d100',gm:1,bar:1},{id:'d6',n:'장면 전환',x:'/desc ── 장면이 바뀐다 ──',gm:1,bar:1},{id:'d7',n:'일러 닫기',x:'/일러 끝',gm:1,bar:1}];
-const mcAll=()=>{const a=ls.get('trpg-macros',null);return Array.isArray(a)?a:structuredClone(MC_DEF)};
+const mcDef=()=>{const a=ls.get('trpg-macro-def',null);return Array.isArray(a)?a:MC_DEF};
+const mcAll=()=>{if(Array.isArray(window.__plMc))return window.__plMc;const a=ls.get('trpg-macros',null);return Array.isArray(a)?a:structuredClone(mcDef())};
 const mcPut=a=>ls.set('trpg-macros',a);
 function renderMc(){const el=$('mcBar');if(!el)return;const K=keeper();
-  el.innerHTML=mcAll().filter(m=>m.bar&&(K||!m.gm)&&nm(m.x)).map(m=>`<button type="button" class="${m.gm?'gm':''}" data-mc="${esc(m.id)}" title="${esc((m.gm?'키퍼만 · ':'')+m.x)}">${esc(m.n||'매크로')}</button>`).join('')+'<button type="button" class="mcEd" data-mced title="매크로 만들기·고치기">매크로 편집</button>'}
+  el.innerHTML=mcAll().filter(m=>m.bar&&(K||!m.gm)&&nm(m.x)).map(m=>`<button type="button" class="${m.gm?'gm':''}" data-mc="${esc(m.id)}" title="${esc((m.gm?'키퍼만 · ':'')+m.x)}">${esc(m.n||'매크로')}</button>`).join('')+(K?'<button type="button" class="mcEd" data-mced title="매크로 만들기·고치기">매크로 편집</button>':'');el.hidden=!el.children.length}
 /* 롤20식 입력창: ?{질문|기본값} 또는 ?{질문|보기1|보기2,값2} — 같은 질문은 한 번만 묻는다 */
 const Q_RE=/\?\{([^|}]+)((?:\|[^}]*)?)\}/g;
 function askOne(label,opts){return new Promise(ok=>{const d=document.createElement('dialog');d.className='qDlg';
@@ -2124,16 +2161,18 @@ async function mcAsk(x){const seen={};for(const m of [...x.matchAll(Q_RE)]){cons
   return x.replace(Q_RE,(a,k)=>seen[k.trim()]??'')}
 async function mcRun(m){let x=String(m.x);if(Q_RE.test(x)){Q_RE.lastIndex=0;x=await mcAsk(x);if(x==null)return}Q_RE.lastIndex=0;mcLines(x)}
 function mcLines(x){const ta=$('chatTx'),keep=ta.value;for(const l of String(x).split(/\n+/).map(s=>s.trim()).filter(Boolean)){ta.value=l;chatSend()}ta.value=keep}
-const mcRowH=(m,K)=>`<div class="mcR" data-id="${esc(m.id)}"><input class="mcN" value="${esc(m.n)}" placeholder="이름" aria-label="매크로 이름"><textarea class="mcX" rows="2" placeholder="/r 1d100" aria-label="매크로 내용">${esc(m.x)}</textarea><div class="mcO"><label><input type="checkbox" class="mcB"${m.bar?' checked':''}>바에 표시</label>${K?`<label><input type="checkbox" class="mcG"${m.gm?' checked':''}>키퍼만</label>`:''}<button type="button" class="rwX" data-mcdel aria-label="매크로 지우기">×</button></div></div>`;
+const mcRowH=(m,K)=>`<div class="mcR" data-id="${esc(m.id)}"><input class="mcN" value="${esc(m.n)}" aria-label="매크로 이름"><textarea class="mcX" rows="2" aria-label="매크로 내용">${esc(m.x)}</textarea><div class="mcO"><label><input type="checkbox" class="mcB"${m.bar?' checked':''}>바에 표시</label>${K?`<label><input type="checkbox" class="mcG"${m.gm?' checked':''}>키퍼만</label>`:''}<button type="button" class="rwX" data-mcdel aria-label="매크로 지우기">×</button></div></div>`;
 function mcEdit(){const K=keeper();
   popOpen(`<h4>매크로</h4><p class="mcHelp">한 줄에 하나씩, 위에서부터 차례로 실행해요. 롤20처럼 <code>/r 1d100</code> <code>/r 관찰력</code> <code>/gr 1d3</code> <code>/em 행동</code> <code>/desc 묘사</code> <code>/as "이름" 대사</code> <code>/w 이름 귓속말</code> <code>/ooc 사담</code>를 쓸 수 있어요.${K?' <b>키퍼만</b>을 켜면 키퍼 모드에서만 보여요.':''}</p>
   <div id="mcL">${mcAll().filter(m=>K||!m.gm).map(m=>mcRowH(m,K)).join('')}</div><button class="small rwAdd" type="button" id="mcAdd">+ 매크로</button>
-  <div class="foot"><button class="small ghostL" type="button" id="mcReset">기본값으로</button><button class="pri" type="button" id="mcSave">저장</button><button class="small" type="button" data-x>취소</button></div>`);$('popIn').classList.add('wide')}
+  <div class="foot"><button class="small ghostL" type="button" id="mcReset">기본값으로</button><button class="small ghostL" type="button" id="mcSetDef" title="지금 목록을 내 기본값으로 저장해요">지금 목록을 기본값으로</button><button class="pri" type="button" id="mcSave">저장</button><button class="small" type="button" data-x>취소</button></div>`);$('popIn').classList.add('wide')}
 document.addEventListener('click',e=>{const r=e.target.closest('[data-mc]');if(r){const m=mcAll().find(x=>x.id==r.dataset.mc);if(m)mcRun(m);return}
-  if(e.target.closest('[data-mced]')){mcEdit();return}
-  const b=e.target.closest('#mcAdd,#mcReset,#mcSave,[data-mcdel]');if(!b)return;const K=keeper();
+  if(e.target.closest('[data-mced]')){if(keeper())mcEdit();return}
+  const b=e.target.closest('#mcAdd,#mcReset,#mcSetDef,#mcSave,[data-mcdel]');if(!b)return;const K=keeper();if(!K)return;
+  const rowsOf=()=>{const r=[...$('mcL').querySelectorAll('.mcR')].map(d=>({id:d.dataset.id,n:nm(d.querySelector('.mcN').value),x:d.querySelector('.mcX').value.trim(),bar:d.querySelector('.mcB').checked?1:0,gm:K&&d.querySelector('.mcG')?.checked?1:0})).filter(m=>m.n||m.x);r.forEach(m=>{if(!m.n)m.n=m.x.split('\n')[0].slice(0,12)});return r};
+  if(b.id=='mcSetDef'){ls.set('trpg-macro-def',rowsOf());b.textContent='기본값으로 저장했어요';setTimeout(()=>{if(b.isConnected)b.textContent='지금 목록을 기본값으로'},1600);return}
   if(b.id=='mcAdd'){$('mcL').insertAdjacentHTML('beforeend',mcRowH({id:'m'+Date.now().toString(36),n:'',x:'',gm:0,bar:1},K));$('mcL').lastElementChild.querySelector('.mcN').focus()}
-  else if(b.id=='mcReset'){$('mcL').innerHTML=MC_DEF.filter(m=>K||!m.gm).map(m=>mcRowH(m,K)).join('')}
+  else if(b.id=='mcReset'){$('mcL').innerHTML=mcDef().filter(m=>K||!m.gm).map(m=>mcRowH(m,K)).join('')}
   else if(b.hasAttribute('data-mcdel'))b.closest('.mcR').remove();
   else{const rows=[...$('mcL').querySelectorAll('.mcR')].map(d=>({id:d.dataset.id,n:nm(d.querySelector('.mcN').value),x:d.querySelector('.mcX').value.trim(),bar:d.querySelector('.mcB').checked?1:0,gm:K&&d.querySelector('.mcG')?.checked?1:0})).filter(m=>m.n||m.x);
     rows.forEach(m=>{if(!m.n)m.n=m.x.split('\n')[0].slice(0,12)});mcPut(K?rows:[...rows,...mcAll().filter(m=>m.gm)]);popClose();$('popIn').classList.remove('wide');renderMc()}});
@@ -2292,9 +2331,10 @@ function roomDlg(){const d=document.createElement('dialog');d.className='qDlg ro
     d.addEventListener('click',async e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(!a)return;
       if(a=='code'){try{await navigator.clipboard.writeText(room.code);e.target.textContent='복사했어요'}catch(er){}}
       if(a=='kk'){try{await navigator.clipboard.writeText('KEEPER '+room.code+' '+room.keeper);e.target.textContent='복사했어요'}catch(er){}}
-      if(a=='out'){room=null;ls.set('trpg-room',null);try{rch&&sb.removeChannel(rch)}catch(er){}rch=null;roomErr='';renderRoomBtn();roomKeeperLock();x()}});
+      if(a=='out'){room=null;ls.set('trpg-room',null);try{rch&&sb.removeChannel(rch)}catch(er){}rch=null;roomErr='';roomIdent();renderRoomBtn();roomKeeperLock();x();sessionStorage.removeItem('trpg-solo');showLobby()}});
     rpc('list_members',{p_code:room.code}).then(ms=>{const ul=d.querySelector('.rM');ul.innerHTML='';for(const m of ms||[]){const li=document.createElement('li');if(m.avatar&&/^data:image\//.test(m.avatar)){const i=document.createElement('img');i.src=m.avatar;i.alt='';li.append(i)}li.append(document.createTextNode(m.nick+(m.id==room.member?' (나)':'')));ul.append(li)}}).catch(er=>{d.querySelector('.rM').innerHTML='';d.querySelector('.rE').textContent='참가자를 못 불러왔어요: '+(er.message||er)})}
-  else{d.innerHTML=`<h3>방 만들기 · 입장</h3><label><span>닉네임</span><input id="rNick" maxlength="24" autocomplete="nickname"></label><label><span>사진</span><input id="rPic" type="file" accept="image/*"></label><p class="rN">사진은 작게 줄여서 저장해요. 안 넣어도 돼요.</p><hr><label><span>방 코드</span><input id="rCode" placeholder="예: MOON-4821" autocapitalize="characters"></label><div class="qB" style="margin-top:10px"><button type="button" class="ok" data-a="join">입장하기</button></div><hr><p class="rN">키퍼라면 방을 새로 만들어요. 만든 사람이 키퍼가 돼요.</p><div class="qB" style="margin-top:6px"><button type="button" data-a="make">새 방 만들기</button></div><details><summary>다른 기기에서 키퍼로 들어가기</summary><label><span>키퍼 키</span><input id="rKK" placeholder="KEEPER MOON-4821 …"></label><div class="qB" style="margin-top:8px"><button type="button" data-a="kk">키퍼로 입장</button></div></details><p class="rE" aria-live="polite"></p><div class="qB"><button type="button" class="no">닫기</button></div>`;
+  else{showLobby();return}
+  if(0){d.innerHTML=`<h3>방 만들기 · 입장</h3><label><span>닉네임</span><input id="rNick" maxlength="24" autocomplete="nickname"></label><label><span>사진</span><input id="rPic" type="file" accept="image/*"></label><p class="rN">사진은 작게 줄여서 저장해요. 안 넣어도 돼요.</p><hr><label><span>방 코드</span><input id="rCode" placeholder="예: MOON-4821" autocapitalize="characters"></label><div class="qB" style="margin-top:10px"><button type="button" class="ok" data-a="join">입장하기</button></div><hr><p class="rN">키퍼라면 방을 새로 만들어요. 만든 사람이 키퍼가 돼요.</p><div class="qB" style="margin-top:6px"><button type="button" data-a="make">새 방 만들기</button></div><details><summary>다른 기기에서 키퍼로 들어가기</summary><label><span>키퍼 키</span><input id="rKK" placeholder="KEEPER MOON-4821 …"></label><div class="qB" style="margin-top:8px"><button type="button" data-a="kk">키퍼로 입장</button></div></details><p class="rE" aria-live="polite"></p><div class="qB"><button type="button" class="no">닫기</button></div>`;
     d.querySelector('.no').onclick=x;const er=t=>d.querySelector('.rE').textContent=t;
     d.querySelector('#rNick').value=ls.get('trpg-nick','')||'';
     d.addEventListener('click',async e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(!a)return;const nick=d.querySelector('#rNick').value.trim();
@@ -2318,11 +2358,12 @@ function pubS(s){const strip=v=>Array.isArray(v)?v.map(strip):v&&typeof v=='obje
   let o=strip(s);if(JSON.stringify(o).length>900000)o=JSON.parse(JSON.stringify(o,(k,v)=>typeof v=='string'&&v.startsWith('data:')?'':v));return o}
 const RSH=['ch','rp','rc','here','cg','sceneAt','chans'];
 let lastPub='',lastGot='',stBusy=false;
-function stBody(){const sh={};for(const k of RSH)sh[k]=st[k]??null;sh.extra=pubS(st.extra||[]);return{sid:S.id,S:pubS(S),st:sh}}
+function stBody(){const sh={};for(const k of RSH)sh[k]=st[k]??null;sh.extra=pubS(st.extra||[]);return{sid:S.id,S:pubS(S),st:sh,mc:mcAll().filter(m=>!m.gm&&m.bar&&nm(m.x)).map(({id,n,x})=>({id,n,x,bar:1,gm:0}))}}
 async function roomPushState(){if(!room||!isKeeperRoom()||stBusy)return;const body=stBody(),j=JSON.stringify(body);if(j==lastPub)return;stBusy=true;
   try{await rpc('set_state',{p_code:room.code,p_state:body,p_keeper:room.keeper});lastPub=j;try{rch?.send({type:'broadcast',event:'state',payload:{}})}catch(e){}}catch(e){roomMark('bad',e)}finally{stBusy=false}}
 async function roomPullState(){if(!room||isKeeperRoom())return;try{const s=await rpc('get_state',{p_code:room.code});if(!s||!s.S||!Array.isArray(s.S.chapters)||!s.sid)return;
   const j=JSON.stringify(s);if(j==lastGot)return;lastGot=j;
+  if(Array.isArray(s.mc)){ls.set('trpg-room-macros',s.mc);window.__plMc=s.mc;renderMc()}
   const ns={...s.S,id:String(s.sid),_room:1};const i=list.findIndex(x=>x.id==ns.id);if(i>=0)list[i]=ns;else list.push(ns);
   if(S.id!=ns.id){renderAll();const sel=$('scSel'),k=list.indexOf(ns);if(sel&&k>=0){sel.value=k;sel.dispatchEvent(new Event('change'))}room.last=0;roomSave();setTimeout(roomPull,0)}else S=ns;
   for(const k of RSH)if(s.st&&k in s.st){if(s.st[k]==null&&(k=='rp'||k=='rc'||k=='chans'))continue;st[k]=s.st[k]}st.extra=Array.isArray(s.st?.extra)?s.st.extra:[];
@@ -2343,6 +2384,55 @@ function markSeen(i){const seen=ls.get('trpg-seen-'+S.id,{c:0,p:0}),n=newCounts(
 $('fvTabs').addEventListener('click',e=>{const b=e.target.closest('[data-fp]');if(b&&(b.dataset.fp=='2'||b.dataset.fp=='4'))markSeen(+b.dataset.fp)});
 {const _r=renderAll;renderAll=function(){_r();try{renderDots()}catch(e){}}}
 setTimeout(()=>{try{renderDots()}catch(e){}},500);
+
+/* ---------- 첫 화면(로비): 방에 들어가기 전에는 이 화면만 ---------- */
+const canRoom=()=>/github\.io$/.test(location.hostname)||!!window.__sbMock;
+function roomIdent(){window.__nick=room?room.nick:'';window.__pic=room?(room.pic||''):'';window.__plMc=room&&!isKeeperRoom()?ls.get('trpg-room-macros',null):null;try{renderMc();if(room)$('chatAs').innerHTML='';fvChatAs();renderChat()}catch(e){}}
+function hideLobby(){const l=$('lobby');if(l)l.remove();document.body.classList.remove('inLobby')}
+function showLobby(){if(!canRoom())return;hideLobby();document.body.classList.add('inLobby');
+  const l=document.createElement('div');l.id='lobby';l.setAttribute('role','dialog');l.setAttribute('aria-modal','true');l.setAttribute('aria-labelledby','lbT');
+  l.innerHTML=`<div class="lbCard"><h1 id="lbT">TRPG 세션</h1><p class="lbSub">닉네임과 사진을 정하고 방에 들어가요. 채팅은 이 이름과 사진으로 올라가요.</p>
+  <div class="lbMe"><button type="button" class="lbPic" id="lbPicB" aria-label="사진 고르기"><span>사진</span></button><input id="lbPic" type="file" accept="image/*" hidden><label class="lbF"><span>닉네임</span><input id="lbNick" maxlength="24" autocomplete="nickname"></label></div>
+  <div class="lbCols"><section><h2>방 입장</h2><p class="lbN">키퍼에게 받은 방 코드를 적어요.</p><input id="lbCode" placeholder="MOON-4821" autocapitalize="characters" aria-label="방 코드"><button type="button" class="lbGo" data-a="join">입장하기</button></section>
+  <section><h2>새 방 만들기</h2><p class="lbN">키퍼가 만들어요. 만든 사람이 키퍼가 돼요.</p><button type="button" class="lbGo" data-a="make">새 방 만들기</button>
+  <details><summary>다른 기기에서 키퍼로 들어가기</summary><input id="lbKK" placeholder="KEEPER MOON-4821 …" aria-label="키퍼 키"><button type="button" class="lbGo sub" data-a="kk">키퍼로 입장</button></details></section></div>
+  <p class="lbE" aria-live="polite"></p><button type="button" class="lbSolo" data-a="solo">방 없이 혼자 준비하기</button></div>`;
+  document.body.append(l);const q=x=>l.querySelector(x),er=t=>q('.lbE').textContent=t;
+  let pic=ls.get('trpg-pic','')||'';const showPic=()=>{q('#lbPicB').innerHTML=pic?`<img src="${pic}" alt="">`:'<span>사진</span>'};showPic();
+  q('#lbNick').value=ls.get('trpg-nick','')||'';q('#lbPicB').onclick=()=>q('#lbPic').click();
+  q('#lbPic').onchange=async()=>{const f=q('#lbPic').files[0];if(!f)return;const u=await shrinkImg(f);if(u){pic=u;ls.set('trpg-pic',u);showPic()}};
+  q('#lbCode').addEventListener('keydown',e=>{if(e.key=='Enter')l.querySelector('[data-a=join]').click()});
+  l.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+    if(a=='solo'){sessionStorage.setItem('trpg-solo','1');hideLobby();return}
+    const nick=q('#lbNick').value.trim();if(!nick){er('닉네임을 먼저 적어줘요.');q('#lbNick').focus();return}ls.set('trpg-nick',nick);
+    let code,keeperKey=null;
+    if(a=='join'){code=q('#lbCode').value.trim().toUpperCase();if(!/^[A-Z0-9-]{4,24}$/.test(code)){er('방 코드를 확인해줘요. 예: MOON-4821');return}}
+    if(a=='kk'){const m=q('#lbKK').value.trim().match(/^KEEPER\s+([A-Z0-9-]{4,24})\s+(\S{16,})$/i);if(!m){er('키퍼 키 모양이 아니에요. 복사한 그대로 붙여넣어줘요.');return}code=m[1].toUpperCase();keeperKey=m[2]}
+    b.disabled=true;er('연결하는 중…');
+    try{if(a=='make'){for(let i=0;i<5;i++){code=newCode();keeperKey=newSecret();try{await rpc('create_room',{p_code:code,p_keeper:keeperKey});break}catch(x2){if(i==4)throw x2}}}
+      if(a=='kk'&&!await rpc('check_keeper',{p_code:code,p_keeper:keeperKey})){er('키퍼 키가 맞지 않아요.');b.disabled=false;return}
+      const id=await rpc('join_room',{p_code:code,p_nick:nick,p_avatar:pic||null,p_member:null});if(!id){er('그런 방이 없어요. 코드를 확인해줘요.');b.disabled=false;return}
+      room={code,member:id,nick,keeper:keeperKey,last:0,pic};roomSave();roomIdent();renderRoomBtn();roomKeeperLock();if(keeperKey&&!keeper())$('kp').click();hideLobby();roomConnect()}
+    catch(x2){er('연결하지 못했어요: '+(x2.message||x2));b.disabled=false}});
+  setTimeout(()=>q('#lbNick').value?q('#lbCode').focus():q('#lbNick').focus(),0)}
+/* 내 사진을 방에 올려 두면 친구 화면에도 뜬다 */
+let picSent='';async function roomPic(){if(!room||!room.pic)return;const h=avHash(room.pic);if(picSent==room.code+h)return;try{await rpc('put_avatar',{p_code:room.code,p_hash:h,p_data:room.pic});picSent=room.code+h}catch(e){}}
+{const _c=roomConnect;roomConnect=async function(){await roomPic();await _c()}}
+window.__nickPic=()=>{const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=async()=>{const f=i.files[0];if(!f||!room)return;const u=await shrinkImg(f);if(!u)return;room.pic=u;roomSave();ls.set('trpg-pic',u);roomIdent();roomPic()};i.click()};
+/* ---------- 플레이타임 (키퍼만 보여요) ---------- */
+{const t=document.querySelector('header .roomW');const w=document.createElement('div');w.className='ptW';w.id='ptW';w.innerHTML='<span class="ptL">플레이타임</span><b id="ptT">0:00:00</b><button type="button" id="ptGo" class="ptB">시작</button><button type="button" id="ptRs" class="ptB ghost">초기화</button>';t.before(w)}
+const ptMs=()=>{const p=st.play||{};return (p.ms||0)+(p.run?Date.now()-p.since:0)};
+const ptFmt=ms=>{const s=Math.floor(ms/1000);return Math.floor(s/3600)+':'+String(Math.floor(s/60)%60).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+function ptRender(){const t=$('ptT');if(!t)return;t.textContent=ptFmt(ptMs());const r=!!st.play?.run;$('ptGo').textContent=r?'멈춤':(ptMs()?'이어서':'시작');$('ptW').classList.toggle('run',r)}
+let ptArm=0;
+$('ptW').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=st.play||{ms:0,run:0};
+  if(b.id=='ptGo'){if(p.run){p.ms=(p.ms||0)+Date.now()-p.since;p.run=0}else{p.since=Date.now();p.run=1}st.play=p;save();ptRender()}
+  if(b.id=='ptRs'){if(Date.now()-ptArm>3000){ptArm=Date.now();b.textContent='한 번 더 누르면 0으로';setTimeout(()=>{if(Date.now()-ptArm>=3000)b.textContent='초기화'},3100);return}ptArm=0;b.textContent='초기화';st.play={ms:0,run:0};save();ptRender()}});
+setInterval(()=>{if(keeper())ptRender()},1000);
+{const _r=renderAll;renderAll=function(){_r();try{ptRender()}catch(e){}}}
+ptRender();
+roomIdent();
+if(!room&&canRoom()&&!sessionStorage.getItem('trpg-solo'))showLobby();
 renderRoomBtn();roomKeeperLock();if(room)roomConnect();
 }
 </script>
