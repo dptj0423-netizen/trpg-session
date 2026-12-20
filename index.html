@@ -2254,7 +2254,7 @@ async function roomEdits(){if(!room)return;try{const rows=await rpc('get_message
   for(const r of rows){if(!r.edited_at)continue;const m=(st.chat||[]).find(x=>x.k==r.k);if(m&&m._ed!=r.edited_at){for(const [k,v] of Object.entries(r.body||{}))if(k!='chn')m[k]=v;m._ed=r.edited_at;ch=true}}
   if(ch){save();renderChat();if(fvOn)fvStage()}}catch(e){}}
 async function roomConnect(){if(!room)return;try{const c=await sbLoad();if(rch){try{c.removeChannel(rch)}catch(e){}}
-  rch=c.channel('trpg-'+room.code,{config:{broadcast:{self:false}}});rch.on('broadcast',{event:'ping'},()=>{roomPull();roomEdits()}).subscribe();
+  rch=c.channel('trpg-'+room.code,{config:{broadcast:{self:false}}});rch.on('broadcast',{event:'ping'},()=>{roomPull();roomEdits()}).on('broadcast',{event:'state'},()=>roomPullState()).subscribe();
   await roomPull()}catch(e){roomMark('bad',e)}}
 let roomErr='';function roomMark(s,e){if(s=='bad')console.warn('방 연결:',e&&(e.stack||e.message||e));roomErr=s=='bad'?(e?.message||String(e||'')):'';renderRoomBtn()}
 setInterval(()=>{if(room&&!document.hidden){roomPull();roomEdits()}},15000);
@@ -2298,6 +2298,27 @@ function roomDlg(){const d=document.createElement('dialog');d.className='qDlg ro
       catch(x2){er('연결하지 못했어요: '+(x2.message||x2));e.target.disabled=false}})}
   d.addEventListener('close',()=>d.remove());document.body.append(d);d.showModal()}
 document.addEventListener('click',e=>{if(e.target.closest('#roomB'))roomDlg()});
+/* ---------- 장면 공유: 키퍼 화면의 시나리오 진행을 친구 화면이 따라간다 ---------- */
+/* 플레이어에게 가면 안 되는 칸(숨긴 진실, 키퍼 안내, 판정 메모 등)은 빼고 보낸다 */
+const PRIV=new Set(['truth','guide','chk','steps','checks','memo','patch','patchAll','mind','log','mood','met']);
+function pubS(s){const strip=v=>Array.isArray(v)?v.map(strip):v&&typeof v=='object'?Object.fromEntries(Object.entries(v).filter(([k])=>!PRIV.has(k)).map(([k,x])=>[k,strip(x)])):(typeof v=='string'&&v.startsWith('data:')&&v.length>150000?'':v);
+  let o=strip(s);if(JSON.stringify(o).length>900000)o=JSON.parse(JSON.stringify(o,(k,v)=>typeof v=='string'&&v.startsWith('data:')?'':v));return o}
+const RSH=['ch','rp','rc','here','cg','sceneAt','chans'];
+let lastPub='',lastGot='',stBusy=false;
+function stBody(){const sh={};for(const k of RSH)sh[k]=st[k]??null;sh.extra=pubS(st.extra||[]);return{sid:S.id,S:pubS(S),st:sh}}
+async function roomPushState(){if(!room||!isKeeperRoom()||stBusy)return;const body=stBody(),j=JSON.stringify(body);if(j==lastPub)return;stBusy=true;
+  try{await rpc('set_state',{p_code:room.code,p_state:body,p_keeper:room.keeper});lastPub=j;try{rch?.send({type:'broadcast',event:'state',payload:{}})}catch(e){}}catch(e){roomMark('bad',e)}finally{stBusy=false}}
+async function roomPullState(){if(!room||isKeeperRoom())return;try{const s=await rpc('get_state',{p_code:room.code});if(!s||!s.S||!Array.isArray(s.S.chapters)||!s.sid)return;
+  const j=JSON.stringify(s);if(j==lastGot)return;lastGot=j;
+  const ns={...s.S,id:String(s.sid),_room:1};const i=list.findIndex(x=>x.id==ns.id);if(i>=0)list[i]=ns;else list.push(ns);
+  if(S.id!=ns.id){renderAll();const sel=$('scSel'),k=list.indexOf(ns);if(sel&&k>=0){sel.value=k;sel.dispatchEvent(new Event('change'))}room.last=0;roomSave();setTimeout(roomPull,0)}else S=ns;
+  for(const k of RSH)if(s.st&&k in s.st&&s.st[k]!=null)st[k]=s.st[k];st.extra=Array.isArray(s.st?.extra)?s.st.extra:[];
+  save();renderAll();if(fvOn)fvStage()}catch(e){roomMark('bad',e)}}
+setInterval(()=>{if(room&&isKeeperRoom()&&!document.hidden)roomPushState()},1500);
+setInterval(()=>{if(room&&!isKeeperRoom()&&!document.hidden)roomPullState()},15000);
+{const _c=roomConnect;roomConnect=async function(){await _c();if(isKeeperRoom()){lastPub='';roomPushState()}else{lastGot='';await roomPullState()}}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&room&&!isKeeperRoom())roomPullState()});
+if(room)setTimeout(()=>{if(isKeeperRoom())roomPushState();else roomPullState()},300);
 renderRoomBtn();roomKeeperLock();if(room)roomConnect();
 }
 </script>
