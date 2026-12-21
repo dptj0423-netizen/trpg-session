@@ -1060,6 +1060,27 @@ header .ptW,header .roomB,header .tog{height:40px!important}
 #fv .typing[hidden]{display:none!important}
 #fv .typing svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round}#fv .typing svg circle{fill:currentColor;stroke:none}
 #fv .typing span{font-style:italic;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* 캐릭터 저널 */
+body:not(.keeper) #fvTabs [data-fp="6"]{display:none!important}
+.fvJrn{display:grid;gap:10px;font-size:13px}
+.fvJrn #jrQ{font:inherit;padding:7px 10px;border:1px solid var(--lcLine);border-radius:6px;background:transparent;color:var(--ink)}
+.fvJrn #jrQ:focus{outline:none;border-color:var(--ink)}
+.jrG{margin:6px 0 4px;font-size:11.5px;font-weight:700;color:var(--sub)}.jrG span{font-weight:400}
+.jrU{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.jrC{display:grid;grid-template-columns:1fr auto;align-items:center;border:1px solid var(--lcLine);border-radius:6px;background:var(--lcCard)}
+.jrC.on{border-color:var(--ink);box-shadow:inset 3px 0 0 var(--ink)}
+.jrM{all:unset;cursor:pointer;display:flex;align-items:center;gap:10px;padding:8px 10px;min-width:0}
+.jrM:hover{background:var(--hov)}.jrM:focus-visible,.jrX:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+.jrAv{flex:none;width:36px;height:36px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:var(--pane);font-weight:700}
+.jrAv img{width:100%;height:100%;object-fit:cover;object-position:top}
+.jrT{display:grid;min-width:0}.jrT b{font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.jrT span{font-size:11.5px;color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.jrM em{margin-left:auto;font-style:normal;font-size:11px;color:var(--ink);background:var(--pane);border-radius:10px;padding:2px 8px;white-space:nowrap}
+.jrX{all:unset;cursor:pointer;font-size:12px;color:var(--sub);padding:8px 12px}.jrX:hover{color:var(--ink)}
+.jrD{grid-column:1/-1;border-top:1px solid var(--lcLine);padding:10px 12px;display:grid;gap:8px}
+.jrD p{margin:0;line-height:1.6}.jrD p span{display:block;font-size:11px;color:var(--sub);margin-bottom:2px}
+.jrSt{display:flex;gap:12px;font-size:12px;color:var(--sub)}.jrSt b{color:var(--ink);font-weight:600}
+.jrD .small{justify-self:start}
+.jrE{color:var(--sub);font-size:12px;margin:0}
 </style>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/brands.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
 </head>
@@ -1138,7 +1159,7 @@ header .ptW,header .roomB,header .tog{height:40px!important}
   <aside class="fvL"><div class="fvHead"><div id="fvTok"></div><div class="fvInfo" id="fvInfo"><div class="fvWs" id="fvWs"></div><div class="fvLk" id="fvLk"></div></div></div><div id="fvLook"></div><div id="fvRest"></div></aside>
   <div class="fvM">
     <div class="fvMap" id="fvMap"></div>
-    <div class="fvTabs" id="fvTabs" role="tablist"><button data-who="pc" title="PC 상태 펼치기/접기" aria-label="PC 상태"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.6 7-5.6s6.2 2 7 5.6"/></svg><span>PC</span></button><button data-who="kpc" title="KPC 상태 펼치기/접기" aria-label="KPC 상태"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3"/><path d="M3.5 19c.6-3 2.8-4.6 5.5-4.6s4.9 1.6 5.5 4.6"/><circle cx="16.5" cy="7.5" r="2.4"/><path d="M15.5 12.6c2.6 0 4.5 1.4 5 4"/></svg><span>KPC</span></button><i class="fvSep"></i><button data-fp="1" role="tab" title="캐릭터 시트" aria-label="캐릭터 시트"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h7"/></svg><span>시트</span></button><button data-fp="2" role="tab" title="단서" aria-label="단서"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.5"/><path d="M14.6 14.6L20 20"/></svg><span>단서</span></button><button data-fp="4" role="tab" title="인물" aria-label="인물"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="3"/><circle cx="17" cy="8" r="3"/><circle cx="12" cy="17" r="3"/><path d="M9.5 9.5l1.5 5M14.5 9.5l-1.5 5M10 8h4"/></svg><span>인물</span></button><button data-fp="5" role="tab" title="레이어" aria-label="레이어"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12.5l9 5 9-5"/><path d="M3 17l9 5 9-5"/></svg><span>레이어</span></button><button data-fp="3" role="tab" title="메모" aria-label="메모"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v18l-5-4-5 4z"/></svg><span>메모</span></button></div>
+    <div class="fvTabs" id="fvTabs" role="tablist"><button data-who="pc" title="PC 상태 펼치기/접기" aria-label="PC 상태"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.6 7-5.6s6.2 2 7 5.6"/></svg><span>PC</span></button><button data-who="kpc" title="KPC 상태 펼치기/접기" aria-label="KPC 상태"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3"/><path d="M3.5 19c.6-3 2.8-4.6 5.5-4.6s4.9 1.6 5.5 4.6"/><circle cx="16.5" cy="7.5" r="2.4"/><path d="M15.5 12.6c2.6 0 4.5 1.4 5 4"/></svg><span>KPC</span></button><i class="fvSep"></i><button data-fp="1" role="tab" title="캐릭터 시트" aria-label="캐릭터 시트"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h7"/></svg><span>시트</span></button><button data-fp="2" role="tab" title="단서" aria-label="단서"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.5"/><path d="M14.6 14.6L20 20"/></svg><span>단서</span></button><button data-fp="4" role="tab" title="인물" aria-label="인물"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="3"/><circle cx="17" cy="8" r="3"/><circle cx="12" cy="17" r="3"/><path d="M9.5 9.5l1.5 5M14.5 9.5l-1.5 5M10 8h4"/></svg><span>인물</span></button><button data-fp="6" role="tab" title="캐릭터 저널 (키퍼)" aria-label="캐릭터 저널"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h11a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H6a1.5 1.5 0 0 1-1.5-1.5v-14A1.5 1.5 0 0 1 6 3.5z"/><path d="M8.5 3.5v17"/><path d="M11.5 8h4M11.5 11h4"/></svg><span>저널</span></button><button data-fp="5" role="tab" title="레이어" aria-label="레이어"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12.5l9 5 9-5"/><path d="M3 17l9 5 9-5"/></svg><span>레이어</span></button><button data-fp="3" role="tab" title="메모" aria-label="메모"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v18l-5-4-5 4z"/></svg><span>메모</span></button></div>
     <div class="fvStage" id="fvStage"><div class="fvScr" id="fvScr"><div class="fvLoc" id="fvLoc"></div><div class="fvCg" id="fvCg" hidden><img id="fvCgImg" alt=""></div><div class="fvChars" id="fvChars"></div>
       <div class="fvDlg" id="fvDlg" hidden title="눌러서 닫기"><img class="fvPor" id="fvPor" alt=""><span class="fvWho" id="fvWho"></span><button type="button" class="fvX" id="fvX" aria-label="대사창 닫기" title="닫기"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></button><p id="fvLine"></p><span class="nx">▼</span></div></div></div>
   </div>
@@ -1714,7 +1735,7 @@ $('fvTabs').addEventListener('click',e=>{const b=e.target.closest('[data-fp]');i
 /* 시트·단서·메모는 떠 있는 창으로 열기 */
 function memoFit(){const t=$('memo');if(!t)return;if(!t.offsetParent){t.style.height='';return}t.style.height='auto';t.style.height=t.scrollHeight+'px'}
 $('memo').addEventListener('input',memoFit);setTimeout(memoFit,0);
-const WIN_EL={1:'fvSheet',2:'fvClue',3:'fvMemo',4:'fvPpl',5:'fvLayW'},WIN_N={1:'캐릭터 시트',2:'핸드아웃',3:'메모',4:'인물',5:'레이어'};let winZ=60;
+const WIN_EL={6:'fvJrn',1:'fvSheet',2:'fvClue',3:'fvMemo',4:'fvPpl',5:'fvLayW'},WIN_N={6:'캐릭터 저널',1:'캐릭터 시트',2:'핸드아웃',3:'메모',4:'인물',5:'레이어'};let winZ=60;
 function openWin(i){let w=document.querySelector(`.pwin[data-w="${i}"]`);
   if(!w){const el=$(WIN_EL[i]);if(!el)return;const ph=document.createComment('pw'+i);el.before(ph);
     w=document.createElement('div');w.className='pwin';w.dataset.w=i;w.setAttribute('role','dialog');w.setAttribute('aria-label',WIN_N[i]);
@@ -2976,6 +2997,28 @@ $('kp')?.addEventListener('click',()=>setTimeout(()=>{lyRender()},0));
 $('fvTabs').addEventListener('click',e=>{if(!e.target.closest('[data-fp="5"]')||ls.get('trpg-pwin5',null))return;const w=document.querySelector('.pwin[data-w="5"]'),c=document.querySelector('#fv>.fvR');if(!w||!c)return;const r=c.getBoundingClientRect();w.style.left=Math.round(r.left)+'px';w.style.top=Math.round(r.top)+'px';w.style.width=Math.round(Math.min(400,r.width))+'px';w.style.height=Math.round(Math.min(620,r.height))+'px'});
 lyRender();lyList();
 {const fit=()=>{const f=$('fv');if(!f)return;document.documentElement.style.setProperty('--lcTop',Math.round(f.getBoundingClientRect().top+scrollY)+'px')};fit();addEventListener('resize',fit);if(window.ResizeObserver){const ro=new ResizeObserver(fit);for(const e of document.body.children){if(e.id=='fv')break;ro.observe(e)}}$('kp')?.addEventListener('click',()=>setTimeout(fit,0))}
+/* ---------- 캐릭터 저널 (키퍼): PC·KPC·NPC를 한 창에서 보고, 누르면 그 캐릭터로 말하기 ---------- */
+{const home=document.createElement('div');home.hidden=true;home.innerHTML='<div id="fvJrn" class="fvJrn"><input id="jrQ" type="search" placeholder="이름 찾기" aria-label="캐릭터 이름 찾기" autocomplete="off"><div id="jrL"></div></div>';document.body.append(home)}
+let jrOpen=null;
+function jrObj(n){return allNpcs().find(o=>o.n==n)||npcSh(n)||{n}}
+function jrRender(){const L=$('jrL');if(!L||!document.querySelector('.pwin[data-w="6"]'))return;
+  const q=($('jrQ').value||'').trim().toLowerCase(),cur=$('chatAs').value,chN=new Set(allNpcs().map(o=>o.n));
+  const it=[{n:pc.name,o:pc,g:'탐사자',t:pc.job||'PC',k:'pc'}];if(kpc&&kpc!==pc&&kpc.name)it.push({n:kpc.name,o:kpc,g:'탐사자',t:kpc.job||'KPC',k:'kpc'});
+  npcNames().forEach(n=>{const o=jrObj(n);it.push({n,o,g:chN.has(n)?'NPC · 이 챕터':'NPC · 다른 챕터',t:o.t||'',k:'npc'})});
+  const sh=it.filter(x=>!q||x.n.toLowerCase().includes(q));
+  const grp=['탐사자','NPC · 이 챕터','NPC · 다른 챕터'];
+  L.innerHTML=sh.length?grp.map(g=>{const xs=sh.filter(x=>x.g==g);if(!xs.length)return'';return `<h5 class="jrG">${g} <span>${xs.length}</span></h5><ul class="jrU">${xs.map(x=>{let av='';try{av=avHtml(x.o,x.n)}catch(e){av=esc((x.n||'?')[0])}
+      const on=cur==x.n,op=jrOpen==x.n,o=x.o;const lk=String(o.look||'').trim(),gd=x.k=='npc'?String(o.guide||'').trim():'';
+      const st_=x.k!='npc'&&o.hp?`<div class="jrSt"><span>체력 <b>${o.hp[0]}/${o.hp[1]}</b></span><span>이성 <b>${o.san[0]}/${o.san[1]}</b></span>${o.mp?`<span>마력 <b>${o.mp[0]}/${o.mp[1]}</b></span>`:''}</div>`:'';
+      return `<li class="jrC${on?' on':''}${op?' op':''}"><button type="button" class="jrM" data-jas="${esc(x.n)}" title="${esc(x.n)}(으)로 말하기"><span class="jrAv">${av}</span><span class="jrT"><b>${esc(x.n)}</b>${x.t?`<span>${esc(x.t)}</span>`:''}</span>${on?'<em>말하는 중</em>':''}</button><button type="button" class="jrX" data-jop="${esc(x.n)}" aria-expanded="${op}" aria-label="${esc(x.n)} 자세히">${op?'접기':'자세히'}</button>${op?`<div class="jrD">${st_}${lk?`<p><span>외형</span>${esc(lk)}</p>`:''}${gd?`<p><span>이번 역할</span>${esc(gd)}</p>`:''}${!st_&&!lk&&!gd?'<p class="jrE">적힌 정보가 없어요.</p>':''}<button type="button" class="small" data-jsh="${x.k}" data-jn="${esc(x.n)}">시트 열기</button></div>`:''}</li>`}).join('')}</ul>`}).join(''):'<p class="jrE">찾는 캐릭터가 없어요.</p>'}
+$('fvJrn').addEventListener('click',e=>{const a=e.target.closest('[data-jas]');if(a){const n=a.dataset.jas,s_=$('chatAs');if(![...s_.options].some(o=>o.value==n)){try{fvChatAs()}catch(x){}}s_.value=n;try{fvChatAs()}catch(x){}jrRender();$('chatTx').focus();return}
+  const o=e.target.closest('[data-jop]');if(o){jrOpen=jrOpen==o.dataset.jop?null:o.dataset.jop;jrRender();return}
+  const h=e.target.closest('[data-jsh]');if(h){if(h.dataset.jsh=='npc'){const n=h.dataset.jn;try{sheetEdit(n);popWin(n+' 시트','sheet')}catch(x){}}else openWin(1);return}});
+$('jrQ').addEventListener('input',jrRender);
+$('chatAs').addEventListener('change',()=>{try{jrRender()}catch(e){}});
+$('fvTabs').addEventListener('click',e=>{if(e.target.closest('[data-fp="6"]'))setTimeout(jrRender,0)});
+{const _r=renderAll;renderAll=function(){_r.apply(this,arguments);try{jrRender()}catch(e){}}}
+$('kp')?.addEventListener('click',()=>setTimeout(()=>{if(!keeper())document.querySelector('.pwin[data-w="6"] .pwX')?.click()},0));
 renderRoomBtn();roomKeeperLock();if(room)roomConnect();
 }
 </script>
