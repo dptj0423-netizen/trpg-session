@@ -1099,6 +1099,25 @@ header #fvTabs{margin:0!important}
 body.keeper:not(.noMaster) header{border-bottom:0!important;margin-bottom:0}
 body.keeper .kbar{padding-top:0;padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid var(--lcLine)}
 .kbar .ptW{margin:0 14px 0 0}.kbar .ptW .ptB{border:0;background:none;padding:4px 8px;font-size:12.5px;min-height:0}
+/* 윗줄 작게 */
+@media (min-width:1001px){
+header{min-height:48px!important;padding:8px 14px!important;column-gap:6px!important;flex-wrap:nowrap}
+header #fvTabs{height:32px!important;padding:1px 2px!important}
+header #fvTabs button{width:32px!important;height:26px!important}
+header #fvTabs button svg{width:16px!important;height:16px!important}
+header #fvTabs .fvSep{height:16px!important;margin:0 4px!important}
+header .ptW,header .roomB,header #roomBtn,header .tog{height:32px!important;min-height:0!important;padding:0 10px!important;font-size:12px!important;font-weight:500!important;border-radius:6px!important}
+header .roomW *{font-size:12px!important}
+header .ptW{gap:4px!important}header .ptW b{font-size:12px;min-width:48px}header .ptW .ptB{font-size:12px!important;padding:2px 5px!important}
+header .tog .sw{zoom:.72}
+}
+.kbar .lab{font-size:11.5px}
+.kbar select{height:32px!important;min-height:0!important;font-size:12.5px!important;padding:0 24px 0 9px!important;border-radius:6px!important;max-width:190px}
+.kbar .small{height:32px!important;min-height:0!important;font-size:12px!important;padding:0 9px!important;border-radius:6px!important;background:none}
+header>.kbar{flex:none;flex-wrap:nowrap;padding:0!important;margin:0!important;border:0!important;background:none;gap:6px}
+header>.kbar .lab,header>.kbar .sp{display:none}
+header>.kbar select{max-width:none;width:clamp(130px,14vw,210px);text-overflow:ellipsis}header>.kbar .small{order:2}
+body.keeper:not(.noMaster) header:has(>.kbar){border-bottom:1px solid var(--lcLine)!important;margin-bottom:10px}
 </style>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/brands.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
 </head>
@@ -1111,10 +1130,10 @@ body.keeper .kbar{padding-top:0;padding-bottom:10px;margin-bottom:10px;border-bo
 </header>
 
 <div class="kbar">
-  <label class="lab" for="scSel">시나리오</label><select id="scSel"></select>
+  <label class="lab" for="scSel">시나리오</label><select id="scSel" title="시나리오"></select>
   <button class="small" id="impBtn">새 시나리오 불러오기</button><button class="small" id="bkLoad" type="button" title="예전에 내려받은 시나리오 백업 파일을 다시 불러와요">백업 불러오기</button>
   <span class="sp"></span>
-  <label class="lab" for="chSel">챕터</label><select id="chSel"></select>
+  <label class="lab" for="chSel">챕터</label><select id="chSel" title="챕터"></select>
 </div>
 
 <div id="r20" class="pop">
@@ -3042,13 +3061,18 @@ $('kp')?.addEventListener('click',()=>setTimeout(()=>{if(!keeper())document.quer
 renderRoomBtn();roomKeeperLock();if(room)roomConnect();
 }
 
-/* 윗줄이 좁아 가운데 아이콘과 플레이타임 상자가 겹치면 상자를 아래 키퍼 줄로 내린다 */
-{const hdFit=()=>{const t=document.getElementById('ptW'),rm=document.querySelector('header .roomW'),ic=document.querySelector('header #fvTabs'),kb=document.querySelector('.kbar');if(!t||!rm||!ic||!kb)return;
+/* 윗줄 한 줄로: 시나리오·챕터 줄을 윗줄 왼쪽에 넣고, 좁아서 가운데 아이콘과 닿으면 아랫줄로 되돌린다 */
+{const g=x=>document.getElementById(x),hd=document.querySelector('header'),kb=document.querySelector('.kbar'),
+ hdFit=()=>{const t=g('ptW'),rm=hd.querySelector('.roomW'),ic=hd.querySelector('#fvTabs');if(!t||!rm||!ic||!kb)return;
+  const R=e=>e.getBoundingClientRect(),low=()=>{if(kb.parentElement==hd)hd.after(kb)};
   if(t.parentElement!=rm.parentElement)rm.before(t);
-  if(innerWidth>1000&&t.offsetWidth&&t.getBoundingClientRect().left<ic.getBoundingClientRect().right+12)kb.querySelector('.sp').after(t)};
+  if(innerWidth<=1000||!document.body.classList.contains('keeper')||document.body.classList.contains('noMaster')){low();return}
+  if(kb.parentElement!=hd)hd.prepend(kb);
+  if(R(kb).right>R(ic).left-12)low();
+  if(R(t).left<R(ic).right+12)(kb.parentElement==hd?(low(),kb):kb).querySelector('.sp').after(t)};
 let r=0;const go=()=>{cancelAnimationFrame(r);r=requestAnimationFrame(hdFit)};
 addEventListener('resize',go);new MutationObserver(go).observe(document.body,{attributes:true,attributeFilter:['class']});
-if(window.ResizeObserver)new ResizeObserver(go).observe(document.querySelector('header .roomW'));setTimeout(go,0)}
+if(window.ResizeObserver)new ResizeObserver(go).observe(hd.querySelector('.roomW'));setTimeout(go,0)}
 </script>
 </body>
 </html>
