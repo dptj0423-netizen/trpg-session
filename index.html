@@ -905,6 +905,30 @@ header #fvTabs .fvSep{width:1px!important;height:18px!important;margin:0 4px!imp
 header #fvTabs button .nDot{top:3px!important;right:3px!important}
 body.solo header #fvTabs{display:none!important}
 @media (max-width:1000px){#fv{padding:0 8px 8px;row-gap:10px}#fv>.fvM{min-height:520px}header #fvTabs{order:9;width:100%;overflow-x:auto}}
+
+/* 진행 카드 안: 왼쪽 세로 아이콘 + 무대 */
+.fvMb{flex:1 1 auto;display:flex;min-height:0;gap:0}
+#fv .fvMb>.fvTabs{flex:none;width:64px;align-self:flex-start;margin:10px 0 10px 10px!important;grid-column:auto}
+#fv .fvMb>.fvStage{flex:1 1 auto;min-width:0}
+#fv .fvTabs [data-fp="3"]{display:none!important}
+/* 배경 레이어 */
+.fvBg{position:absolute;inset:0;z-index:0;background:center/cover no-repeat;pointer-events:none}
+.fvBg[hidden]{display:none}
+.fvScr.bgOn .fvChars{z-index:1}
+.bgCtl{display:none;align-items:center;gap:8px;padding:4px 6px 4px 4px;border:1px solid var(--lcLine);border-radius:6px;background:var(--lcCard);font-size:12.5px}
+body.keeper .bgCtl{display:flex}
+.bgCtl .bgTh{width:44px;height:28px;border-radius:4px;background:repeating-conic-gradient(light-dark(#ececef,#2a2a2e) 0 25%,transparent 0 50%) 0 0/10px 10px;border:1px solid var(--lcLine);flex:none}
+.bgCtl .bgTh.on{background:center/cover no-repeat}
+.bgCtl .bgL{font-weight:700}.bgCtl .bgN{color:var(--sub);max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bgCtl button{all:unset;cursor:pointer;padding:5px 10px;border-radius:4px;font-size:12px;border:1px solid var(--lcLine)}
+.bgCtl button:hover{border-color:var(--ink)}.bgCtl button:focus-visible{outline:2px solid var(--ink)}
+.bgCtl #bgDel{border-color:transparent;color:var(--sub)}.bgCtl button[hidden]{display:none}
+.bgDlg{width:min(92vw,460px)!important;padding:22px 24px 18px!important;box-sizing:border-box}.bgDlg form{display:grid;gap:10px}.bgDlg h3{margin:0!important}.bgDlg label{display:grid!important;gap:4px;font-size:12px;align-items:stretch}.bgDlg input{width:100%!important;box-sizing:border-box;min-width:0}.bgDlg input[type=file]{font-size:13px;border:0;padding:0}.bgDlg .qB{margin-top:4px}.bgDlg label span{color:var(--sub)}
+.bgHelp{margin:0;font-size:12px;color:var(--sub)}.bgE{margin:0;font-size:12px;color:var(--red);min-height:1em}
+.bgPv{height:150px;border-radius:6px;border:1px dashed var(--lcLine);background:center/cover no-repeat}.bgPv.on{border-style:solid}
+
+/* 전체 화면에서 페이지 스크롤이 생기지 않게: 위쪽 높이만큼 정확히 뺀다 */
+@media (min-width:1001px){#fv,body.keeper #fv{height:max(480px,calc(100vh - var(--lcTop,60px)))!important;min-height:0!important}}
 </style>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/brands.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
 </head>
@@ -1425,6 +1449,7 @@ function dummyTalk(n){const kn=kpc?kpc.name:'KPC';st.sceneAt=Date.now()-1;const 
   ['kpc',kn,'(라디오를 끈다.) 이 길 맞아?'],['pc',pc.name,'내비는 맞대. 근데 너무 어둡다.'],['kpc',kn,'(속도를 줄인다.) ...저기 뭐 있지 않아?']];
   setTimeout(()=>{L.forEach(([t,nn,x])=>chatPush({t,n:nn,x,ch:'main'}));chatCh='main';renderChat();fvStage()},5)}
 function chatSend(){const x=$('chatTx').value.trim();if(!x)return;if(/\?\{[^|}]+(?:\|[^}]*)?\}/.test(x)){const ta=$('chatTx');mcAsk(x).then(r=>{if(r!=null){ta.value=r;chatSend()}});return}{const L=x.split(/\n+/).map(l=>l.trim()).filter(Boolean);if(L.length>1&&L.some(l=>l.startsWith('/'))){L.forEach(l=>{$('chatTx').value=l;chatSend()});$('chatTx').value='';return}}if(chatCh!='main'&&myNick()&&[...$('chatAs').options].some(o=>o.value==myNick()))$('chatAs').value=myNick();const as=$('chatAs').value||pc.name;$('chatHint').textContent='';
+  const bgm=x.match(/^\/배경(?:\s+(.+))?$/);if(bgm&&keeper()){$('chatTx').value='';const a=(bgm[1]||'').trim();if(!a||a=='끝'||a=='없애기'){st.bg=null;save();fvStage();try{roomPushState()}catch(e){}}else if(/^https:\/\/\S+$/.test(a)){bgPut(a,a.split('/').pop().slice(0,40))}return}
   const cgm=x.match(/^\/일러(?:\s+(.+))?$/);if(cgm){$('chatTx').value='';const a=(cgm[1]||'').trim();if(a=='끝'||a=='닫기')st.cg=null;else st.cg={src:a||'samples/cg-1.png',at:Date.now()};save();fvStage();return}
   const dm=x.match(/^\/더미\s*(\d)?$/);if(dm){$('chatTx').value='';return dummyTalk(+(dm[1]||4))}
   const em=x.match(/^\/(?:표정|e)\s+(.+)$/i);if(em){const o=asObj(),f=(o.faces||[]).find(f=>f.n==em[1].trim());if(!f){$('chatHint').textContent='그런 표정이 없어요: '+(o.faces||[]).map(f=>f.n).join(', ');return}o.faceAt=Date.now();o.face=f.n;saveAs(o);$('chatTx').value='';fvChatAs();if(fvOn)fvStage();return}
@@ -2516,7 +2541,7 @@ document.addEventListener('click',e=>{if(e.target.closest('#roomB'))roomDlg()});
 const PRIV=new Set(['truth','guide','chk','steps','checks','memo','patch','patchAll','mind','log','mood','met']);
 function pubS(s){const strip=v=>Array.isArray(v)?v.map(strip):v&&typeof v=='object'?Object.fromEntries(Object.entries(v).filter(([k])=>!PRIV.has(k)).map(([k,x])=>[k,strip(x)])):(typeof v=='string'&&v.startsWith('data:')&&v.length>150000?'':v);
   let o=strip(s);if(JSON.stringify(o).length>900000)o=JSON.parse(JSON.stringify(o,(k,v)=>typeof v=='string'&&v.startsWith('data:')?'':v));return o}
-const RSH=['ch','rp','rc','here','cg','sceneAt','chans'];
+const RSH=['ch','rp','rc','here','cg','bg','sceneAt','chans'];
 let lastPub='',lastGot='',stBusy=false;
 function stBody(){const sh={};for(const k of RSH)sh[k]=st[k]??null;sh.extra=pubS(st.extra||[]);return{sid:S.id,S:pubS(S),st:sh,mc:mcAll().filter(m=>!m.gm&&m.bar&&nm(m.x)).map(({id,n,x})=>({id,n,x,bar:1,gm:0}))}}
 async function roomPushState(){if(!room||!isKeeperRoom()||stBusy)return;const body=stBody(),j=JSON.stringify(body);if(j==lastPub)return;stBusy=true;
@@ -2699,13 +2724,33 @@ if(canRoom()){const mp=pfAll().find(x=>x.master);if(soloWin&&mp&&isMasterDev()){
   if(L&&!$('fvPcC')){const a=document.createElement('div');a.id='fvPcC';a.className='lcCard';[...L.children].forEach(c=>a.append(c));L.append(a);
     const b=document.createElement('div');b.id='fvInvC';b.className='lcCard';const h=$('pcInv').previousElementSibling;if(h&&h.tagName=='H2')b.append(h);b.append($('pcInv'));if($('pcNote'))b.append($('pcNote'));L.append(b)}
   const hd=document.querySelector('header'),sp=hd&&hd.querySelector('.sp');
-  if(sp&&$('fvTabs')&&$('fvTabs').parentElement!==hd){sp.after($('fvTabs'));const s2=document.createElement('div');s2.className='lcSp';$('fvTabs').after(s2);sp.classList.add('lcSp');$('fvTabs').setAttribute('role','toolbar')}
+  if(sp&&!$('bgCtl')){const c=document.createElement('div');c.className='bgCtl';c.id='bgCtl';c.innerHTML='<span class="bgTh" id="bgTh" aria-hidden="true"></span><span class="bgL">배경 레이어</span><span class="bgN" id="bgN"></span><button type="button" id="bgSet">이미지 넣기</button><button type="button" id="bgDel">없애기</button>';sp.after(c);const s2=document.createElement('div');s2.className='lcSp';c.after(s2);sp.classList.add('lcSp')}
+  if(M&&!M.querySelector('.fvMb')){const w=document.createElement('div');w.className='fvMb';w.append($('fvTabs'),$('fvStage'));M.append(w)}
   if(M&&!M.querySelector('.fvMh')){const h=document.createElement('div');h.className='fvMh';h.innerHTML='<b id="fvMhN"></b><span class="hr" id="fvMhH"></span><span class="sp"></span><button type="button" id="fvMapT" aria-controls="fvMap"></button>';M.prepend(h);
     const set=c=>{M.classList.toggle('mapc',c);$('fvMapT').textContent=c?'지도 펼치기 ▾':'지도 접기 ▴';$('fvMapT').setAttribute('aria-expanded',String(!c))};
     set(!!ls.get('trpg-mapc',0));$('fvMapT').addEventListener('click',()=>{const c=!M.classList.contains('mapc');ls.set('trpg-mapc',c?1:0);set(c);if(!c)renderMap()})}
   window.__lcHead=()=>{const n=$('fvMhN');if(!n)return;const h=st&&st.here;n.textContent=h||curPlace||'진행';$('fvMhH').textContent=h?'현재 위치':'';const M=document.querySelector('#fv>.fvM');if(M)M.classList.toggle('mapE',!(mapNames&&mapNames.length))};
   {const _m=renderMap;renderMap=function(){_m.apply(this,arguments);try{window.__lcHead()}catch(e){}}}
   window.__lcHead();renderMap();dispatchEvent(new Event('resize'))}
+/* 배경 레이어: 스탠딩 뒤에 깔리는 그림 (키퍼가 넣고, 방이면 친구 화면에도 똑같이) */
+function bgRender(){const sc=$('fvScr');if(!sc)return;let el=$('fvBg');if(!el){el=document.createElement('div');el.id='fvBg';el.className='fvBg';el.setAttribute('aria-hidden','true');sc.prepend(el)}
+  const b=st.bg&&okImg(st.bg.src)?st.bg:null;el.hidden=!b;el.style.backgroundImage=b?`url("${b.src.replace(/"/g,'%22')}")`:'';sc.classList.toggle('bgOn',!!b);
+  if($('bgTh')){$('bgTh').style.backgroundImage=b?`url("${b.src.replace(/"/g,'%22')}")`:'';$('bgTh').classList.toggle('on',!!b);$('bgN').textContent=b?(b.n||'적용 중'):'없음';$('bgDel').hidden=!b;$('bgSet').textContent=b?'바꾸기':'이미지 넣기'}}
+function bgPut(src,n){st.bg=src?{src,n:n||'',at:Date.now()}:null;save();bgRender();try{roomPushState()}catch(e){}}
+async function bgShrink(file){return new Promise(ok=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(im.src);ok(c.toDataURL('image/jpeg',.82))};im.onerror=()=>ok(null);im.src=URL.createObjectURL(file)})}
+function bgDlg(){const d=document.createElement('dialog');d.className='qDlg bgDlg';
+  d.innerHTML='<form method="dialog"><h3>배경 레이어</h3><p class="bgHelp">스탠딩 뒤, 무대 전체에 깔려요. 이미지 주소(https) 또는 파일을 넣어요.</p><label><span>이미지 주소</span><input type="url" id="bgU" placeholder="https://i.imgur.com/....png"></label><label class="bgF"><span>또는 파일</span><input type="file" id="bgFi" accept="image/*"></label><div class="bgPv" id="bgPv"></div><p class="bgE" id="bgE" role="alert"></p><div class="qB"><button type="submit" class="ok">적용</button><button type="button" class="no">취소</button></div></form>';
+  document.body.append(d);let src=st.bg?.src||'',n=st.bg?.n||'';const U=d.querySelector('#bgU'),pv=d.querySelector('#bgPv'),er=d.querySelector('#bgE');
+  const show=()=>{pv.style.backgroundImage=src?`url("${src.replace(/"/g,'%22')}")`:'';pv.classList.toggle('on',!!src)};if(/^https:/.test(src))U.value=src;show();
+  U.addEventListener('input',()=>{const v=U.value.trim();er.textContent='';if(!v){src='';show();return}if(!/^https:\/\/\S+$/.test(v)){er.textContent='https:// 로 시작하는 주소만 쓸 수 있어요.';return}src=v;n=v.split('/').pop().slice(0,40);show()});
+  d.querySelector('#bgFi').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;er.textContent='줄이는 중…';const u=await bgShrink(f);if(!u){er.textContent='그림을 읽지 못했어요.';return}er.textContent='';src=u;n=f.name.slice(0,40);U.value='';show()});
+  d.querySelector('form').addEventListener('submit',e=>{e.preventDefault();if(!src){er.textContent='이미지 주소나 파일을 넣어줘요.';return}bgPut(src,n);d.close()});
+  d.querySelector('.no').addEventListener('click',()=>d.close());d.addEventListener('close',()=>d.remove());d.showModal();U.focus()}
+$('bgSet')?.addEventListener('click',()=>{if(keeper())bgDlg()});
+$('bgDel')?.addEventListener('click',()=>{if(keeper())askYes('배경 레이어를 없앨까요?','없애기').then(y=>{if(y)bgPut(null)})});
+{const _f=fvStage;fvStage=function(){const r=_f.apply(this,arguments);try{bgRender()}catch(e){}return r}}
+bgRender();
+{const fit=()=>{const f=$('fv');if(!f)return;document.documentElement.style.setProperty('--lcTop',Math.round(f.getBoundingClientRect().top+scrollY)+'px')};fit();addEventListener('resize',fit);if(window.ResizeObserver){const ro=new ResizeObserver(fit);for(const e of document.body.children){if(e.id=='fv')break;ro.observe(e)}}$('kp')?.addEventListener('click',()=>setTimeout(fit,0))}
 renderRoomBtn();roomKeeperLock();if(room)roomConnect();
 }
 </script>
