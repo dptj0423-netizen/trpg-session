@@ -1118,6 +1118,25 @@ header>.kbar{flex:none;flex-wrap:nowrap;padding:0!important;margin:0!important;b
 header>.kbar .lab,header>.kbar .sp{display:none}
 header>.kbar select{max-width:none;width:clamp(130px,14vw,210px);text-overflow:ellipsis}header>.kbar .small{order:2}
 body.keeper:not(.noMaster) header:has(>.kbar){border-bottom:1px solid var(--lcLine)!important;margin-bottom:10px}
+/* 도우미 보기 */
+.mhBar{display:flex;gap:2px;margin:0 0 12px;border-bottom:1px solid var(--lcLine)}
+.mhBar button{all:unset;cursor:pointer;flex:1;text-align:center;font-size:13.5px;color:var(--sub);padding:8px 2px;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.mhBar button[aria-selected=true]{color:var(--ink);font-weight:700;border-color:var(--ink)}.mhBar button:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+.mhC{background:var(--lcCard);border:1px solid var(--lcLine);border-radius:8px;padding:12px 14px;margin:0 0 10px;font-size:14px;line-height:1.7;color:var(--ink);word-break:keep-all;overflow-wrap:anywhere}
+#kmemo .mhC h4{display:flex;align-items:baseline;gap:6px;margin:0 0 6px;font-size:12.5px;font-weight:700;color:var(--sub)}#kmemo .mhC h4 span{font-weight:400}
+#kmemo .mhC.top h4{color:var(--ink);font-size:14px}
+.mhC p{margin:0}.mhC p+p{margin-top:6px}.mhC ul,.mhC ol{margin:0;padding-left:18px}.mhC li+li{margin-top:5px}
+.mhC dl{margin:0}.mhC dt{font-weight:600}.mhC dd{margin:0 0 8px;color:var(--sub)}
+.mhC em{font-style:normal;font-size:12px;color:var(--sub);margin-right:6px}
+.mhC.red p,.mhC.red li,.mhC p.red{color:var(--red)}
+.mhGo{all:unset;cursor:pointer;margin-left:auto;font-size:12px;font-weight:400;color:var(--sub);text-decoration:underline;text-underline-offset:2px}
+.mhCk{display:flex!important;gap:10px;align-items:flex-start;padding:7px 0;margin:0!important;cursor:pointer;font-size:14px!important;font-weight:400!important;color:var(--ink)!important}.mhCk+.mhCk{border-top:1px solid var(--lcLine)}
+#kmemo .mhCk input{width:17px;height:17px;flex:none;margin:4px 0 0;padding:0}.mhCk em{display:block}
+.mhCk.done span{opacity:.45;text-decoration:line-through}
+.mhCl{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
+.mhNo{color:var(--sub);font-size:13px;margin:0}
+.mhC summary{cursor:pointer;color:var(--sub);font-size:13px}.mhC h5{margin:10px 0 0;font-size:12px;color:var(--sub)}
+.bpNow{font-size:13px;margin:6px 0;padding:6px 10px;border:1px solid var(--line);border-radius:6px}.bpr.now{outline:2px solid var(--ink);outline-offset:-1px;border-radius:4px}
 </style>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/brands.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
 </head>
@@ -1263,7 +1282,7 @@ body.keeper:not(.noMaster) header:has(>.kbar){border-bottom:1px solid var(--lcLi
     </div>
     <div id="kHelp">
       <div id="kHelpIn"><h2>키퍼 도우미 <button class="small" id="memoTgl" style="margin-left:auto" hidden>수정</button><button class="small" id="memoPop" title="이 화면 위에 떠 있는 창으로 빼요">띄우기</button></h2>
-      <details class="mmF mmDoc" data-mf="doc"><summary>이 챕터 진행 <span class="mmPrev" id="docPrev"></span></summary><div class="doc" id="doc"></div></details>
+      <div class="doc" id="doc" hidden></div>
       <div id="kmemo"></div></div>
       <div class="kHelpAway" id="kHelpAway" hidden>도우미는 지금 따로 띄운 창에 있어요. <button class="small" id="memoBack">여기로 되돌리기</button></div>
     </div>
@@ -1436,7 +1455,7 @@ $('web').addEventListener('keydown',e=>{const g=e.target.closest('.pn');if(g&&e.
 $('pcard').addEventListener('click',e=>{if(!e.target.closest('[data-met]'))return;const n=$('pcard').dataset.n;st.met[n]=!st.met[n];save();renderWeb();pick(webList.findIndex(p=>p.n==n))});
 
 function renderDoc(){const c=CH();
-  $('docPrev').textContent=c.t||'';$('doc').innerHTML=`<h4>${esc(c.t)}</h4><p>${esc(c.sum)}</p>${(c.steps||[]).length?`<h4>진행 순서</h4><ol>${c.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`:''}${(c.checks||[]).length?`<h4>이 챕터 판정</h4><ul>${c.checks.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`:''}`;
+  $('doc').innerHTML=`<h4>${esc(c.t)}</h4><p>${esc(c.sum)}</p>${(c.steps||[]).length?`<h4>진행 순서</h4><ol>${c.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`:''}${(c.checks||[]).length?`<h4>이 챕터 판정</h4><ul>${c.checks.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`:''}`;
   const sk=[...new Set([...(c.checks||[]).map(x=>x.split(/[\s(:]/)[0]),'관찰력','심리학','설득','말재주','근력'])].filter(Boolean).slice(0,10);
   $('skill').innerHTML=sk.map(n=>`<option>${esc(n)}</option>`).join('');
 }
@@ -1995,8 +2014,9 @@ document.addEventListener('keydown',e=>{if(e.key=='Escape')popClose()});
 let rollSk='',rollBp=0;const rollLog=[];
 const autoBp=o=>{let b=0;for(const t of o.tags||[]){const m=t.match(/(패널티|보너스)\s*(?:다이스)?\s*(\d)/);if(m)b+=(m[1]=='보너스'?1:-1)*+m[2]}return Math.max(-2,Math.min(2,b))};
 function rollView(r){const o=SH(),sv=o.skills[rollSk]??0;
-  const rows=r&&r.all?[[2,'+2'],[1,'+1'],[0,'0'],[-1,'-1'],[-2,'-2']].map(([k,l])=>{const v=bpPick(r.vals,k),g=cocGrade(sv,v);return `<div class="bpr ${k>0?'bb':k<0?'pp':'nn'}"><span>${l}</span><b>${v}</b><em class="${/성공/.test(g)?'ok':'ng'}">${esc(g)}</em></div>`}).join(''):'';
-  popOpen(`<h4>${esc(rollSk)} <small>${esc(o.name)}</small></h4>
+  const rows=r&&r.all?[[2,'+2'],[1,'+1'],[0,'0'],[-1,'-1'],[-2,'-2']].map(([k,l])=>{const v=bpPick(r.vals,k),g=cocGrade(sv,v);return `<div class="bpr ${k>0?'bb':k<0?'pp':'nn'}${autoBp(o)&&k==autoBp(o)?' now':''}"><span>${l}</span><b>${v}</b><em class="${/성공/.test(g)?'ok':'ng'}">${esc(g)}</em></div>`}).join(''):'';
+  const ab=autoBp(o);
+  popOpen(`<h4>${esc(rollSk)} <small>${esc(o.name)}</small></h4>${ab?`<div class="bpNow">지금 <b>${ab>0?'보너스':'패널티'} ${Math.abs(ab)}</b> · 보라색으로 굴려서 ${ab>0?'+':''}${ab} 줄을 봐요</div>`:''}
   <div class="tiers"><div>보통<b>${sv}</b></div><div>어려운<b>${Math.floor(sv/2)}</b></div><div>극단적<b>${Math.floor(sv/5)}</b></div></div>
   ${r?(r.all?`<div class="bpAll">${rows}</div><div class="note">주사위 ${r.vals.join(', ')}</div>`:`<div class="big">${r.v}</div><div class="res ${/성공/.test(r.res)?'ok':'ng'}">${esc(r.res)}</div>`):''}
   <div class="dieRow"><button class="die g" data-roll="0" title="일반 굴림" aria-label="일반 굴림">${DIE_SVG}</button><button class="die p" data-roll="1" title="보너스·패널티 굴림 (+2부터 -2까지 한 번에)" aria-label="보너스·패널티 굴림">${DIE_SVG}</button></div><div class="foot dieFoot"><button class="small" data-x>닫기</button></div>`)}
@@ -2176,7 +2196,8 @@ async function autoChgRun(){if(autoChgBusy||!sample)return;const fresh=(st.chat|
 function renderChgQ(){let el=$('chgQ');if(!el){el=document.createElement('div');el.id='chgQ';el.setAttribute('aria-live','polite');document.body.append(el)}
   const q=st.chgQ||[];el.innerHTML=q.length?`<div class="cqH">상태 변화 감지 <span>${q.length}</span>${q.length>1?'<button data-cqall>모두 적용</button>':''}</div>`+q.map(c=>`<div class="cq" data-cq="${c.id}"><b>${esc(chgText(c))}</b>${c.why?`<small>${esc(c.why)}</small>`:''}<div><button data-cqok>적용</button><button data-cqno>무시</button></div></div>`).join(''):''}
 document.addEventListener('click',e=>{const b=e.target.closest('#chgQ button');if(!b)return;const q=st.chgQ||[];
-  if(b.hasAttribute('data-cqall')){q.forEach(applyChg);st.chgQ=[]}else{const id=b.closest('[data-cq]').dataset.cq,c=q.find(x=>x.id==id);if(!c)return;if(b.hasAttribute('data-cqok'))applyChg(c);st.chgQ=q.filter(x=>x!==c)}
+  let did=[];if(b.hasAttribute('data-cqall')){q.forEach(applyChg);did=q;st.chgQ=[]}else{const id=b.closest('[data-cq]').dataset.cq,c=q.find(x=>x.id==id);if(!c)return;if(b.hasAttribute('data-cqok')){applyChg(c);did=[c]}st.chgQ=q.filter(x=>x!==c)}
+  if(did.length)st.chgL=(st.chgL||[]).concat(did.map(({why,put,...c})=>c)).slice(-80);
   savePc();saveKpc();renderPc();if(fvOn)fvRender();save();renderChgQ()});
 setTimeout(renderChgQ,0);
 $('askCopy').addEventListener('click',async()=>{const ok=await copyTxt($('askP').value);$('askMsg').textContent=ok?'복사했어요. claude.ai 채팅에 붙여넣어요.':'복사가 안 됐어요. 위 칸을 전부 선택해서 직접 복사해줘요.'});
@@ -2605,12 +2626,38 @@ addEventListener('hashchange',soloRoute);setTimeout(soloRoute,0);
 addEventListener('storage',e=>{if(!e.key||!/^trpg-/.test(e.key))return;try{if(e.key==stKey())loadSt();renderAll();renderMemo()}catch(err){}});$('memoBack').onclick=()=>remBack();
 const mfOpen=k=>{const o=ls.get('trpg-memofold',{});return k in o?!!o[k]:k=='fore'||k=='place'};
 $('kHelpIn').addEventListener('toggle',e=>{const k=e.target.dataset?.mf;if(!k||mfOpen(k)==e.target.open)return;const o=ls.get('trpg-memofold',{});o[k]=e.target.open;ls.set('trpg-memofold',o)},true);
-document.querySelector('.mmDoc').open=mfOpen('doc');
+/* 도우미 보기: 한 번에 하나씩. '지금'에는 당장 필요한 것만 */
+let mhT=ls.get('trpg-memotab','now');
+const MH=[['now','지금'],['kpc','KPC'],['ch','챕터'],['place','장소'],['etc','그 밖']];
+const mhBar=()=>`<div class="mhBar" role="tablist">${MH.map(([k,l])=>`<button type="button" role="tab" data-mh="${k}" aria-selected="${mhT==k}">${l}</button>`).join('')}</div>`;
+const mhL=t=>String(t||'').split('\n').map(x=>x.trim()).filter(Boolean);
+const mhUl=t=>{const a=mhL(t);return a.length>1?`<ul>${a.map(x=>`<li>${esc(x.replace(/^[-·•ㄴ]\s*/,''))}</li>`).join('')}</ul>`:`<p>${esc(a[0]||'')}</p>`};
+const mhC=(h,body,cls,go)=>`<section class="mhC ${cls||''}"><h4>${h}${go?`<button type="button" class="mhGo" data-mh="${go}">더 보기</button>`:''}</h4>${body}</section>`;
+const mhNo=t=>`<p class="mhNo">${t}</p>`;
+function memoView(m,K){const c=CH(),inCh=x=>x.t&&(memoCh(x)==null||memoCh(x)==st.ch),all=[...(m?.fore||[]),...(m?.events||[])],mine=all.filter(inCh),todo=mine.filter(x=>!chk(x.id)),done=mine.filter(x=>chk(x.id)),oth=all.filter(x=>x.t&&!inCh(x));
+  const row=x=>`<label class="mhCk${chk(x.id)?' done':''}"><input type="checkbox" data-mck="${x.id}"${chk(x.id)?' checked':''}><span>${x.when?`<em>${esc(x.when)}</em>`:''}${esc(x.t)}</span></label>`;
+  const here=st.here||'',ps=(m?.places||[]).filter(p=>p.n||p.d),hit=p=>here&&p.n&&(p.n.includes(here)||here.includes(p.n.replace(/^★\s*/,'')));let cur=ps.filter(hit);if(!cur.length)cur=ps.filter(p=>/^★/.test(p.n));
+  const pl=p=>mhC(esc(p.n)+(p.when?` <span>${esc(p.when)}</span>`:''),p.d?mhUl(p.d):mhNo('설명이 없어요'));
+  const has=K&&(K.name||K.intro||K.goal||K.truth);
+  if(mhT=='kpc'){if(!has&&!K?.qa?.length)return mhNo('KPC 정보가 없어요.');
+    return mhC(esc(K.name||'KPC'),`${K.intro?`<p>${nl(K.intro)}</p>`:''}`)+(K.truth?mhC('숨긴 진실',mhUl(K.truth),'red'):'')+[['goal','목적'],['acting','연기 방향'],['voice','목소리'],['look','외형'],['check','판정'],['change','변화']].filter(([k])=>K[k]).map(([k,l])=>mhC(l,mhUl(K[k]))).join('')+(K.qa.some(x=>x.q)?mhC('물어보면',`<dl>${K.qa.filter(x=>x.q).map(x=>`<dt>${esc(x.q)}</dt><dd>${esc(x.a)}</dd>`).join('')}</dl>`):'')}
+  if(mhT=='ch')return mhC(esc(c.t||''),(c.sum?`<p>${esc(c.sum)}</p>`:''))+((c.steps||[]).length?mhC('진행 순서',`<ol>${c.steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`):'')+((c.checks||[]).length?mhC('이 챕터 판정',`<ul>${c.checks.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`):'')
+    +mhC(`복선 이벤트 <span>${done.length}/${mine.length}</span>`,(todo.length?todo.map(row).join(''):mhNo(mine.length?'이 챕터 건 다 했어요':'이 챕터엔 없어요'))+(done.length?`<details><summary>한 것 ${done.length}개</summary>${done.map(row).join('')}</details>`:''))
+    +(oth.length?`<details class="mhC mhD"><summary>다른 챕터 복선 ${oth.length}개</summary>${[...new Set(oth.map(memoCh))].sort((a,b)=>a-b).map(i=>`<h5>${esc(chShort(i))}</h5>${oth.filter(x=>memoCh(x)==i).map(row).join('')}`).join('')}</details>`:'');
+  if(mhT=='place'){const rest=ps.filter(p=>!cur.includes(p));return cur.map(pl).join('')+rest.map(pl).join('')||mhNo('장소 메모가 없어요.')}
+  if(mhT=='etc'){const ap=(m?.appeal||[]).filter(x=>x.t),pc_=(m?.pc||[]).filter(x=>x.v);return ((ap.length?mhC('분위기 · 어필',`<ul>${ap.map(x=>`<li>${esc(x.t)}</li>`).join('')}</ul>`):'')+(m?.ref?mhC('참조 · 고증',mhUl(m.ref)):'')+(m?.creatures||[]).map(c=>mhC(esc(c.name||'크리처'),(c.rules?mhUl(c.rules):'')+(c.hint?`<label class="mhCk${chk(c.id)?' done':''}"><input type="checkbox" data-mck="${c.id}"${chk(c.id)?' checked':''}><span><em>암시</em>${nl(c.hint)}</span></label>`:''))).join('')+[['overview','개요 설정'],['items','소지품'],['look','외형'],['partner','상대 상태']].filter(([k])=>m?.[k]).map(([k,l])=>mhC(l,mhUl(m[k]))).join('')+(pc_.length?mhC('PC 정보',`<dl>${pc_.map(x=>`<dt>${esc(x.k)}</dt><dd>${esc(x.v)}</dd>`).join('')}</dl>`):''))||mhNo('더 적힌 게 없어요.')}
+  return mhC('다음에 꺼낼 것',(todo.length?todo.slice(0,3).map(row).join('')+(todo.length>3?`<p class="mhNo">이 챕터에 ${todo.length-3}개 더 있어요</p>`:''):(c.steps||[]).length&&!mine.length?`<ol>${c.steps.slice(0,4).map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:mhNo('이 챕터 복선은 다 꺼냈어요')),'top','ch')
+    +(cur.length?mhC(`여기 · ${esc(cur[0].n)}`,cur[0].d?`<div class="mhCl">${mhUl(cur[0].d)}</div>`:mhNo('설명이 없어요'),'','place'):here?mhC(`여기 · ${esc(here)}`,mhNo('이 장소 메모는 없어요')):'')
+    +(m?.keep?mhC('계속 기억할 것',mhUl(m.keep)):'')
+    +(has?mhC(esc(K.name||'KPC'),(K.goal?`<p class="mhCl"><em>목적</em>${esc(K.goal)}</p>`:'')+(K.truth?`<p class="mhCl red"><em>진실</em>${esc(K.truth)}</p>`:'')||`<p class="mhCl">${esc(K.intro)}</p>`,'','kpc'):'')}
+$('kmemo').addEventListener('click',e=>{const b=e.target.closest('[data-mh]');if(!b)return;mhT=b.dataset.mh;ls.set('trpg-memotab',mhT);renderMemo();const d=$('kHelpIn').closest('.drawer,.pwBody');if(d)d.scrollTop=0});
 function renderMemo(){const m=getMemo();renderRem();
-  if(!m){$('kmemo').innerHTML=`<div class="empty">아직 키퍼 메모가 없어요. <a href="${WS_URL}" target="_blank" rel="noopener">키퍼 작업실</a> 5번에서 시나리오 문서로 메모를 만들어 작업실 탭에 붙여넣거나, 직접 써도 돼요.</div><div class="row"><button class="small" id="memoNew">직접 쓰기</button></div>`;$('memoNew').onclick=()=>{putMemo(BLANK_MEMO());memoEdit=true;renderMemo()};$('memoTgl').hidden=true;return}
+  if(!m){$('kmemo').innerHTML=`<div class="empty">아직 키퍼 메모가 없어요. <a href="${WS_URL}" target="_blank" rel="noopener">키퍼 작업실</a> 5번에서 시나리오 문서로 메모를 만들어 작업실 탭에 붙여넣거나, 직접 써도 돼요.</div><div class="row"><button class="small" id="memoNew">직접 쓰기</button></div>`;{const t_=mhT;mhT='ch';$('kmemo').insertAdjacentHTML('beforeend',memoView(null,null));mhT=t_}$('memoNew').onclick=()=>{putMemo(BLANK_MEMO());memoEdit=true;renderMemo()};$('memoTgl').hidden=true;return}
   $('memoTgl').hidden=false;$('memoTgl').textContent=memoEdit?'수정 끝':'수정';
   const E=memoEdit;let K=m.kpc;
   if(!E&&!(K.name||K.intro||K.look||K.goal||K.truth||K.qa.length)){const o=allNpcs().find(isK)||(S.common?.npcs||[]).find(isK);if(o)K={name:o.n,intro:o.t||'',look:o.look||'',voice:'',goal:o.show?'겉으로: '+o.show:'',acting:o.guide||'',qa:[],check:o.chk||'',truth:o.truth||'',change:'',from:1}}
+  if(!E){$('kmemo').innerHTML=mhBar()+`<div class="mhV">${memoView(m,K)}</div>`+(Object.keys(st.memoChk||{}).length&&mhT=='ch'?'<div class="row"><button class="small" id="memoReset">체크 모두 풀기</button></div>':'');
+    if($('memoReset'))$('memoReset').onclick=()=>{st.memoChk={};save();renderMemo()};return}
   const box=(h,body)=>`<section class="mmS"><h4>${h}</h4>${body}</section>`,fold=(h,body)=>E?box(h,body):`<details class="mmS mmF" data-mf="etc"${mfOpen('etc')?' open':''}><summary>${h}</summary>${body}</details>`,sec=(k,h,prev,body)=>E?box(h,body):`<details class="mmS mmF" data-mf="${k}"${mfOpen(k)?' open':''}><summary>${h} <span class="mmPrev">${esc(String(prev||'').split('\n').map(x=>x.trim()).filter(Boolean)[0]||'')}</span></summary>${body}</details>`;
   const cnt=a=>{const it=a.filter(x=>x.t&&(memoCh(x)==null||memoCh(x)==st.ch));return it.filter(x=>chk(x.id)).length+'/'+it.length};
   const ta=(p,v,r,ph)=>`<textarea data-mp="${p}" rows="${r||2}"${ph?` placeholder="${esc(ph)}"`:''}>${esc(v||'')}</textarea>`;
@@ -2657,6 +2704,7 @@ $('kmemo').addEventListener('click',e=>{const b=e.target.closest('[data-madd],[d
   putMemo(m);renderMemo()});
 $('memoTgl').addEventListener('click',()=>{memoEdit=!memoEdit;renderMemo()});
 {const _r=renderAll;renderAll=function(){_r();try{renderMemo()}catch(e){}}}
+{const _m=renderMap;renderMap=function(){_m.apply(this,arguments);if(!memoEdit)try{renderMemo()}catch(e){}}}
 renderMemo();
 window.claude?.use?.('db').then(async d=>{db=d;if(!d)return;
   try{const q=await d.collection('scenarios').get();let add=false;for(const doc of q.docs){try{const s=JSON.parse(doc.data().data);if(s?.id&&s.chapters?.length&&!list.find(x=>x.id==s.id)){list.push(s);add=true}}catch(e){}}if(add)renderAll()}catch(e){}
@@ -2749,15 +2797,20 @@ function pubS(s){const strip=v=>Array.isArray(v)?v.map(strip):v&&typeof v=='obje
   let o=strip(s);if(JSON.stringify(o).length>900000)o=JSON.parse(JSON.stringify(o,(k,v)=>typeof v=='string'&&v.startsWith('data:')?'':v));return o}
 const RSH=['ch','rp','rc','here','cg','layers','sceneAt','chans'];
 let lastPub='',lastGot='',stBusy=false;
-function stBody(){const sh={};for(const k of RSH)sh[k]=st[k]??null;sh.extra=pubS(st.extra||[]);return{sid:S.id,S:pubS(S),st:sh,mc:mcAll().filter(m=>!m.gm&&m.bar&&nm(m.x)).map(({id,n,x})=>({id,n,x,bar:1,gm:0}))}}
+function stBody(){const sh={};for(const k of RSH)sh[k]=st[k]??null;sh.extra=pubS(st.extra||[]);sh.chgL=st.chgL||[];return{sid:S.id,S:pubS(S),st:sh,mc:mcAll().filter(m=>!m.gm&&m.bar&&nm(m.x)).map(({id,n,x})=>({id,n,x,bar:1,gm:0}))}}
 async function roomPushState(){if(!room||!isKeeperRoom()||stBusy)return;const body=stBody(),j=JSON.stringify(body);if(j==lastPub)return;stBusy=true;
   try{await rpc('set_state',{p_code:room.code,p_state:body,p_keeper:room.keeper});lastPub=j;try{rch?.send({type:'broadcast',event:'state',payload:{}})}catch(e){}}catch(e){roomMark('bad',e)}finally{stBusy=false}}
+/* 키퍼가 적용한 상태 변화를 친구 시트에도 같은 만큼 적용한다. 처음 들어온 방에서는 그 전 변화는 건너뛴다 */
+function roomChg(L){if(!Array.isArray(L))return;const k='trpg-chgseen-'+room.code,seen=ls.get(k,null);const ids=L.map(c=>c.id);
+  if(seen){const nw=L.filter(c=>c&&c.type&&c.id&&!seen.includes(c.id));if(nw.length){nw.forEach(applyChg);savePc();saveKpc();renderPc();if(fvOn)fvRender()}}
+  ls.set(k,ids)}
 async function roomPullState(){if(!room||isKeeperRoom())return;try{const s=await rpc('get_state',{p_code:room.code});if(!s||!s.S||!Array.isArray(s.S.chapters)||!s.sid)return;
   const j=JSON.stringify(s);if(j==lastGot)return;lastGot=j;
   if(Array.isArray(s.mc)){ls.set('trpg-room-macros',s.mc);window.__plMc=s.mc;renderMc()}
   const ns={...s.S,id:String(s.sid),_room:1};const i=list.findIndex(x=>x.id==ns.id);if(i>=0)list[i]=ns;else list.push(ns);
   if(S.id!=ns.id){renderAll();const sel=$('scSel'),k=list.indexOf(ns);if(sel&&k>=0){sel.value=k;sel.dispatchEvent(new Event('change'))}room.last=0;roomSave();setTimeout(roomPull,0)}else S=ns;
   for(const k of RSH)if(s.st&&k in s.st){if(s.st[k]==null&&(k=='rp'||k=='rc'||k=='chans'))continue;st[k]=s.st[k]}st.extra=Array.isArray(s.st?.extra)?s.st.extra:[];
+  roomChg(s.st?.chgL);
   save();renderAll();if(fvOn)fvStage()}catch(e){roomMark('bad',e)}}
 setInterval(()=>{if(room&&isKeeperRoom()&&!document.hidden)roomPushState()},1500);
 setInterval(()=>{if(room&&!isKeeperRoom()&&!document.hidden)roomPullState()},15000);
