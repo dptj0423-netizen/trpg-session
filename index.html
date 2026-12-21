@@ -1294,9 +1294,9 @@ body.keeper:not(.noMaster) header:has(>.kbar){border-bottom:1px solid var(--lcLi
       <h2>NPC <span class="k" style="margin-left:auto;gap:4px" id="modes"></span></h2>
       <div class="row" style="margin-top:0"><select id="npc" aria-label="NPC 선택" style="flex:1;width:auto"></select><button class="small" id="naOpen">+ 새 NPC</button></div>
       <div id="naBox" class="impsec" style="display:none"><b>즉석 NPC 추가</b><span class="note">대충 적어도 돼요. AI가 정리해요.</span>
-        <textarea id="naText" rows="3" placeholder="예: 모텔 앞에 차 세운 견인차 기사 박씨. 50대, 말 많고 돈 밝힘. 사실 미나랑 한패라 투숙객 차 번호를 몰래 적어둔다."></textarea>
+        <textarea id="naText" rows="3" placeholder="예: 모텔 앞에 차 세운 견인차 기사 박씨. 50대, 말 많고 돈 밝힘. 사실 다른 NPC와 한패라 투숙객 차 번호를 몰래 적어둔다."></textarea>
         <div class="row"><select id="naScope" style="width:auto"><option value="ch">이 챕터에만</option><option value="all">모든 챕터에</option></select><button class="pri small" id="naAI">AI로 정리해서 추가</button><button class="small" id="naRaw">그대로 추가</button><span class="note" id="naMsg"></span></div></div>
-      <label class="lab" for="sessPatch">이번 세션 개변 메모 · 모든 NPC에 적용, 시나리오보다 우선</label><textarea id="sessPatch" rows="2" placeholder="예: 미나는 소각장 얘기를 #4 전에는 안 꺼낸다 / 종업원 이름은 민수"></textarea>
+      <label class="lab" for="sessPatch">이번 세션 개변 메모 · 모든 NPC에 적용, 시나리오보다 우선</label><textarea id="sessPatch" rows="2" placeholder="예: 관리인은 지하실 얘기를 #4 전에는 안 꺼낸다 / 종업원 이름을 바꾼다"></textarea>
       <div class="npcc" id="npcc"></div>
       <textarea id="sit" rows="2" style="margin-top:8px" aria-label="지금 장면이나 탐사자 행동"></textarea>
       <div class="row"><button class="pri" id="draft">AI 초안 만들기</button><button id="send">보내기</button></div>
@@ -2211,7 +2211,7 @@ setTimeout(renderChgQ,0);
 $('askCopy').addEventListener('click',async()=>{const ok=await copyTxt($('askP').value);$('askMsg').textContent=ok?'복사했어요. claude.ai 채팅에 붙여넣어요.':'복사가 안 됐어요. 위 칸을 전부 선택해서 직접 복사해줘요.'});
 $('chgBtn').addEventListener('click',()=>autoChgRun());
 /* ---------- 메모 ---------- */
-$('memo').value=ls.get('trpg-memo','운전은 콘초코가 했다. 근데 차에 흠집이 없음??\n두 번째 사람은 원래 죽어 있었던 거 아닐까');
+$('memo').value=ls.get('trpg-memo','');
 $('memo').addEventListener('input',()=>ls.set('trpg-memo',$('memo').value));
 
 /* ---------- NPC ---------- */
@@ -2223,7 +2223,7 @@ const moodWord=m=>m>=2?'호의적':m==1?'조금 열림':m==0?'보통':m==-1?'경
 let npcList=[];
 function renderNpcSel(){npcList=allNpcs().filter(o=>!isK(o));$('npc').innerHTML=npcList.length?npcList.map((o,i)=>`<option value="${i}">${esc(o.n)}</option>`).join(''):'<option>이 챕터엔 NPC가 없어요</option>';card()}
 function card(){const o=npcList[+$('npc').value];if(!o){$('npcc').innerHTML='';return}const m=st.mood[o.n]||0;
-  $('npcc').innerHTML=`<div><b>${esc(o.t)}</b></div><div><b>겉으로</b>${esc(o.show)}</div>${o.truth?`<div class="sec"><b>진실 · 키퍼만</b>${esc(o.truth)}</div>`:''}${o.guide?`<div><b>시나리오상 역할</b>${esc(o.guide)}</div>`:''}${o.chk?`<div><b>시나리오 판정</b>${esc(o.chk)}</div>`:''}<div><b>호감도</b>${moodRows(o.n)}</div><label class="lab" for="npcPatch">이 NPC 실시간 개변 · 시나리오보다 우선</label><textarea id="npcPatch" rows="2" placeholder="예: 사실 찬성이랑 아는 사이다 / 지호에게만 반말">${esc(st.patch?.[o.n]||'')}</textarea><div class="row"><button class="small" id="npcSheet">${npcSh(o.n)?'NPC 시트 열기':'+ NPC 시트 만들기'}</button><button class="small" id="npcReset">이 NPC 대화 초기화</button>${o.extra?'<button class="small" id="npcDel">즉석 NPC 지우기</button><span class="note">세션 중 추가한 NPC</span>':''}</div>`;
+  $('npcc').innerHTML=`<div><b>${esc(o.t)}</b></div><div><b>겉으로</b>${esc(o.show)}</div>${o.truth?`<div class="sec"><b>진실 · 키퍼만</b>${esc(o.truth)}</div>`:''}${o.guide?`<div><b>시나리오상 역할</b>${esc(o.guide)}</div>`:''}${o.chk?`<div><b>시나리오 판정</b>${esc(o.chk)}</div>`:''}<div><b>호감도</b>${moodRows(o.n)}</div><label class="lab" for="npcPatch">이 NPC 실시간 개변 · 시나리오보다 우선</label><textarea id="npcPatch" rows="2" placeholder="예: 사실 다른 NPC와 아는 사이다 / 탐사자에게만 반말">${esc(st.patch?.[o.n]||'')}</textarea><div class="row"><button class="small" id="npcSheet">${npcSh(o.n)?'NPC 시트 열기':'+ NPC 시트 만들기'}</button><button class="small" id="npcReset">이 NPC 대화 초기화</button>${o.extra?'<button class="small" id="npcDel">즉석 NPC 지우기</button><span class="note">세션 중 추가한 NPC</span>':''}</div>`;
   $('npcSheet').onclick=()=>{sheetEdit(o.n);popWin(o.n+' 시트','sheet')};if(o.extra)$('npcDel').onclick=()=>{st.extra=(st.extra||[]).filter(x=>x!==o&&x.n!=o.n);save();renderAll()};renderTl(o);
   if(0)$('npcc').querySelectorAll('[data-npcimg]').forEach(inp=>inp.onchange=async()=>{const f=inp.files[0];if(!f)return;const head=inp.dataset.npcimg=='1';try{const src=await seLoad(f,head?360:900);const m=npcImgs();m[o.n]={src,head};ls.set('trpg-npcimg-'+S.id,m);card();if(fvOn)fvStage();renderChat()}catch(e){}});
   if(0&&$('npcImgDel'))$('npcImgDel').onclick=()=>{const m=npcImgs();delete m[o.n];ls.set('trpg-npcimg-'+S.id,m);card();if(fvOn)fvStage();renderChat()};
@@ -2471,6 +2471,8 @@ if(ls.get('trpg-hide-ex',0)&&list.length>1){list.splice(list.indexOf(EX),1);if(S
 {const _r=renderAll;renderAll=function(){_r();if(S?.id&&ls.get('trpg-last',null)!=S.id)ls.set('trpg-last',S.id)}}
 {const _r=renderAll;renderAll=function(){_r();try{fvRender()}catch(e){}}}
 {const b=document.querySelector('.band');const up=()=>document.body.style.setProperty('--bandh',(getComputedStyle(b).display=='none'?0:b.offsetHeight)+'px');new ResizeObserver(up).observe(b);up()}
+/* 예전 버전에서 새로고침 때 예시 인물이 다른 시나리오 시트로 저장된 것을 되돌린다 */
+if(S!==EX){for(const [k,o,n] of [[pcKey(),S.pc,PC0.name],[kpcKey(),S.kpc,KPC0.name]])if(o&&o.name&&o.name!=n&&ls.get(k,null)?.name==n)localStorage.removeItem(k)}
 loadSt();loadKpc();loadPc();renderPc();renderAll();pick(0);fvLayout();
 $('sessPatch').value=st.patchAll||'';$('sessPatch').addEventListener('input',e=>{st.patchAll=e.target.value;save()});
 /* AI 없이 쓰는 버전: AI가 필요한 곳은 'Claude에게 물어보기' 창으로 대신해요 (질문 복사 → claude.ai에 붙여넣기 → 답 붙여넣기) */
@@ -2739,7 +2741,8 @@ async function roomEdit(c){if(!room||!c.k)return;try{await rpc('edit_message',{p
 async function roomAvatar(c){if(!room||c._r||!c.a||!st.avs?.[c.a])return;try{await rpc('put_avatar',{p_code:room.code,p_hash:c.a,p_data:st.avs[c.a]});await roomEdit(c)}catch(e){roomMark('bad',e)}}
 function roomPing(){try{rch?.send({type:'broadcast',event:'ping',payload:{}})}catch(e){}}
 async function roomPull(){if(!room)return;if(pulling){pullAgain=true;return}pulling=true;
-  try{let got=0;st.chat=st.chat||[];for(let n=0;n<20;n++){const rows=await rpc('get_messages',{p_code:room.code,p_after:room.last||0,p_keeper:room.keeper||null})||[];if(!rows.length)break;
+  try{let got=0;st.chat=st.chat||[];for(let n=0;n<20;n++){const sid=S.id,rows=await rpc('get_messages',{p_code:room.code,p_after:Math.max(room.last||0,room.cut||0),p_keeper:room.keeper||null})||[];if(!rows.length)break;
+      /* 받는 사이에 시나리오가 바뀌었으면 옛 채팅이 섞이지 않게 버린다 */if(S.id!=sid){pullAgain=true;break}
       st.chat=st.chat||[];const need=new Set();
       for(const r of rows){const b=r.body||{};const at=Date.parse(r.at)||Date.now();let m=st.chat.find(x=>x.k==r.k);
         if(m){if(r.edited_at){for(const [k,v] of Object.entries(b))if(k!='chn')m[k]=v;m._ed=r.edited_at}}
@@ -2807,7 +2810,7 @@ function pubS(s){const strip=v=>Array.isArray(v)?v.map(strip):v&&typeof v=='obje
   let o=strip(s);if(JSON.stringify(o).length>900000)o=JSON.parse(JSON.stringify(o,(k,v)=>typeof v=='string'&&v.startsWith('data:')?'':v));return o}
 const RSH=['ch','rp','rc','here','cg','layers','sceneAt','chans','met'];
 let lastPub='',lastGot='',stBusy=false;
-function stBody(){const sh={};for(const k of RSH)sh[k]=st[k]??null;/* 키퍼가 공개한 인물 이름만 */sh.met=Object.fromEntries(Object.entries(st.met||{}).filter(([,v])=>v));sh.extra=pubS(st.extra||[]);sh.chgL=st.chgL||[];return{sid:S.id,S:pubS(S),st:sh,mc:mcAll().filter(m=>!m.gm&&m.bar&&nm(m.x)).map(({id,n,x})=>({id,n,x,bar:1,gm:0}))}}
+function stBody(){const sh={};for(const k of RSH)sh[k]=st[k]??null;/* 키퍼가 공개한 인물 이름만 */sh.met=Object.fromEntries(Object.entries(st.met||{}).filter(([,v])=>v));sh.extra=pubS(st.extra||[]);sh.chgL=st.chgL||[];sh.cut=room?.cut||0;return{sid:S.id,S:pubS(S),st:sh,mc:mcAll().filter(m=>!m.gm&&m.bar&&nm(m.x)).map(({id,n,x})=>({id,n,x,bar:1,gm:0}))}}
 async function roomPushState(){if(!room||!isKeeperRoom()||stBusy)return;const body=stBody(),j=JSON.stringify(body);if(j==lastPub)return;stBusy=true;
   try{await rpc('set_state',{p_code:room.code,p_state:body,p_keeper:room.keeper});lastPub=j;try{rch?.send({type:'broadcast',event:'state',payload:{}})}catch(e){}}catch(e){roomMark('bad',e)}finally{stBusy=false}}
 /* 키퍼가 적용한 상태 변화를 친구 시트에도 같은 만큼 적용한다. 처음 들어온 방에서는 그 전 변화는 건너뛴다 */
@@ -2817,6 +2820,7 @@ function roomChg(L){if(!Array.isArray(L))return;const k='trpg-chgseen-'+room.cod
 async function roomPullState(){if(!room||isKeeperRoom())return;try{const s=await rpc('get_state',{p_code:room.code});if(!s||!s.S||!Array.isArray(s.S.chapters)||!s.sid)return;
   const j=JSON.stringify(s);if(j==lastGot)return;lastGot=j;
   if(Array.isArray(s.mc)){ls.set('trpg-room-macros',s.mc);window.__plMc=s.mc;renderMc()}
+  if(s.st?.cut>(room.cut||0)){room.cut=s.st.cut;roomSave()}
   const ns={...s.S,id:String(s.sid),_room:1};const i=list.findIndex(x=>x.id==ns.id);if(i>=0)list[i]=ns;else list.push(ns);
   if(S.id!=ns.id){renderAll();const sel=$('scSel'),k=list.indexOf(ns);if(sel&&k>=0){sel.value=k;sel.dispatchEvent(new Event('change'))}room.last=0;roomSave();setTimeout(roomPull,0)}else S=ns;
   for(const k of RSH)if(s.st&&k in s.st){if(s.st[k]==null&&(k=='rp'||k=='rc'||k=='chans'))continue;st[k]=s.st[k]}st.extra=Array.isArray(s.st?.extra)?s.st.extra:[];
@@ -2965,7 +2969,7 @@ async function scenCleanup(newId){const olds=list.filter(x=>x.id!=newId);if(!old
   ls.set('trpg-scen',ls.get('trpg-scen',[]).filter(x=>x?.id==newId));
   if(olds.includes(EX))ls.set('trpg-hide-ex',1);
   for(const o of olds){const i=list.indexOf(o);if(i>=0)list.splice(i,1)}
-  let srv='';if(room&&isKeeperRoom()){try{await rpc('clear_messages',{p_code:room.code,p_keeper:room.keeper});room.last=0;roomSave();srv=' 방 채팅 기록도 지웠어요.'}catch(e){srv=' 방 채팅 기록은 못 지웠어요(Supabase에 trpg-clear.sql을 실행했는지 확인해줘요).'}}
+  let srv='';if(room&&isKeeperRoom()){try{await rpc('clear_messages',{p_code:room.code,p_keeper:room.keeper});room.last=0;roomSave();srv=' 방 채팅 기록도 지웠어요.'}catch(e){/* 서버에서 못 지우면 지금까지의 글 번호를 기억해 두고 그 뒤 채팅만 받는다 */try{let c=room.cut||0;for(;;){const r=await rpc('get_messages',{p_code:room.code,p_after:c,p_keeper:room.keeper})||[];if(!r.length)break;c=Math.max(...r.map(x=>x.id))}room.cut=c;room.last=c;roomSave();srv=' 방의 예전 채팅은 이 시나리오에서 안 보여요.'}catch(e2){srv=' 방 채팅 기록은 못 지웠어요(Supabase에 trpg-clear.sql을 실행했는지 확인해줘요).'}}}
   renderAll();$('foot').textContent='이전 시나리오를 「'+fn+'」 파일로 내려받고 이 사이트에서 지웠어요.'+srv}
 {const _w=wsSaveSc;wsSaveSc=function(sc){const isNew=!list.find(x=>x.id==sc.id);_w(sc);if(isNew)scenCleanup(sc.id)}}
 /* 백업 불러오기: 지운 시나리오를 파일에서 되살린다 (방 서버 채팅은 돌아오지 않음) */
