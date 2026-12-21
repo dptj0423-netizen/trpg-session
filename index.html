@@ -842,7 +842,13 @@ body.oocNick #chatAsB{pointer-events:none}body.oocNick #chatAsB svg{display:none
 /* 매크로는 전송 버튼 바로 왼쪽 */
 .fvSend{flex-wrap:nowrap!important;align-items:flex-start!important}
 .fvSend .note:empty{display:none}
-.fvSend .mcBar{margin:0 0 0 auto!important;justify-content:flex-end;flex:1 1 auto;min-width:0}
+.fvSend .mcBar{margin:0 0 0 auto!important;justify-content:flex-end;flex:1 1 auto;min-width:0;flex-wrap:nowrap!important;overflow:hidden}
+.fvSend .mcBar>*{flex:none}.mcBar button[hidden]{display:none!important}
+.mcBar .mcMoreB{font-weight:600}
+.mcMore{position:fixed;z-index:60;display:flex;flex-wrap:wrap;gap:6px;max-width:min(340px,calc(100vw - 16px));padding:10px;background:var(--pane);border:1px solid var(--line);border-radius:6px;box-shadow:0 6px 20px rgba(0,0,0,.16)}
+.mcMore button{all:unset;cursor:pointer;font-size:13px;line-height:1.4;padding:5px 11px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);white-space:nowrap}
+.mcMore button:hover{border-color:var(--acc);background:var(--accS)}.mcMore button:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+.mcMore button.gm{border-style:dashed}.mcMore .mcEd{color:var(--sub);background:none}
 .fvSend #chatSend{align-self:flex-start}
 
 /* 말하는 사람 목록: NPC 줄도 위 줄들과 같은 높이 (시트 아이콘 버튼이 줄을 늘리지 않게) */
@@ -1025,7 +1031,7 @@ body.oocNick #chatAsB{pointer-events:none}body.oocNick #chatAsB svg{display:none
     <div>
       <h2>키퍼 작업실 연결</h2>
       <div class="row" style="margin-top:0"><a id="wsLink" href="#" target="_blank" rel="noopener" class="note">작업실 열기 ↗</a><details class="wsHelp"><summary aria-label="설명">?</summary><p class="note">AI 일(채팅 분석, NPC 대사, 시나리오, 키퍼 메모)은 작업실에서 해요. ① 세션 내용 복사 → 작업실 1번에 붙여넣기. ② 작업실 결과 코드 → 아래 칸에 붙여넣고 적용. 대사는 아래 보낼 대사에, 상태 변화는 왼쪽 아래 카드로 떠요.</p></details></div>
-      <div class="row"><button class="pri" id="wsOut">① 세션 내용 복사</button><span class="note" id="wsOutMsg"></span></div>
+      <div class="row"><button class="pri" id="wsOut">① 세션 내용 복사</button><button class="small" id="wsNew" title="마지막으로 복사한 뒤에 나온 대사·반응만 복사해요">새 내용만 복사</button><button class="small ghostL" id="wsMarkReset" title="새 채팅에서 다시 시작할 때 눌러요">복사 지점 초기화</button></div><div class="row" style="margin-top:4px"><span class="note" id="wsOutMsg"></span></div>
       <textarea id="wsIn" rows="2" style="margin-top:10px" placeholder="② 작업실 결과 붙여넣기 (TRPG1 {…})" aria-label="작업실 결과 붙여넣기"></textarea><div class="row"><button class="pri" id="wsApply">적용</button><span class="note" id="wsMsg"></span></div>
       <h2 style="margin-top:16px">보낼 대사</h2>
       <div id="wsLines"></div>
@@ -2178,7 +2184,26 @@ $('wsOut').addEventListener('click',async()=>{
     st:{ch:st.ch,here:st.here,mood:st.mood,log:st.log||{},patch:st.patch||{},patchAll:st.patchAll||'',extra:st.extra||[],met:st.met},
     pc:wsSlim(pc),kpc:kpc&&kpc!==pc?wsSlim(kpc):null,
     chat:(st.chat||[]).filter(c=>(c.ch||'main')=='main').slice(-150).map(c=>({at:c.at,t:c.t,n:c.n,x:c.x,v:c.v,r:c.r}))};
-  const ok=await wsCopy('TRPG1 '+JSON.stringify(blob));$('wsOutMsg').textContent=ok?'복사했어요. 작업실에 붙여넣어요.':'복사가 막혔어요. 다시 눌러줘요.'});
+  const ok=await wsCopy('TRPG1 '+JSON.stringify(blob));if(ok)wsMarkSet(wsMainChat());$('wsOutMsg').textContent=ok?'복사했어요. 작업실에 붙여넣어요.':'복사가 막혔어요. 다시 눌러줘요.'});
+/* 새 내용만 복사: 마지막으로 복사한 지점(메시지 시각)을 시나리오마다 기억해요 */
+const wsMarkKey=()=>'trpg-wsmark-'+S.id;
+const wsMark=()=>+ls.get(wsMarkKey(),0)||0;
+const wsMainChat=()=>(st.chat||[]).filter(c=>(c.ch||'main')=='main');
+function wsMarkSet(list){const t=list.reduce((m,c)=>Math.max(m,+c.at||0),0);if(t>wsMark())ls.set(wsMarkKey(),t);wsMarkNote()}
+function wsMarkNote(){const t=wsMark(),n=wsMainChat().filter(c=>(+c.at||0)>t).length;$('wsNew').textContent=n?'새 내용만 복사 ('+n+')':'새 내용만 복사';
+  $('wsMarkReset').title=t?'마지막 복사 지점: '+new Date(t).toLocaleString('ko-KR')+' · 처음으로 되돌려요':'아직 복사 지점이 없어요 (처음부터)'}
+$('wsNew').addEventListener('click',async()=>{const t=wsMark(),fresh=wsMainChat().filter(c=>(+c.at||0)>t);
+  if(!fresh.length){$('wsOutMsg').textContent='새 내용 없음';return}
+  const blob={trpg:1,from:'session',delta:1,since:t,at:Date.now(),sc:S.id,
+    st:{ch:st.ch,here:st.here,mood:st.mood,met:st.met},pc:wsSlim(pc),kpc:kpc&&kpc!==pc?wsSlim(kpc):null,
+    chat:fresh.map(c=>({at:c.at,t:c.t,n:c.n,x:c.x,v:c.v,r:c.r}))};
+  const ok=await wsCopy('TRPG1 '+JSON.stringify(blob));if(ok)wsMarkSet(fresh);
+  $('wsOutMsg').textContent=ok?'새 내용 '+fresh.length+'줄을 복사했어요. 작업실에 붙여넣어요.':'복사가 막혔어요. 다시 눌러줘요.'});
+$('wsMarkReset').addEventListener('click',()=>askYes('복사 지점을 처음으로 되돌릴까요? 다음 "새 내용만 복사"는 메인 채팅 처음부터 복사해요.','초기화').then(y=>{if(!y)return;ls.set(wsMarkKey(),0);wsMarkNote();$('wsOutMsg').textContent='복사 지점을 처음으로 되돌렸어요.'}));
+{const _c=renderChat;renderChat=function(){_c();try{wsMarkNote()}catch(e){}}}
+{const _l=loadSt;loadSt=function(){_l();try{wsMarkNote()}catch(e){}}}
+{const _r=renderAll;renderAll=function(){_r();try{wsMarkNote()}catch(e){}}}
+wsMarkNote();
 function renderWsQ(){const q=st.wsQ||[];$('wsBadge').hidden=!q.length;$('wsBadge').textContent=q.length;
   $('wsLines').innerHTML=q.length?q.map((it,i)=>`<div class="wsl"><b>${esc(it.n)}</b><textarea rows="3" data-wsi="${i}" aria-label="${esc(it.n)} 대사">${esc(it.x)}</textarea><span class="note">${breaths(it.x).length>1?breaths(it.x).length+'번에 나눠 보내요 · ':''}호감도 ${esc(dTxt(it.d))}${nm(it.mind)?' · 속마음 '+esc(it.mind):''}</span><div class="row" style="margin-top:6px"><button class="small pri" data-wss="${i}">채팅에 보내기</button><button class="small" data-wsd="${i}">버리기</button></div></div>`).join(''):'<div class="empty">작업실에서 받은 대사가 여기 모여요.</div>'}
 $('wsLines').addEventListener('input',e=>{const t=e.target.closest('[data-wsi]');if(t){st.wsQ[+t.dataset.wsi].x=t.value;save()}});
@@ -2222,7 +2247,21 @@ const mcDef=()=>{const a=ls.get('trpg-macro-def',null);return Array.isArray(a)?a
 const mcAll=()=>{if(Array.isArray(window.__plMc))return window.__plMc;const a=ls.get('trpg-macros',null);return Array.isArray(a)?a:structuredClone(mcDef())};
 const mcPut=a=>ls.set('trpg-macros',a);
 function renderMc(){const el=$('mcBar');if(!el)return;const K=keeper();
-  el.innerHTML=mcAll().filter(m=>m.bar&&(K||!m.gm)&&nm(m.x)).map(m=>`<button type="button" class="${m.gm?'gm':''}" data-mc="${esc(m.id)}" title="${esc((m.gm?'키퍼만 · ':'')+m.x)}">${esc(m.n||'매크로')}</button>`).join('')+(K?'<button type="button" class="mcEd" data-mced title="매크로 만들기·고치기">매크로 편집</button>':'');el.hidden=!el.children.length}
+  el.innerHTML=mcAll().filter(m=>m.bar&&(K||!m.gm)&&nm(m.x)).map(m=>`<button type="button" class="${m.gm?'gm':''}" data-mc="${esc(m.id)}" title="${esc((m.gm?'키퍼만 · ':'')+m.x)}">${esc(m.n||'매크로')}</button>`).join('')+(K?'<button type="button" class="mcEd" data-mced title="매크로 만들기·고치기">매크로 편집</button>':'');el.hidden=!el.children.length;mcFit()}
+/* 매크로가 전송 줄을 넘치면 뒤쪽을 +N 으로 접고, 누르면 따로 띄워요 */
+function mcFit(){const el=$('mcBar');if(!el||el.hidden)return;mcMoreClose();el.querySelector('.mcMoreB')?.remove();
+  const items=[...el.children];items.forEach(b=>b.hidden=false);const over=()=>{const r=el.getBoundingClientRect(),v=[...el.children].filter(x=>!x.hidden);if(!v.length)return false;return v[0].getBoundingClientRect().left<r.left-.5||v[v.length-1].getBoundingClientRect().right>r.right+.5};if(!over())return;
+  const mb=document.createElement('button');mb.type='button';mb.className='mcMoreB';mb.setAttribute('aria-haspopup','true');el.append(mb);
+  let n=0;for(let i=items.length-1;i>=0;i--){items[i].hidden=true;n++;mb.textContent='+'+n;mb.title='매크로 '+n+'개 더 보기';if(!over())break}}
+function mcMoreClose(){document.querySelector('.mcMore')?.remove()}
+function mcMoreOpen(b){mcMoreClose();const el=$('mcBar'),d=document.createElement('div');d.className='mcMore';d.setAttribute('role','menu');
+  [...el.children].filter(x=>x.hidden&&!x.classList.contains('mcMoreB')).forEach(x=>{const c=x.cloneNode(true);c.hidden=false;d.append(c)});
+  document.body.append(d);const r=b.getBoundingClientRect(),w=d.offsetWidth,h=d.offsetHeight;
+  d.style.left=Math.max(8,Math.min(innerWidth-w-8,r.right-w))+'px';d.style.top=(r.top-h-6>8?r.top-h-6:r.bottom+6)+'px';d.querySelector('button')?.focus()}
+document.addEventListener('click',e=>{const b=e.target.closest('.mcMoreB');if(b){e.stopPropagation();document.querySelector('.mcMore')?mcMoreClose():mcMoreOpen(b);return}
+  if(document.querySelector('.mcMore')&&(e.target.closest('.mcMore [data-mc],.mcMore [data-mced]')||!e.target.closest('.mcMore')))setTimeout(mcMoreClose,0)},true);
+document.addEventListener('keydown',e=>{if(e.key=='Escape'&&document.querySelector('.mcMore')){mcMoreClose();$('mcBar')?.querySelector('.mcMoreB')?.focus()}});
+if(window.ResizeObserver&&$('mcBar')){let w=0;new ResizeObserver(()=>{const x=$('mcBar').parentElement.clientWidth;if(x!==w){w=x;mcFit()}}).observe($('mcBar').parentElement)}
 /* 롤20식 입력창: ?{질문|기본값} 또는 ?{질문|보기1|보기2,값2} — 같은 질문은 한 번만 묻는다 */
 const Q_RE=/\?\{([^|}]+)((?:\|[^}]*)?)\}/g;
 function askOne(label,opts){return new Promise(ok=>{const d=document.createElement('dialog');d.className='qDlg';
