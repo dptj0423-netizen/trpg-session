@@ -1812,7 +1812,7 @@ function openWin(i){let w=document.querySelector(`.pwin[data-w="${i}"]`);
 
 /* 시트 적기·고치기 */
 let seImg={};
-const RW={tags:[{l:'상태이상',ph:'예: 공황 · 패널티 다이스 1'}],
+const RW={tags:[{l:'상태이상',ph:'예: 어둠 · 관찰력만 패널티 다이스 1'}],
   sk:[{t:'ck',l:'성장'},{l:'기능',ph:'예: 언어(영어)'},{l:'수치',t:'n',ph:'0'}],
   wp:[{l:'종류',t:'sel',o:['근접','권총','라이플','산탄총','자동화기','폭발물·중화기','기타']},{l:'무기',ph:'이름'},{l:'기능',ph:'근접전(격투)'},{l:'피해',ph:'1D3+DB'},{l:'사거리',ph:'-'},{l:'공격',ph:'1'},{l:'장탄',ph:'-'},{l:'고장',ph:'-'}],
   it:[{l:'이름',ph:'핸드폰'},{l:'상태',ph:'먹통'},{l:'설명',ph:'눌렀을 때 보이는 설명'}]};
@@ -2012,11 +2012,15 @@ function popWin(title,key){const pi=$('popIn');let w=pi.closest('.pwin');$('pop'
 $('pop').addEventListener('click',e=>{if(e.target.id=='pop'||e.target.closest('[data-x]'))popClose()});
 document.addEventListener('keydown',e=>{if(e.key=='Escape')popClose()});
 let rollSk='',rollBp=0;const rollLog=[];
-const autoBp=o=>{let b=0;for(const t of o.tags||[]){const m=t.match(/(패널티|보너스)\s*(?:다이스)?\s*(\d)/);if(m)b+=(m[1]=='보너스'?1:-1)*+m[2]}return Math.max(-2,Math.min(2,b))};
-function rollView(r){const o=SH(),sv=o.skills[rollSk]??0;
-  const rows=r&&r.all?[[2,'+2'],[1,'+1'],[0,'0'],[-1,'-1'],[-2,'-2']].map(([k,l])=>{const v=bpPick(r.vals,k),g=cocGrade(sv,v);return `<div class="bpr ${k>0?'bb':k<0?'pp':'nn'}${autoBp(o)&&k==autoBp(o)?' now':''}"><span>${l}</span><b>${v}</b><em class="${/성공/.test(g)?'ok':'ng'}">${esc(g)}</em></div>`}).join(''):'';
-  const ab=autoBp(o);
-  popOpen(`<h4>${esc(rollSk)} <small>${esc(o.name)}</small></h4>${ab?`<div class="bpNow">지금 <b>${ab>0?'보너스':'패널티'} ${Math.abs(ab)}</b> · 보라색으로 굴려서 ${ab>0?'+':''}${ab} 줄을 봐요</div>`:''}
+/* "어둠 · 관찰력, 사격만 패널티 다이스 1"처럼 '만'이 있으면 그 기능에만, 없으면 모든 판정에 붙는다 */
+const bpKey=t=>String(t||'').replace(/[\s()（）]/g,'');
+const bpScope=t=>{const m=t.match(/([^·]*?)만\s*(?:패널티|보너스)/);return m?m[1].split(/[,、\/]/).map(bpKey).filter(Boolean):null};
+const bpHit=(t,sk)=>{const a=bpScope(t),k=bpKey(sk);return !a||!sk||a.some(x=>k.includes(x)||x.includes(k))};
+const autoBp=(o,sk)=>{let b=0;for(const t of o.tags||[]){const m=t.match(/(패널티|보너스)\s*(?:다이스)?\s*(\d)/);if(m&&bpHit(t,sk))b+=(m[1]=='보너스'?1:-1)*+m[2]}return Math.max(-2,Math.min(2,b))};
+function rollView(r){const o=SH(),sv=o.skills[rollSk]??0,ab_=autoBp(o,rollSk);
+  const rows=r&&r.all?[[2,'+2'],[1,'+1'],[0,'0'],[-1,'-1'],[-2,'-2']].map(([k,l])=>{const v=bpPick(r.vals,k),g=cocGrade(sv,v);return `<div class="bpr ${k>0?'bb':k<0?'pp':'nn'}${ab_&&k==ab_?' now':''}"><span>${l}</span><b>${v}</b><em class="${/성공/.test(g)?'ok':'ng'}">${esc(g)}</em></div>`}).join(''):'';
+  const ab=autoBp(o,rollSk),abW=(o.tags||[]).filter(t=>/(패널티|보너스)\s*(?:다이스)?\s*\d/.test(t)&&bpHit(t,rollSk)).map(t=>t.split('·')[0].trim()).join(', ');
+  popOpen(`<h4>${esc(rollSk)} <small>${esc(o.name)}</small></h4>${ab?`<div class="bpNow">지금 <b>${ab>0?'보너스':'패널티'} ${Math.abs(ab)}</b>${abW?` (${esc(abW)})`:''} · 보라색으로 굴려서 ${ab>0?'+':''}${ab} 줄을 봐요</div>`:''}
   <div class="tiers"><div>보통<b>${sv}</b></div><div>어려운<b>${Math.floor(sv/2)}</b></div><div>극단적<b>${Math.floor(sv/5)}</b></div></div>
   ${r?(r.all?`<div class="bpAll">${rows}</div><div class="note">주사위 ${r.vals.join(', ')}</div>`:`<div class="big">${r.v}</div><div class="res ${/성공/.test(r.res)?'ok':'ng'}">${esc(r.res)}</div>`):''}
   <div class="dieRow"><button class="die g" data-roll="0" title="일반 굴림" aria-label="일반 굴림">${DIE_SVG}</button><button class="die p" data-roll="1" title="보너스·패널티 굴림 (+2부터 -2까지 한 번에)" aria-label="보너스·패널티 굴림">${DIE_SVG}</button></div><div class="foot dieFoot"><button class="small" data-x>닫기</button></div>`)}
