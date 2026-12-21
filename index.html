@@ -864,6 +864,46 @@ body.oocNick #chatAsB{pointer-events:none}body.oocNick #chatAsB svg{display:none
 .ovSb i{position:absolute;left:0;right:0;border-radius:6px;background:light-dark(rgba(0,0,0,.22),rgba(255,255,255,.25));pointer-events:auto;cursor:pointer;transition:background .15s}
 .ovSb i:hover,.ovSb.drag i{background:light-dark(rgba(0,0,0,.38),rgba(255,255,255,.4))}
 .ovSb[hidden]{display:none}
+
+/* ===== 배치 C: 같은 모양 카드 3칸 + 위쪽 도구 막대 + 큰 무대 ===== */
+:root{--lcBg:light-dark(#e7e7ea,#111113);--lcCard:light-dark(#fff,#1c1c1e);--lcLine:light-dark(#d2d2d6,#34343a)}
+body{background:var(--lcBg)}
+header{background:var(--lcBg);border-bottom:0!important;padding:10px 12px!important}
+.kbar{background:var(--lcBg)}
+#fv{background:var(--lcBg);padding:0 12px 12px;column-gap:10px;grid-template-columns:var(--fvl,280px) minmax(0,1fr) var(--fvr,370px)}
+body.keeper #fv{grid-template-columns:var(--fvl,280px) minmax(0,1fr) var(--fvr,370px) var(--fvk,330px)}
+#fv.lcol{grid-template-columns:0 minmax(0,1fr) var(--fvr,370px);column-gap:0}#fv.lcol>.fvM{margin-right:10px}
+body.keeper #fv.lcol{grid-template-columns:0 minmax(0,1fr) var(--fvr,370px) var(--fvk,330px)}body.keeper #fv.lcol>.fvR{margin-right:10px}
+#fvColL{left:calc(12px + var(--fvl,280px) + 5px)}#fvColR{left:calc(100% - 12px - var(--fvr,370px) - 5px)}
+body.keeper #fvColR{left:calc(100% - 12px - var(--fvk,330px) - 10px - var(--fvr,370px) - 5px)}
+.lcCard,#fv>.fvM,#fv>.fvR,#fv>#kdr{background:var(--lcCard);border:1px solid var(--lcLine)!important;border-radius:6px;min-height:0}
+#fv>.fvM,#fv>.fvR{overflow:hidden}#fv>#kdr{overflow:auto}
+/* 왼쪽: 카드 두 장, 아래 카드가 바닥까지 */
+#fv>.fvL{border:0!important;background:none;padding:0!important;overflow:visible;display:flex;flex-direction:column;gap:10px;min-height:0}
+#fvPcC{flex:0 1 auto;overflow:auto;padding:16px 16px 12px}
+#fvInvC{flex:1 1 0;min-height:120px;overflow:auto;padding:12px 16px 14px}
+#fvInvC>h2:first-child{margin-top:0}
+/* 가운데: 제목줄 + 무대, 지도는 무대 위 작은 창 */
+#fv>.fvM{display:flex!important;flex-direction:column;padding:0!important;gap:0!important;position:relative}
+.fvMh{flex:none;display:flex;align-items:center;gap:10px;height:38px;padding:0 10px 0 14px;border-bottom:1px solid var(--lcLine)}
+.fvMh b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fvMh .hr{font-size:11px;color:var(--sub)}.fvMh .sp{flex:1}
+.fvMh button{all:unset;cursor:pointer;font-size:12px;color:var(--sub);padding:4px 8px;border-radius:4px}.fvMh button:hover{color:var(--ink);background:var(--bg)}
+.fvMh button:focus-visible{outline:2px solid var(--ink)}
+#fv .fvMap{position:absolute!important;z-index:9;top:48px;right:10px;width:min(420px,48%);max-height:calc(100% - 60px);overflow:auto!important;background:var(--lcCard);border:1px solid var(--lcLine)!important;border-radius:6px!important;padding:10px 12px!important;box-shadow:0 4px 16px rgba(0,0,0,.1)}
+#fv .fvM.mapc .fvMap,#fv .fvM.mapE .fvMap,#fv .fvM.mapE #fvMapT{display:none}
+#fv .fvStage{flex:1 1 auto;min-height:0;border:0!important;margin:0!important;grid-column:auto}
+/* 스탠딩은 대사창 바로 위에 선다 */
+.fvScr .fvChars{top:20cqh!important;bottom:calc(1.2cqh + max(96px,14cqh))!important}
+/* 위쪽 도구 막대 (예전 왼쪽 아이콘 세로줄) */
+header .lcSp{flex:1}
+header #fvTabs{display:flex!important;flex-direction:row!important;align-items:center;gap:2px!important;margin:0!important;padding:3px!important;border:1px solid var(--lcLine)!important;border-radius:6px!important;background:var(--lcCard)!important;grid-column:auto}
+header #fvTabs button{flex-direction:row!important;gap:6px!important;padding:6px 11px!important;border-radius:4px!important;font-size:12.5px!important}
+header #fvTabs button svg{width:16px!important;height:16px!important;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+header #fvTabs button.on{background:light-dark(#3a3a3e,#e8e8ea)!important;color:light-dark(#fff,#111)!important;box-shadow:none!important}
+header #fvTabs .fvSep{width:1px!important;height:18px!important;margin:0 4px!important}
+header #fvTabs button .nDot{top:3px!important;right:3px!important}
+body.solo header #fvTabs{display:none!important}
+@media (max-width:1000px){#fv{padding:0 8px 8px;row-gap:10px}#fv>.fvM{min-height:520px}header #fvTabs{order:9;width:100%;overflow-x:auto}}
 </style>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/brands.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
 </head>
@@ -2653,6 +2693,18 @@ if(canRoom()){const mp=pfAll().find(x=>x.master);if(soloWin&&mp&&isMasterDev()){
     const mv=ev=>{B.scrollTop=s0+(ev.clientY-y0)*(H-h)/Math.max(1,h-t)};const end=()=>{th.removeEventListener('pointermove',mv);sb.classList.remove('drag')};
     th.addEventListener('pointermove',mv);th.addEventListener('pointerup',end,{once:true});th.addEventListener('pointercancel',end,{once:true})});
   setTimeout(up,300)}
+/* 배치 C 만들기: 왼쪽 카드 두 장, 가운데 제목줄, 아이콘 막대는 위쪽으로 */
+{const L=document.querySelector('#fv>.fvL'),M=document.querySelector('#fv>.fvM');
+  if(L&&!$('fvPcC')){const a=document.createElement('div');a.id='fvPcC';a.className='lcCard';[...L.children].forEach(c=>a.append(c));L.append(a);
+    const b=document.createElement('div');b.id='fvInvC';b.className='lcCard';const h=$('pcInv').previousElementSibling;if(h&&h.tagName=='H2')b.append(h);b.append($('pcInv'));if($('pcNote'))b.append($('pcNote'));L.append(b)}
+  const hd=document.querySelector('header'),sp=hd&&hd.querySelector('.sp');
+  if(sp&&$('fvTabs')&&$('fvTabs').parentElement!==hd){sp.after($('fvTabs'));const s2=document.createElement('div');s2.className='lcSp';$('fvTabs').after(s2);sp.classList.add('lcSp');$('fvTabs').setAttribute('role','toolbar')}
+  if(M&&!M.querySelector('.fvMh')){const h=document.createElement('div');h.className='fvMh';h.innerHTML='<b id="fvMhN"></b><span class="hr" id="fvMhH"></span><span class="sp"></span><button type="button" id="fvMapT" aria-controls="fvMap"></button>';M.prepend(h);
+    const set=c=>{M.classList.toggle('mapc',c);$('fvMapT').textContent=c?'지도 펼치기 ▾':'지도 접기 ▴';$('fvMapT').setAttribute('aria-expanded',String(!c))};
+    set(!!ls.get('trpg-mapc',0));$('fvMapT').addEventListener('click',()=>{const c=!M.classList.contains('mapc');ls.set('trpg-mapc',c?1:0);set(c);if(!c)renderMap()})}
+  window.__lcHead=()=>{const n=$('fvMhN');if(!n)return;const h=st&&st.here;n.textContent=h||curPlace||'진행';$('fvMhH').textContent=h?'현재 위치':'';const M=document.querySelector('#fv>.fvM');if(M)M.classList.toggle('mapE',!(mapNames&&mapNames.length))};
+  {const _m=renderMap;renderMap=function(){_m.apply(this,arguments);try{window.__lcHead()}catch(e){}}}
+  window.__lcHead();renderMap();dispatchEvent(new Event('resize'))}
 renderRoomBtn();roomKeeperLock();if(room)roomConnect();
 }
 </script>
