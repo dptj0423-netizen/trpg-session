@@ -969,6 +969,10 @@ header #fvTabs .fvSep{width:1px!important;height:22px!important;margin:0 6px!imp
 #fv .fvM.mapE .fvMh{display:none!important}
 /* 지도 자체를 숨김: 지도 창과 접기 줄 모두 */
 #fv .fvMh,#fv .fvM .fvMap{display:none!important}
+/* 옷·몸 이상은 외형 상자 안에 */
+.look .lkWs{margin-top:8px;padding-top:8px;border-top:1px solid rgba(0,0,0,.08);font-size:12px;line-height:1.6;color:var(--sub)}.look .lkWs em{font-style:normal;color:var(--red)}
+.look .lkWs:first-child{margin-top:0;padding-top:0;border-top:0}
+#fvWs:empty,#fvLk:empty,#pcWs:empty{display:none}
 </style>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/brands.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
 </head>
@@ -1088,7 +1092,7 @@ header #fvTabs .fvSep{width:1px!important;height:22px!important;margin:0 6px!imp
 <section class="place">
   <div class="map" id="mapBox"><svg id="map" role="img" aria-label="장소 지도"></svg></div>
   <h3 id="pname"></h3><div class="sub" id="psub"></div><p id="pdesc"></p>
-  <h2>단서 <span id="ccount" style="font-weight:400"></span></h2>
+  <h2>핸드아웃 <span id="ccount" style="font-weight:400"></span></h2>
   <div class="clues" id="clues"></div>
 </section>
 
@@ -1175,7 +1179,7 @@ header #fvTabs .fvSep{width:1px!important;height:22px!important;margin:0 6px!imp
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
 const itOpen=new Set(),pplOpen=new Set();
-let openP=[],curP=0;const PANE_N={1:'시트',2:'단서',3:'메모'};
+let openP=[],curP=0;const PANE_N={1:'시트',2:'핸드아웃',3:'메모'};
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 
 /* ---------- 예시 시나리오 ---------- */
@@ -1252,7 +1256,7 @@ $('psub').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
 function renderClues(){
   const K=keeper(),out=[];
   S.chapters.forEach((c,ci)=>(c.clues||[]).forEach((k,ki)=>{const id=ci+'-'+ki,on=!!st.rc[id];if(on||(K&&ci==st.ch))out.push({k,id,on})}));
-  $('clues').innerHTML=out.length?out.map(({k,id,on})=>`<div class="clue${on?'':' hid'}"><span>${esc(k.n)}</span><p>${esc(k.d)}</p>${K&&k.how?`<em>얻는 법: ${esc(k.how)}</em>`:''}${K?`<button class="small" data-c="${id}">${on?'숨기기':'공개'}</button>`:''}</div>`).join(''):'<div class="empty">아직 얻은 단서가 없어요</div>';
+  $('clues').innerHTML=out.length?out.map(({k,id,on})=>`<div class="clue${on?'':' hid'}"><span>${esc(k.n)}</span><p>${esc(k.d)}</p>${K&&k.how?`<em>얻는 법: ${esc(k.how)}</em>`:''}${K?`<button class="small" data-c="${id}">${on?'숨기기':'공개'}</button>`:''}</div>`).join(''):'<div class="empty">아직 받은 핸드아웃이 없어요</div>';
   {let n=0,t=0;S.chapters.forEach((c,ci)=>(c.clues||[]).forEach((k,ki)=>{if(st.rc[ci+'-'+ki])n++;if(ci==st.ch)t++}));$('ccount').textContent=K?`${n}개 공개 · 이 챕터 ${t}개`:`${n}개`}
 }
 $('clues').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;st.rc[b.dataset.c]=!st.rc[b.dataset.c];save();renderClues()});
@@ -1302,6 +1306,9 @@ document.addEventListener('keydown',e=>{if(e.key=='Escape')cut.classList.remove(
 
 
 /* ---------- 탐사자 화면 (러프 구성) ---------- */
+/* 외형 상자: 외형 설명 + 옷·몸 이상(있을 때만) */
+function lookPut(o,unk){const el=$('pcLook');if(!el||!o)return;const ws=[o.outfit?esc(o.outfit):'',...(o.body||[]).map(w=>`<em>${esc(PARTS[w.p]||w.p)} · ${esc(w.t)}</em>`)].filter(Boolean).join(' · ')||(unk?'옷·몸 상태 알 수 없음':'');
+  el.innerHTML=esc(o.look||'')+(ws?`<div class="lkWs">${ws}</div>`:'');el.hidden=!(o.look||ws)}
 const okImg=u=>/^https:\/\/|^data:image\/|^samples\//.test(u||'')?u:'';const faceOf=(o,e)=>{const fs=(o&&o.faces)||[];return fs.find(f=>f.n==e)||fs.find(f=>f.n==o.face)||fs[0]||null};
 const npcImgs=()=>ls.get('trpg-npcimg-'+S.id,{});
 const shHasImg=sh=>sh&&((sh.faces||[]).length||sh.bust||sh.head||sh.img);
@@ -1319,8 +1326,8 @@ function fvLayout(){const want=true;if(want===fvOn)return;fvOn=want;$('fv').appe
 function fvRender(){if(!fvOn)return;setTimeout(snapAll);renderMap();fvStage();fvSheet();fvPeople();fvChatAs();renderChat()}
 function fvStage(){const P=masked(pc,'pc'),K=kpc?masked(kpc,'kpc'):null;
   {const sw=SH()===kpc&&kpc!==pc?'kpc':'pc';$('fvTok').innerHTML=figHtml(masked(SH(),sw),sw)}
-  const SW=SH()===kpc&&kpc!==pc?'kpc':'pc',SO=masked(SH(),SW);$('fvLk').innerHTML=SO.luck?`행운 <b>${SO.luck}</b>`:'';
-  $('fvWs').innerHTML=[SO.outfit?esc(SO.outfit):'',...(SO.body||[]).map(w=>`<em>${esc(PARTS[w.p]||w.p)} · ${esc(w.t)}</em>`)].filter(Boolean).join(' · ')||(SW=='kpc'&&(SH().hide?.outfit||SH().hide?.body)?'옷·몸 상태 알 수 없음':'옷·몸 이상 없음');
+  const SW=SH()===kpc&&kpc!==pc?'kpc':'pc',SO=masked(SH(),SW);$('fvLk').innerHTML='';
+  $('fvWs').innerHTML='';lookPut(SO,SW=='kpc'&&(SH().hide?.outfit||SH().hide?.body));
   const pl=(CH().places||[]).find(p=>p.n==st.here)||null;$('fvLoc').textContent=pl?pl.n:'';
   {const cg=st.cg&&(!st.sceneAt||st.cg.at>=st.sceneAt)?st.cg:null,sc=$('fvScr');if(cg&&$('fvCgImg').getAttribute('src')!==cg.src)$('fvCgImg').src=cg.src;$('fvCg').hidden=!cg;sc.classList.toggle('cgOn',!!cg);}
   const last=[...(st.chat||[])].reverse().find(c=>(c.t=='npc'||c.t=='kpc'||c.t=='pc'||c.t=='nk')&&(c.ch||'main')=='main');const live=last&&!last.seen;
@@ -1607,7 +1614,7 @@ $('fvTabs').addEventListener('click',e=>{const b=e.target.closest('[data-fp]');i
 /* 시트·단서·메모는 떠 있는 창으로 열기 */
 function memoFit(){const t=$('memo');if(!t)return;if(!t.offsetParent){t.style.height='';return}t.style.height='auto';t.style.height=t.scrollHeight+'px'}
 $('memo').addEventListener('input',memoFit);setTimeout(memoFit,0);
-const WIN_EL={1:'fvSheet',2:'fvClue',3:'fvMemo',4:'fvPpl',5:'fvLayW'},WIN_N={1:'캐릭터 시트',2:'단서',3:'메모',4:'인물',5:'레이어'};let winZ=60;
+const WIN_EL={1:'fvSheet',2:'fvClue',3:'fvMemo',4:'fvPpl',5:'fvLayW'},WIN_N={1:'캐릭터 시트',2:'핸드아웃',3:'메모',4:'인물',5:'레이어'};let winZ=60;
 function openWin(i){let w=document.querySelector(`.pwin[data-w="${i}"]`);
   if(!w){const el=$(WIN_EL[i]);if(!el)return;const ph=document.createComment('pw'+i);el.before(ph);
     w=document.createElement('div');w.className='pwin';w.dataset.w=i;w.setAttribute('role','dialog');w.setAttribute('aria-label',WIN_N[i]);
@@ -1795,7 +1802,7 @@ const savePc=()=>ls.set(pcKey(),pc);
 const bar=(l,v,m,cls)=>`<div class="bar${cls?' '+cls:''}${m&&v<=m/2?' low':''}"><span>${l}</span><i><s style="width:${m?Math.max(0,Math.min(100,v/m*100)):Math.max(0,Math.min(100,v))}%"></s></i><b>${m?v+' / '+m:v}</b></div>`;
 loadKpc();
 function renderPc(){const pc=SH();renderDuo();
-  $('pcName').textContent=pc.name;$('pcJob').textContent=pc.job;{const o=pc;$('pcWs').innerHTML=([o.outfit?esc(o.outfit):'',...(o.body||[]).map(w=>`<em>${esc(PARTS[w.p]||w.p)} · ${esc(w.t)}</em>`)].filter(Boolean).join(' · ')||'옷·몸 이상 없음')+(pc.luck?` <span class="kLk">행운 <b>${esc(pc.luck)}</b></span>`:'')+(keeper()?' <button class="small" id="teOpen" type="button">외형·상처 편집</button>':'')}$('pcLook').textContent=pc.look;
+  $('pcName').textContent=pc.name;$('pcJob').textContent=pc.job;{const o=pc;$('pcWs').innerHTML=(keeper()?' <button class="small" id="teOpen" type="button">외형·상처 편집</button>':'')}lookPut(pc,false);
   const shw=pc===kpc&&kpc!==window.__pc?.()?'kpc':'pc';$('pcBars').innerHTML=hbar(pc,shw,'hp','체력')+hbar(pc,shw,'san','이성','san')+hbar(pc,shw,'mp','마력')+(pc.luck?bar('행운',pc.luck,0,'luck'):'');
   $('pcTags').innerHTML=pc.tags.map(t=>`<span class="tag red">${esc(t)}</span>`).join('');
   $('pcStats').innerHTML=mainOf(pc).map(k=>`<button data-st="${esc(k)}" title="눌러서 ${esc(k)} 판정">${esc(k)}<b>${esc(pc.skills[k])}</b></button>`).join('')+(mainOf(pc).length?'':'<button class="add" data-st-edit>+ 주요스탯 고르기</button>');
