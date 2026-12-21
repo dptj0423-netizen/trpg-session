@@ -826,10 +826,8 @@ body.keeper .ptW{display:flex}
 #chatTx{border:1px solid var(--line)!important;border-radius:4px!important;padding:10px 12px!important;font-size:14px!important;line-height:1.55!important;min-height:84px!important;margin-top:8px!important;background:var(--bg)}
 #chatTx::placeholder{color:light-dark(#a6a6a6,#6b6b6b)}
 #chatTx:focus{border-color:light-dark(#bdbdbd,#555)!important}
-/* 보내기: 하늘색 네모 */
 .fvSend{margin-top:8px!important;gap:8px!important}
-#chatSend{width:38px;height:38px;padding:0!important;display:grid;place-items:center;border-radius:4px!important;background:var(--acc)!important;border:0!important;color:#fff!important}
-#chatSend:hover{filter:brightness(.95)}#chatSend:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+body.oocNick #chatAsB{pointer-events:none}body.oocNick #chatAsB svg{display:none}
 /* 매크로 버튼: 핸드아웃 칩처럼 */
 .mcBar{gap:6px!important}
 .mcBar button{border-radius:4px!important;padding:5px 11px!important;font-size:13px!important;background:var(--bg)!important;border-color:var(--line)!important}
@@ -935,7 +933,7 @@ body.keeper .ptW{display:flex}
       <div class="mcBar" id="mcBar" aria-label="매크로"></div>
       <div class="fvAs"><button class="av" id="chatAv" type="button" aria-label="표정 · 프사 고르기"></button><select id="chatAs" hidden aria-hidden="true" tabindex="-1"></select><div class="dd" id="chatDd"><button type="button" id="chatAsB" aria-haspopup="listbox" aria-expanded="false"><span></span><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><ul role="listbox" id="chatAsL" hidden></ul></div></div>
             <textarea id="chatTx" aria-label="채팅 입력"></textarea>
-      <div class="fvSend"><span class="note" id="chatHint"></span><button class="small" id="chatClr" title="지금 탭의 채팅 기록을 모두 지워요">기록 비우기</button><button class="pri" id="chatSend" aria-label="전송" title="전송"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M21 3 10.5 13.5"/><path d="M21 3 14.5 21l-4-7.5L3 9.5z"/></svg></button></div>
+      <div class="fvSend"><span class="note" id="chatHint"></span><button class="small" id="chatClr" title="지금 탭의 채팅 기록을 모두 지워요">기록 비우기</button><button class="pri" id="chatSend">전송</button></div>
     </div>
   </div>
 </div>
@@ -1344,7 +1342,7 @@ function dummyTalk(n){const kn=kpc?kpc.name:'KPC';st.sceneAt=Date.now()-1;const 
   ['pc',pc.name,'(뒷좌석을 힐끔 본다.) 예?'],['npc','교통 경찰','뒤에 분은 주무시나 봐요?'],['kpc',kn,'아무것도 아니에요!']]:[
   ['kpc',kn,'(라디오를 끈다.) 이 길 맞아?'],['pc',pc.name,'내비는 맞대. 근데 너무 어둡다.'],['kpc',kn,'(속도를 줄인다.) ...저기 뭐 있지 않아?']];
   setTimeout(()=>{L.forEach(([t,nn,x])=>chatPush({t,n:nn,x,ch:'main'}));chatCh='main';renderChat();fvStage()},5)}
-function chatSend(){const x=$('chatTx').value.trim();if(!x)return;if(/\?\{[^|}]+(?:\|[^}]*)?\}/.test(x)){const ta=$('chatTx');mcAsk(x).then(r=>{if(r!=null){ta.value=r;chatSend()}});return}{const L=x.split(/\n+/).map(l=>l.trim()).filter(Boolean);if(L.length>1&&L.some(l=>l.startsWith('/'))){L.forEach(l=>{$('chatTx').value=l;chatSend()});$('chatTx').value='';return}}const as=$('chatAs').value||pc.name;$('chatHint').textContent='';
+function chatSend(){const x=$('chatTx').value.trim();if(!x)return;if(/\?\{[^|}]+(?:\|[^}]*)?\}/.test(x)){const ta=$('chatTx');mcAsk(x).then(r=>{if(r!=null){ta.value=r;chatSend()}});return}{const L=x.split(/\n+/).map(l=>l.trim()).filter(Boolean);if(L.length>1&&L.some(l=>l.startsWith('/'))){L.forEach(l=>{$('chatTx').value=l;chatSend()});$('chatTx').value='';return}}if(chatCh!='main'&&myNick()&&[...$('chatAs').options].some(o=>o.value==myNick()))$('chatAs').value=myNick();const as=$('chatAs').value||pc.name;$('chatHint').textContent='';
   const cgm=x.match(/^\/일러(?:\s+(.+))?$/);if(cgm){$('chatTx').value='';const a=(cgm[1]||'').trim();if(a=='끝'||a=='닫기')st.cg=null;else st.cg={src:a||'samples/cg-1.png',at:Date.now()};save();fvStage();return}
   const dm=x.match(/^\/더미\s*(\d)?$/);if(dm){$('chatTx').value='';return dummyTalk(+(dm[1]||4))}
   const em=x.match(/^\/(?:표정|e)\s+(.+)$/i);if(em){const o=asObj(),f=(o.faces||[]).find(f=>f.n==em[1].trim());if(!f){$('chatHint').textContent='그런 표정이 없어요: '+(o.faces||[]).map(f=>f.n).join(', ');return}o.faceAt=Date.now();o.face=f.n;saveAs(o);$('chatTx').value='';fvChatAs();if(fvOn)fvStage();return}
@@ -2485,13 +2483,12 @@ async function pfEnter(q){const same=window.__pf==q.id&&room&&q.room&&room.code=
 function pfJoin(q){const l=lbShell();const M=!!q.master;navTo('join');
   l.innerHTML=`<div class="lbCard pfJoin"><div class="pfWho">${avBig(q,' sm')}<b>${esc(q.name)}</b><button type="button" class="pfSw" data-a="sw">프로필 바꾸기</button></div>
     <h2>방 입장</h2><div class="pfJoinRow"><input id="lbCode" aria-label="방 코드" autocapitalize="characters" autocomplete="off"><button type="button" class="lbGo" data-a="join">입장</button></div>
-    ${M?`<h2>새 방</h2><button type="button" class="lbGo" data-a="make">새 방 만들기</button><details><summary>키퍼 키로 들어가기</summary><div class="pfJoinRow"><input id="lbKK" aria-label="키퍼 키" autocomplete="off"><button type="button" class="lbGo sub" data-a="kk">입장</button></div></details><button type="button" class="lbSolo" data-a="solo">방 없이 준비하기</button>`:''}
+    ${M?`<h2>새 방</h2><button type="button" class="lbGo" data-a="make">새 방 만들기</button><details><summary>키퍼 키로 들어가기</summary><div class="pfJoinRow"><input id="lbKK" aria-label="키퍼 키" autocomplete="off"><button type="button" class="lbGo sub" data-a="kk">입장</button></div></details>`:''}
     <p class="lbE" aria-live="polite"></p></div>`;
   const g=x=>l.querySelector(x),er=t=>g('.lbE').textContent=t;
   g('#lbCode').addEventListener('keydown',e=>{if(e.key=='Enter')l.querySelector('[data-a=join]').click()});
   l.onclick=async e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
     if(a=='sw'){history.back();return}
-    if(a=='solo'&&M){hideLobby();navApp();return}
     let code,keeperKey=null;
     if(a=='join'){code=g('#lbCode').value.trim().toUpperCase();if(!/^[A-Z0-9-]{4,24}$/.test(code)){er('방 코드를 확인해줘요.');return}}
     if(a=='kk'){if(!M)return;const m=g('#lbKK').value.trim().match(/^KEEPER\s+([A-Z0-9-]{4,24})\s+(\S{16,})$/i);if(!m){er('키퍼 키를 복사한 그대로 붙여넣어줘요.');return}code=m[1].toUpperCase();keeperKey=m[2]}
@@ -2520,7 +2517,7 @@ function closeTop(){const d=[...document.querySelectorAll('dialog[open]')].pop()
   if(!$('chatAsL').hidden){ddOpen(false);return true}
   if($('pop').classList.contains('on')||$('popIn').closest('.pwin')){popClose();return true}
   const w=[...document.querySelectorAll('.pwin')].pop();if(w){w.querySelector('.pwX')?.click();return true}return false}
-addEventListener('popstate',e=>{if(!canRoom())return;const v=e.state?.v;
+addEventListener('popstate',e=>{if(!canRoom()||soloWin)return;const v=e.state?.v;
   if(!$('lobby')){if(closeTop()){history.pushState({v:'app'},'');return}showLobby();return}
   if(v=='app'){const q=pfCur();if(room||(q&&q.master)){hideLobby();return}history.replaceState({v:'pick'},'');showLobby();return}
   showLobby()});
@@ -2539,7 +2536,7 @@ $('ptW').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   if(b.id=='ptRs'){if(Date.now()-ptArm>3000){ptArm=Date.now();b.textContent='한 번 더 누르면 0으로';setTimeout(()=>{if(Date.now()-ptArm>=3000)b.textContent='초기화'},3100);return}ptArm=0;b.textContent='초기화';st.play={ms:0,run:0};save();ptRender()}});
 setInterval(()=>{if(keeper())ptRender()},1000);
 {const _r=renderAll;renderAll=function(){_r();try{ptRender()}catch(e){}}}
-{const _c=renderChans;renderChans=function(){_c();try{$('chatTx').placeholder=chName(chatCh)+' 탭에 보내기'}catch(e){}};renderChans()}
+{const _c=renderChans;renderChans=function(){_c();try{$('chatTx').placeholder=chName(chatCh)+' 탭에 보내기';const sel=$('chatAs');const main=chatCh=='main';if(window.__lastCh!==chatCh){if(!main&&myNick()){if(window.__lastCh=='main'||window.__lastCh==null)window.__mainAs=sel.value;sel.value=myNick()}else if(main&&window.__mainAs){sel.value=window.__mainAs}window.__lastCh=chatCh;fvChatAs()}document.body.classList.toggle('oocNick',!main&&!!myNick())}catch(e){}};renderChans()}
 ptRender();
 
 /* ---------- 새 시나리오를 불러오면: 이전 시나리오는 파일로 내려받고 이 사이트에서 지운다 ---------- */
@@ -2569,7 +2566,8 @@ $('bkLoad').addEventListener('click',()=>{const i=document.createElement('input'
     for(const [k,v] of Object.entries(it.keys||{}))if(k.startsWith('trpg-'))try{localStorage.setItem(k,v)}catch(e){}n++}
   loadSt();renderAll();$('foot').textContent=n?`백업에서 시나리오 ${n}개를 되살렸어요. 위 시나리오 목록에서 골라요.`:'되살릴 시나리오가 없었어요.'};i.click()});
 roomIdent();
-if(canRoom()){history.replaceState({v:'pick'},'');showLobby()}
+const soloWin=/^#(npc|helper)$/.test(location.hash);
+if(canRoom()){const mp=pfAll().find(x=>x.master);if(soloWin&&mp&&isMasterDev()){window.__pf=mp.id;roomIdent();soloRoute()}else{history.replaceState({v:'pick'},'');showLobby()}}
 renderRoomBtn();roomKeeperLock();if(room)roomConnect();
 }
 </script>
