@@ -987,6 +987,18 @@ header .tog{display:flex;align-items:center;gap:8px}
 @media (min-width:1001px) and (max-width:1399px){body.keeper header #fvTabs{position:static;translate:none;margin:0 auto 0 0!important}}
 /* 스탠딩: 사진처럼 무대 절반쯤에서 시작해 대사창 바로 위에 선다, 서로 붙여서 가운데 */
 .fvScr .fvChars{top:25cqh!important;bottom:calc(1.2cqh + max(96px,14cqh))!important}
+/* 소지품·핸드아웃 탭 + 인물관계도 카드 */
+#fvInvC .lcTabs{display:flex;gap:4px;margin:0 0 8px;border-bottom:1px solid var(--lcLine)}
+#fvInvC .lcTabs button{all:unset;cursor:pointer;font-size:12.5px;font-weight:600;color:var(--sub);padding:4px 8px 8px;margin-bottom:-1px;border-bottom:2px solid transparent}
+#fvInvC .lcTabs button.on{color:var(--ink);border-bottom-color:var(--ink)}
+#fvInvC .lcTabs button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+#fvInvC .lcTabs button{white-space:nowrap;flex:none}
+#fvInvC .lcN{display:block;font-size:11.5px;color:var(--sub);margin:0 0 6px}#fvInvC .lcN:empty{display:none}
+#fvInvC .lcPane[hidden]{display:none!important}
+#fvInvC #fvClue h2:has(#ccount){font-size:0!important;margin:0 0 6px!important;padding:0!important;border:0!important}#fvInvC #ccount{font-size:11.5px;color:var(--sub)}#fvInvC #fvClue h2:has(#ccount:empty){display:none}
+#fvClueC.webC .lcH{margin:0 0 8px;font-size:12.5px}
+#fvClueC.webC .fvWeb{display:block!important}
+#fvClueC.webC .web svg{width:100%;height:auto;max-height:none}
 </style>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/brands.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
 </head>
@@ -2797,6 +2809,20 @@ if(canRoom()){const mp=pfAll().find(x=>x.master);if(soloWin&&mp&&isMasterDev()){
   window.__lcHead=()=>{const n=$('fvMhN');if(!n)return;const h=st&&st.here;n.textContent=h||curPlace||'진행';$('fvMhH').textContent=h?'현재 위치':'';const M=document.querySelector('#fv>.fvM');if(M)M.classList.toggle('mapE',!(mapNames&&mapNames.length))};
   {const _m=renderMap;renderMap=function(){_m.apply(this,arguments);try{window.__lcHead()}catch(e){}}}
   window.__lcHead();renderMap();dispatchEvent(new Event('resize'))}
+/* 소지품 상자 = 소지품 / 핸드아웃 탭, 아래 카드 = 인물관계도 */
+{const inv=$('fvInvC'),cc=$('fvClueC');if(inv&&cc&&!$('lcInvT')){
+  const tb=document.createElement('div');tb.className='lcTabs';tb.id='lcInvT';tb.setAttribute('role','tablist');
+  tb.innerHTML='<button type="button" role="tab" data-it="inv">소지품</button><button type="button" role="tab" data-it="ho">핸드아웃</button>';
+  const h=inv.querySelector(':scope>h2');if(h)h.replaceWith(tb);else inv.prepend(tb);
+  
+  const pI=document.createElement('div');pI.className='lcPane';pI.dataset.p='inv';pI.append($('pcInv'));if($('pcNote'))pI.append($('pcNote'));
+  const pH=document.createElement('div');pH.className='lcPane';pH.dataset.p='ho';pH.append($('fvClue'));
+  inv.append(pI,pH);
+  const show=k=>{ls.set('trpg-invtab',k);tb.querySelectorAll('button').forEach(b=>{const on=b.dataset.it==k;b.classList.toggle('on',on);b.setAttribute('aria-selected',String(on))});pI.hidden=k!='inv';pH.hidden=k!='ho'};
+  show(ls.get('trpg-invtab','inv')=='ho'?'ho':'inv');
+  tb.addEventListener('click',e=>{const b=e.target.closest('[data-it]');if(b)show(b.dataset.it)});
+  cc.innerHTML='<h2 class="lcH">인물관계도</h2>';cc.classList.add('webC');const w=$('fvWeb');if(w)cc.append(w);
+  try{renderAll()}catch(e){}}}
 /* ---------- 레이어 (배경 · 이미지 패널 · 장면) ----------
    무대 순서: 배경(꽉 채움) → 스탠딩 뒤 이미지 → 스탠딩 → 스탠딩 앞 이미지 → 일러 → 대사창
    키퍼가 레이어 창에서 넣고 옮기면, 방에서는 친구 화면에도 똑같이 보여요. 장면은 레이어 묶음을 저장해 한 번에 바꿔요. */
