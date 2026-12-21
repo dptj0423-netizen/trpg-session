@@ -1297,10 +1297,10 @@ function cleanCss(c){return String(c||'').split(';').map(d=>{const i=d.indexOf('
 function inlineRoll(q){const st_=q.match(/^(.+?)=(-?\d+)\|(.*)$/);if(st_)return `<span class="ir" title="${esc(st_[1]+' = '+st_[3])}">${st_[2]}</span>`;const d=diceExpr(q);return d?`<span class="ir" title="${esc(q+' = '+d.r)}">${d.v}</span>`:esc('[['+q+']]')}
 function mdText(t){return esc(t).replace(/``(.+?)``/g,'<code>$1</code>').replace(/\*\*\*(.+?)\*\*\*/g,'<b><i>$1</i></b>').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\*(.+?)\*/g,'<i>$1</i>').replace(/~~(.+?)~~/g,'<s>$1</s>')}
 function decQ(x){return String(x||'').replace(/&#34;|&quot;/g,'"').replace(/&#39;|&apos;/g,"'")}
-function richText(x){x=decQ(x);const re=/\[\[(.+?)\]\]|\[([^\]]*)\]\(\s*(#|https?:\/\/[^\s"()]*(?:\([^\s"()]*\)[^\s"()]*)*)\s*(?:"\s*style\s*=\s*"((?:[^"()]|\([^()]*\))*)"?\s*)?\)/g;let out='',i=0,m;
+function richText(x){x=decQ(x);const re=/\[\[(.+?)\]\]|\[([^\]]*)\]\(\s*(https?:\/\/[^\s"()]*(?:\([^\s"()]*\)[^\s"()]*)*|[^"()\n]*?)\s*(?:"\s*style\s*=\s*"((?:[^"()]|\([^()]*\))*)"?\s*)?\)/g;let out='',i=0,m;
   while((m=re.exec(x))){out+=mdText(x.slice(i,m.index));i=re.lastIndex;
     if(m[1]!=null){out+=inlineRoll(m[1]);continue}
-    const txt=m[2],url=m[3],sty=cleanCss(m[4]);
+    const txt=m[2],url=String(m[3]||'').trim().replace(/\s+#$/,''),sty=cleanCss(m[4]);
     if(/^https:\/\/.+#\.(png|jpe?g|gif|webp)$/i.test(url)){out+=`<img class="ci" src="${esc(url.replace(/#\.\w+$/,''))}" alt="${esc(txt)}"${sty?` style="${esc(sty)}"`:''}>`;continue}
     const href=/^https:\/\//.test(url)?url:'';
     out+=href?`<a href="${esc(href)}" target="_blank" rel="noopener"${sty?` style="${esc(sty)}"`:''}>${mdText(txt)}</a>`:`<a class="cs"${sty?` style="${esc(sty)}"`:''}>${mdText(txt)}</a>`}
