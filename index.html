@@ -2698,7 +2698,7 @@ function pfForm(q,first,from){const l=lbShell();const isNew=!q,q0=q;q=q?{...q}:{
     <p class="lbE" aria-live="polite"></p><div class="pfBtns"><button type="button" class="lbGo" data-a="save">저장</button>${first?'':'<button type="button" class="lbGo sub" data-a="back">취소</button>'}${!isNew&&!q.room?'<button type="button" class="lbDel" data-a="del">프로필 삭제</button>':''}</div></div>`;
   const g=x=>l.querySelector(x),er=t=>g('.lbE').textContent=t;const pv=()=>{g('#pfPicB').innerHTML=q.pic?`<img src="${q.pic}" alt="">`:'<b>+</b>'};pv();g('#pfName').value=q.name;
   g('#pfPicB').onclick=()=>g('#pfPic').click();g('#pfPic').onchange=async()=>{const f=g('#pfPic').files[0];if(!f)return;const u=await shrinkImg(f);if(u){q.pic=u;pv()}};
-  g('#pfName').addEventListener('keydown',e=>{if(e.key=='Enter')l.querySelector('[data-a=save]').click()});
+  g('#pfName').addEventListener('keydown',e=>{if(e.key=='Enter'&&!e.isComposing)l.querySelector('[data-a=save]').click()});
   l.onclick=async e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(!a)return;
     if(a=='back'){from=='join'?pfJoin(q0):from=='pick'?showLobby():showLobby(!isNew);return}
     if(a=='del'){if(!await askYes('「'+q.name+'」 프로필을 지울까요?','지우기'))return;pfPut(pfAll().filter(x=>x.id!=q.id));showLobby();return}
@@ -2720,7 +2720,7 @@ function pfJoin(q){const l=lbShell();const M=!!q.master;navTo('join');
     ${M?`<h2>새 방</h2><button type="button" class="lbGo" data-a="make">새 방 만들기</button><details><summary>키퍼 키로 들어가기</summary><div class="pfJoinRow"><input id="lbKK" aria-label="키퍼 키" autocomplete="off"><button type="button" class="lbGo sub" data-a="kk">입장</button></div></details>`:''}
     <p class="lbE" aria-live="polite"></p></div>`;
   const g=x=>l.querySelector(x),er=t=>g('.lbE').textContent=t;
-  g('#lbCode').addEventListener('keydown',e=>{if(e.key=='Enter')l.querySelector('[data-a=join]').click()});
+  g('#lbCode').addEventListener('keydown',e=>{if(e.key=='Enter'&&!e.isComposing)l.querySelector('[data-a=join]').click()});
   l.onclick=async e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
     if(a=='sw'){history.back();return}
     if(a=='ed'){pfForm(q,0,'join');return}
