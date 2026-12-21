@@ -1617,8 +1617,12 @@ $('chatTx').addEventListener('keydown',e=>{if(e.key=='Enter'&&!e.shiftKey&&!e.is
 /* 입력 중 표시: 지금은 같은 브라우저 창끼리, Supabase 연동 뒤에는 상대 화면에도 */
 const TY_ME=(()=>{try{let v=sessionStorage.getItem('trpg-tyme');if(!v){v=Math.random().toString(36).slice(2,8);sessionStorage.setItem('trpg-tyme',v)}return v}catch(e){return 'x'}})();
 const tyKey=()=>'trpg-typing-'+(S?.id||'');let tyLast=0;
-function typeSet(n,by){const all=ls.get(tyKey(),{}),me=by||TY_ME;if(n)all[me]={n,at:Date.now()};else delete all[me];ls.set(tyKey(),all);typeShow()}
-function typeShow(){const all=ls.get(tyKey(),{}),now=Date.now(),ns=[...new Set(Object.entries(all).filter(([k,v])=>k!==TY_ME&&now-v.at<5000).map(([k,v])=>v.n))];const el=$('typing');
+const tyR=window.__tyR={};let tySent='';
+function typeSet(n,by){const all=ls.get(tyKey(),{}),me=by||TY_ME;if(n)all[me]={n,at:Date.now()};else delete all[me];ls.set(tyKey(),all);
+  /* 방에서는 상대 화면에도: 실시간 채널로 알림 (같은 내용 빈 알림은 한 번만) */
+  if(!by&&(n||tySent)){tySent=n||'';try{rch?.send({type:'broadcast',event:'typing',payload:{k:TY_ME,n:n||'',ch:chatCh}})}catch(e){}}
+  typeShow()}
+function typeShow(){const all={...ls.get(tyKey(),{}),...tyR},now=Date.now(),ns=[...new Set(Object.entries(all).filter(([k,v])=>k!==TY_ME&&now-v.at<5000).map(([k,v])=>v.n))];const el=$('typing');
   if(!ns.length){el.hidden=true;return}el.hidden=false;el.innerHTML=`<i><b></b><b></b><b></b></i>${ns.length>=4?'여러 명이 입력 중이에요':esc(ns.join(', '))+'님이 입력 중이에요'}`}
 $('chatTx').addEventListener('input',()=>{const v=$('chatTx').value.trim();if(!v||v.startsWith('/'))return typeSet('');const n=$('chatAs').value||pc.name;if(Date.now()-tyLast>1500){tyLast=Date.now();typeSet(n)}});
 $('chatTx').addEventListener('blur',()=>{if(!$('chatTx').value.trim())typeSet('')});
@@ -1626,7 +1630,7 @@ addEventListener('storage',e=>{if(e.key==tyKey())typeShow()});$('chatSend').addE
 $('chatClr').addEventListener('click',()=>{const has=(st.chat||[]).some(m=>(m.ch||(m.t=='ooc'?'ooc':'main'))==chatCh);if(!has)return;if(!confirm(chName(chatCh)+' 탭 채팅 기록을 지울까요?'))return;st.chat=(st.chat||[]).filter(m=>(m.ch||(m.t=='ooc'?'ooc':'main'))!=chatCh);save();renderChat();fvStage()});
 $('fvIt').addEventListener('click',e=>{const pc_=e.target.closest('[data-pclose]');if(pc_){e.stopPropagation();const i=+pc_.dataset.pclose;openP=openP.filter(x=>x!=i);if(curP==i)showPane(0);else renderChans();return}
   const pb=e.target.closest('[data-pp]');if(pb){showPane(+pb.dataset.pp);return}
-  const x=e.target.closest('[data-cdel]');if(x){e.stopPropagation();const id=x.dataset.cdel;if(CH_FIX.includes(id))return;consthas=(st.chat||[]).some(m=>m.ch==id);if(has&&!confirm(chName(id)+' 탭을 지울까요? 이 탭의 채팅도 같이 지워져요.'))return;st.chans=chans().filter(c=>c.id!=id);st.chat=(st.chat||[]).filter(m=>m.ch!=id);if(chatCh==id)chatCh='main';save();renderChat();return}
+  const x=e.target.closest('[data-cdel]');if(x){e.stopPropagation();const id=x.dataset.cdel;if(CH_FIX.includes(id))return;const has=(st.chat||[]).some(m=>m.ch==id);if(has&&!confirm(chName(id)+' 탭을 지울까요? 이 탭의 채팅도 같이 지워져요.'))return;st.chans=chans().filter(c=>c.id!=id);st.chat=(st.chat||[]).filter(m=>m.ch!=id);if(chatCh==id)chatCh='main';save();renderChat();return}
   const b=e.target.closest('button');if(!b)return;
   if(b.hasAttribute('data-cadd')){const id='c'+Date.now().toString(36);chans().push({id,n:'새 탭'});chatCh=id;save();renderChat();return chanEdit(id)}
   const id=b.dataset.cid,now=Date.now();if(id&&lastTab.id==id&&now-lastTab.t<400){lastTab={};return chanEdit(id)}lastTab={id,t:now};
@@ -2567,7 +2571,7 @@ async function roomEdits(){if(!room)return;try{const rows=await rpc('get_message
   for(const r of rows){if(!r.edited_at)continue;const m=(st.chat||[]).find(x=>x.k==r.k);if(m&&m._ed!=r.edited_at){for(const [k,v] of Object.entries(r.body||{}))if(k!='chn')m[k]=v;m._ed=r.edited_at;ch=true}}
   if(ch){const need=[...new Set((st.chat||[]).map(m=>m.a).filter(a=>a&&!st.avs?.[a]))];if(need.length){const av=await rpc('get_avatars',{p_code:room.code,p_hashes:need})||[];st.avs=st.avs||{};for(const a of av)if(/^data:image\//.test(a.data))st.avs[a.hash]=a.data}save();renderChat();if(fvOn)fvStage()}}catch(e){}}
 async function roomConnect(){if(!room)return;try{const c=await sbLoad();if(rch){try{c.removeChannel(rch)}catch(e){}}
-  rch=c.channel('trpg-'+room.code,{config:{broadcast:{self:false}}});rch.on('broadcast',{event:'ping'},()=>{roomPull();roomEdits()}).on('broadcast',{event:'state'},()=>roomPullState()).subscribe();
+  rch=c.channel('trpg-'+room.code,{config:{broadcast:{self:false}}});rch.on('broadcast',{event:'ping'},()=>{roomPull();roomEdits()}).on('broadcast',{event:'typing'},m=>{const p=m&&m.payload||{};if(!p.k)return;const R=window.__tyR||{};if(p.n)R[p.k]={n:String(p.n).slice(0,30),at:Date.now()};else delete R[p.k];try{typeShow()}catch(e){}}).on('broadcast',{event:'state'},()=>roomPullState()).subscribe();
   await roomPull()}catch(e){roomMark('bad',e)}}
 let roomErr='';function roomMark(s,e){if(s=='bad')console.warn('방 연결:',e&&(e.stack||e.message||e));roomErr=s=='bad'?(e?.message||String(e||'')):'';renderRoomBtn()}
 setInterval(()=>{if(room&&!document.hidden){roomPull();roomEdits()}},15000);
