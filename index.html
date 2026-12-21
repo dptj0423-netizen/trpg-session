@@ -2423,6 +2423,7 @@ const wsNoImg=(k,v)=>typeof v=='string'&&v.length>300&&/^data:/.test(v)?undefine
 $('wsOut').addEventListener('click',async()=>{
   const blob={trpg:1,from:'session',at:Date.now(),S:JSON.parse(JSON.stringify(S,wsNoImg)),
     st:{ch:st.ch,here:st.here,mood:st.mood,log:st.log||{},patch:st.patch||{},patchAll:st.patchAll||'',extra:st.extra||[],met:st.met},
+    memo:(()=>{try{const m=getMemo();return m?{...m,done:Object.keys(st.memoChk||{}).filter(k=>st.memoChk[k])}:null}catch(e){return null}})(),
     pc:wsSlim(pc),kpc:kpc&&kpc!==pc?wsSlim(kpc):null,
     chat:(st.chat||[]).filter(c=>(c.ch||'main')=='main').slice(-150).map(c=>({at:c.at,t:c.t,n:c.n,x:c.x,v:c.v,r:c.r}))};
   const ok=await wsCopy('TRPG1 '+JSON.stringify(blob));if(ok)wsMarkSet(wsMainChat());$('wsOutMsg').textContent=ok?'복사했어요. 작업실에 붙여넣어요.':'복사가 막혔어요. 다시 눌러줘요.'});
