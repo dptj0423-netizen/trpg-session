@@ -1013,6 +1013,53 @@ header .ptW,header .roomB,header .tog{height:40px!important}
 #fvClueC.webC .web svg{width:100%;height:auto;max-height:none}
 /* 공백 이름도 저장한 그대로 (공백 폭 유지) */
 #chatLog .by,.pfN,.pfWho>b,.rM li{white-space:pre-wrap}
+/* ===== 왼쪽 카드 3장 머리글 통일: 높이 46px · 14px 굵게 · 아래 구분선 · 본문 여백 16px ===== */
+#fvPcC,#fvInvC,#fvClueC{padding:0!important;display:flex;flex-direction:column}
+#fvPcC>.fvHead,#fvInvC>.lcTabs,#fvClueC>.lcH{flex:none;box-sizing:border-box;min-height:46px;margin:0!important;padding:0 16px!important;border-bottom:1px solid var(--lcLine)!important;display:flex;align-items:center}
+#fvClueC>.lcH{font-size:14px!important;font-weight:700;color:var(--ink);letter-spacing:0}
+#fvPcC>.fvHead{display:flex!important;gap:10px;padding:8px 16px!important}
+#fvPcC .fvInfo{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px;row-gap:4px;min-width:0}
+#fvPcC .fvInfo h2{margin:0!important;font-size:14px!important;font-weight:700;line-height:1.3}
+#fvPcC .fvInfo #pcJob{margin:0;font-size:12px;color:var(--sub)}
+#fvPcC .fvInfo #shEdit,#fvPcC .fvInfo #teOpen{margin:0}
+#fvPcC>#fvLook,#fvPcC>#fvRest{padding:0 16px}
+#fvPcC>#fvLook .look{margin-top:12px!important}
+#fvPcC>#fvLook #pcWs{display:flex;justify-content:flex-end;margin:10px 0 -4px}#fvPcC>#fvLook #pcWs:empty{display:none}#fvPcC>#fvLook #pcWs .small{font-size:11.5px;padding:3px 8px}
+#fvPcC>#fvRest{padding-bottom:14px;overflow:auto}
+#fvPcC{overflow:auto}
+#fvInvC .lcTabs{gap:16px!important;align-items:stretch!important}
+#fvInvC .lcTabs button{font-size:14px!important;font-weight:700!important;padding:0!important;margin:0 0 -1px!important;display:flex;align-items:center;border-bottom:2px solid transparent}
+#fvInvC .lcTabs button:not(.on){color:var(--sub);font-weight:600!important}
+#fvInvC .lcPane{flex:1 1 auto;min-height:0;overflow:auto;padding:10px 16px 14px}
+#fvClueC>.fvWeb{flex:1 1 auto;min-height:0;overflow:auto;padding:12px 16px 14px}
+/* 관계도: 동그라미 + 이름 목록 */
+#fvClueC .web svg#web{display:none}
+.webL{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:10px 6px}
+.wChip{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0;border-radius:6px;padding:4px 2px}
+.wChip:hover{background:var(--hov)}.wChip:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+.wAv{width:40px;height:40px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:var(--pane);border:1px solid var(--lcLine);font-size:14px;font-weight:700;color:var(--ink);box-sizing:border-box}
+.wAv img{width:100%;height:100%;object-fit:cover;object-position:top}
+.wChip.me .wAv{border:2px solid var(--ink)}
+.wChip.on .wAv{outline:2px solid var(--ink);outline-offset:2px}
+.wChip.hid{opacity:.45}
+.wN{font-size:11.5px;line-height:1.3;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* 인물 설명 (간단) */
+#fvClueC #pcard{margin-top:12px;padding:12px 14px;border:1px solid var(--lcLine);border-radius:6px;background:var(--lcCard);font-size:13px;display:grid;gap:8px}
+#fvClueC #pcard[hidden]{display:none}
+#pcard .pcH{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}#pcard .pcH b{font-size:14px}#pcard .pcH span{font-size:12px;color:var(--sub)}
+#pcard .pcLk{margin:0;line-height:1.6;color:var(--ink)}
+#pcard .pcM{display:flex;flex-wrap:wrap;gap:6px}
+#pcard .mChip{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;padding:2px 8px;border-radius:10px;background:var(--pane);color:var(--sub)}
+#pcard .mChip i{width:6px;height:6px;border-radius:50%;background:#b8b8bd}
+#pcard .mChip.pos{color:var(--ink)}#pcard .mChip.pos i{background:#3f8f5f}
+#pcard .mChip.neg{color:var(--red)}#pcard .mChip.neg i{background:var(--red)}
+#pcard .pcT{font-size:12px;color:var(--sub)}#pcard .pcT summary{cursor:pointer}#pcard .pcT p{margin:6px 0 0;line-height:1.6}
+#pcard .row{margin:0}
+/* 입력 중: 롤20처럼 채팅과 입력칸 사이 얇은 줄 */
+#fv .typing{position:static!important;display:flex!important;align-items:center;justify-content:space-between;gap:8px;margin:0 -16px 8px;padding:4px 16px;border:0!important;border-radius:0!important;background:light-dark(#f2f2f4,#26262a)!important;color:var(--sub);font-size:12px;pointer-events:none}
+#fv .typing[hidden]{display:none!important}
+#fv .typing svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round}#fv .typing svg circle{fill:currentColor;stroke:none}
+#fv .typing span{font-style:italic;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/brands.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
 </head>
@@ -1322,7 +1369,10 @@ const moodPrompt=n=>who().map(w=>`${w}에게 ${moodOf(n,w)}`).join(', ');
 function pick(i){const p=webList[i];if(!p)return;const K=keeper(),m=st.mood[p.n]||0,npc=!p.pc&&!isK(p);
   /* 인물 설명은 관계도 밑에 (키퍼·플레이어 모두). 본인(PC)은 따로 안 띄움, 같은 인물을 다시 누르면 닫힘 */
   const pc_=$('pcard');if(p.pc||(!pc_.hidden&&pc_.dataset.n==p.n)){pc_.hidden=true;pc_.dataset.n='';return}pc_.hidden=false;
-  $('pcard').innerHTML=`<b>${esc(p.n)}</b><span>${esc(p.t)}</span>${p.look?`<div><span>외형</span> ${esc(p.look)}</div>`:''}<div>${esc(p.show)}</div>${npc?`<div><span>호감도</span>${moodRows(p.n)}</div>`:''}${K&&p.truth?`<div class="sec">${esc(p.truth)}</div>`:''}${K&&npc?`<div class="row"><button class="small" data-met="1">${st.met[p.n]?'플레이어 관계도에서 숨기기':'플레이어 관계도에 추가'}</button></div>`:''}`;
+  /* 간단하게: 이름·역할 / 외형(역할과 겹치는 앞부분은 뺌) / 호감도 한 줄 */
+  const lk=(()=>{let L=String(p.look||'').trim();const T=String(p.t||'');for(let k=0;k<3;k++){const m=L.match(/^([^,.，。]+)[,.，。]\s*/);if(m&&m[1].trim()&&T.includes(m[1].trim()))L=L.slice(m[0].length);else break}return L})();
+  const mc=npc?who().map(w=>{const v=moodOf(p.n,w);return `<span class="mChip ${v>0?'pos':v<0?'neg':''}"><i aria-hidden="true"></i>${esc(w)} · ${moodWord(v)}</span>`}).join(''):'';
+  $('pcard').innerHTML=`<div class="pcH"><b>${esc(p.n)}</b>${p.t?`<span>${esc(p.t)}</span>`:''}</div>${lk?`<p class="pcLk">${esc(lk)}</p>`:''}${mc?`<div class="pcM">${mc}</div>`:''}${K&&p.truth?`<details class="pcT"><summary>숨은 설정 (키퍼)</summary><p>${esc(p.truth)}</p></details>`:''}${K&&npc?`<div class="row"><button class="small" data-met="1">${st.met[p.n]?'플레이어 관계도에서 숨기기':'플레이어 관계도에 추가'}</button></div>`:''}`;
   $('pcard').dataset.n=p.n;try{$('pcard').scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}}
 $('web').addEventListener('click',e=>{const g=e.target.closest('.pn');if(g)pick(+g.dataset.i)});
 $('web').addEventListener('keydown',e=>{const g=e.target.closest('.pn');if(g&&e.key=='Enter')pick(+g.dataset.i)});
@@ -1633,12 +1683,14 @@ $('chatTx').addEventListener('keydown',e=>{if(e.key=='Enter'&&!e.shiftKey&&!e.is
 const TY_ME=(()=>{try{let v=sessionStorage.getItem('trpg-tyme');if(!v){v=Math.random().toString(36).slice(2,8);sessionStorage.setItem('trpg-tyme',v)}return v}catch(e){return 'x'}})();
 const tyKey=()=>'trpg-typing-'+(S?.id||'');let tyLast=0;
 const tyR=window.__tyR={};let tySent='';
-function typeSet(n,by){const all=ls.get(tyKey(),{}),me=by||TY_ME;if(n)all[me]={n,at:Date.now()};else delete all[me];ls.set(tyKey(),all);
+function typeSet(n,by){const all=ls.get(tyKey(),{}),me=by||TY_ME;if(n)all[me]={n,at:Date.now(),gm:keeper()?1:0};else delete all[me];ls.set(tyKey(),all);
   /* 방에서는 상대 화면에도: 실시간 채널로 알림 (같은 내용 빈 알림은 한 번만) */
-  if(!by&&(n||tySent)){tySent=n||'';try{rch?.send({type:'broadcast',event:'typing',payload:{k:TY_ME,n:n||'',ch:chatCh}})}catch(e){}}
+  if(!by&&(n||tySent)){tySent=n||'';try{rch?.send({type:'broadcast',event:'typing',payload:{k:TY_ME,n:n||'',ch:chatCh,gm:keeper()?1:0}})}catch(e){}}
   typeShow()}
-function typeShow(){const all={...ls.get(tyKey(),{}),...tyR},now=Date.now(),ns=[...new Set(Object.entries(all).filter(([k,v])=>k!==TY_ME&&now-v.at<5000).map(([k,v])=>v.n))];const el=$('typing');
-  if(!ns.length){el.hidden=true;return}el.hidden=false;el.innerHTML=`<i><b></b><b></b><b></b></i>${ns.length>=4?'여러 명이 입력 중이에요':esc(ns.join(', '))+'님이 입력 중이에요'}`}
+function typeShow(){const all={...ls.get(tyKey(),{}),...tyR},now=Date.now(),ns=[...new Set(Object.entries(all).filter(([k,v])=>k!==TY_ME&&now-v.at<5000).map(([k,v])=>v.n+(v.gm?' (GM)':'')))];const el=$('typing');
+  if(!ns.length){el.hidden=true;return}el.hidden=false;
+  /* 롤20처럼: 채팅과 입력칸 사이 얇은 줄, 왼쪽 말풍선 아이콘, 오른쪽 기울인 글씨 */
+  el.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-4 3.5V16H4z"/><circle cx="9" cy="10.5" r=".9"/><circle cx="12" cy="10.5" r=".9"/><circle cx="15" cy="10.5" r=".9"/></svg><span>${ns.length>=4?'여러 명이 입력 중…':esc(ns.join(', '))+' 입력 중…'}</span>`}
 $('chatTx').addEventListener('input',()=>{const v=$('chatTx').value.trim();if(!v||v.startsWith('/'))return typeSet('');const n=$('chatAs').value||pc.name;if(Date.now()-tyLast>1500){tyLast=Date.now();typeSet(n)}});
 $('chatTx').addEventListener('blur',()=>{if(!$('chatTx').value.trim())typeSet('')});
 addEventListener('storage',e=>{if(e.key==tyKey())typeShow()});$('chatSend').addEventListener('click',()=>typeSet(''));setInterval(typeShow,1500);
@@ -2586,7 +2638,7 @@ async function roomEdits(){if(!room)return;try{const rows=await rpc('get_message
   for(const r of rows){if(!r.edited_at)continue;const m=(st.chat||[]).find(x=>x.k==r.k);if(m&&m._ed!=r.edited_at){for(const [k,v] of Object.entries(r.body||{}))if(k!='chn')m[k]=v;m._ed=r.edited_at;ch=true}}
   if(ch){const need=[...new Set((st.chat||[]).map(m=>m.a).filter(a=>a&&!st.avs?.[a]))];if(need.length){const av=await rpc('get_avatars',{p_code:room.code,p_hashes:need})||[];st.avs=st.avs||{};for(const a of av)if(/^data:image\//.test(a.data))st.avs[a.hash]=a.data}save();renderChat();if(fvOn)fvStage()}}catch(e){}}
 async function roomConnect(){if(!room)return;try{const c=await sbLoad();if(rch){try{c.removeChannel(rch)}catch(e){}}
-  rch=c.channel('trpg-'+room.code,{config:{broadcast:{self:false}}});rch.on('broadcast',{event:'ping'},()=>{roomPull();roomEdits()}).on('broadcast',{event:'typing'},m=>{const p=m&&m.payload||{};if(!p.k)return;const R=window.__tyR||{};if(p.n)R[p.k]={n:String(p.n).slice(0,30),at:Date.now()};else delete R[p.k];try{typeShow()}catch(e){}}).on('broadcast',{event:'state'},()=>roomPullState()).subscribe();
+  rch=c.channel('trpg-'+room.code,{config:{broadcast:{self:false}}});rch.on('broadcast',{event:'ping'},()=>{roomPull();roomEdits()}).on('broadcast',{event:'typing'},m=>{const p=m&&m.payload||{};if(!p.k)return;const R=window.__tyR||{};if(p.n)R[p.k]={n:String(p.n).slice(0,30),at:Date.now(),gm:p.gm?1:0};else delete R[p.k];try{typeShow()}catch(e){}}).on('broadcast',{event:'state'},()=>roomPullState()).subscribe();
   await roomPull()}catch(e){roomMark('bad',e)}}
 let roomErr='';function roomMark(s,e){if(s=='bad')console.warn('방 연결:',e&&(e.stack||e.message||e));roomErr=s=='bad'?(e?.message||String(e||'')):'';renderRoomBtn()}
 setInterval(()=>{if(room&&!document.hidden){roomPull();roomEdits()}},15000);
@@ -2842,7 +2894,15 @@ if(canRoom()){const mp=pfAll().find(x=>x.master);if(soloWin&&mp&&isMasterDev()){
   const show=k=>{ls.set('trpg-invtab',k);tb.querySelectorAll('button').forEach(b=>{const on=b.dataset.it==k;b.classList.toggle('on',on);b.setAttribute('aria-selected',String(on))});pI.hidden=k!='inv';pH.hidden=k!='ho'};
   show(ls.get('trpg-invtab','inv')=='ho'?'ho':'inv');
   tb.addEventListener('click',e=>{const b=e.target.closest('[data-it]');if(b)show(b.dataset.it)});
-  if($('pcard'))$('pcard').hidden=true;cc.innerHTML='<h2 class="lcH">인물관계도</h2>';cc.classList.add('webC');const w=$('fvWeb');if(w)cc.append(w);
+  if($('pcard'))$('pcard').hidden=true;cc.innerHTML='<h2 class="lcH">인물관계도</h2>';{const wl=document.createElement('div');wl.id='webL';wl.className='webL';wl.setAttribute('role','list');
+    wl.addEventListener('click',e=>{const b=e.target.closest('[data-wi]');if(b)pick(+b.dataset.wi)});
+    const fw=$('fvWeb');(fw?.querySelector('.web')||fw)?.prepend(wl)}cc.classList.add('webC');const w=$('fvWeb');if(w)cc.append(w);
+  {const w=$('pcWs'),fl=$('fvLook');if(w&&fl)fl.prepend(w)}
+  window.__webL=()=>{const el=$('webL');if(!el)return;const K=keeper();
+    el.innerHTML=webList.map((p,i)=>{const o=p.pc?pc:p;let av='';try{av=avHtml(o,p.n)}catch(e){av=esc((p.n||'?')[0])}
+      const hid=K&&!p.pc&&!st.met[p.n]&&!isK(p);return `<button type="button" role="listitem" class="wChip${p.pc||isK(p)?' me':''}${hid?' hid':''}${$('pcard')&&!$('pcard').hidden&&$('pcard').dataset.n==p.n?' on':''}" data-wi="${i}" title="${esc(p.n)}${hid?' (플레이어에게 안 보임)':''}"><span class="wAv">${av}</span><span class="wN">${esc(p.n)}</span></button>`}).join('')};
+  {const _w=renderWeb;renderWeb=function(){_w.apply(this,arguments);try{window.__webL()}catch(e){}}}
+  {const _p=pick;pick=function(){_p.apply(this,arguments);try{window.__webL()}catch(e){}}}
   try{renderAll()}catch(e){}}}
 /* ---------- 레이어 (배경 · 이미지 패널 · 장면) ----------
    무대 순서: 배경(꽉 채움) → 스탠딩 뒤 이미지 → 스탠딩 → 스탠딩 앞 이미지 → 일러 → 대사창
