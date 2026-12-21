@@ -405,7 +405,7 @@ body:not(.keeper) .band .ws{display:none}body:not(.keeper) .unit .info>b{display
 .fvPeople .pd .md .mrow span{font-weight:400;color:var(--sub)}
 .fvPeople .pd[hidden]{display:none}
 .fvPeople li.flash{animation:pflash 1.2s ease}@keyframes pflash{0%,40%{background:light-dark(#f1f1f1,#2a2a2a)}100%{background:transparent}}
-#pcard[hidden],body:not(.keeper) #pcard{display:none}
+#pcard[hidden]{display:none}
 body:not(.keeper) #chatClr{display:none}
 /* 플레이어 화면: 위쪽 띠 없이 왼쪽 칸에 토큰 + 체력·이성·마력 */
 body:not(.keeper) .band{display:none}
@@ -987,6 +987,15 @@ header .tog{display:flex;align-items:center;gap:8px}
 @media (min-width:1001px) and (max-width:1399px){body.keeper header #fvTabs{position:static;translate:none;margin:0 auto 0 0!important}}
 /* 스탠딩: 사진처럼 무대 절반쯤에서 시작해 대사창 바로 위에 선다, 서로 붙여서 가운데 */
 .fvScr .fvChars{top:25cqh!important;bottom:calc(1.2cqh + max(96px,14cqh))!important}
+/* 윗줄 상자 높이 40px로 통일, 오른쪽 상자 사이 간격 10px */
+@media (min-width:1001px){
+header{column-gap:10px!important}
+header #fvTabs{height:40px;box-sizing:border-box;padding:2px 3px!important;gap:2px!important}
+header #fvTabs button{height:34px!important;width:38px!important}
+header #fvTabs .fvSep{height:20px!important}
+header .ptW,header .roomB,header .tog{height:40px!important}
+}
+#pcard{margin-top:10px}
 /* 소지품·핸드아웃 탭 + 인물관계도 카드 */
 #fvInvC .lcTabs{display:flex;gap:4px;margin:0 0 8px;border-bottom:1px solid var(--lcLine)}
 #fvInvC .lcTabs button{all:unset;cursor:pointer;font-size:12.5px;font-weight:600;color:var(--sub);padding:4px 8px 8px;margin-bottom:-1px;border-bottom:2px solid transparent}
@@ -1306,9 +1315,10 @@ const dNeg=d=>Object.values(normD(d)).some(v=>v<0);
 const moodRows=n=>who().map(w=>{const m=moodOf(n,w);return `<div class="mrow"><span>${esc(w)}</span>${moodHtml(m)}<span class="mw ${m>0?'pos':m<0?'neg':''}">${m>0?'+':''}${m} ${moodWord(m)}</span></div>`}).join('');
 const moodPrompt=n=>who().map(w=>`${w}에게 ${moodOf(n,w)}`).join(', ');
 function pick(i){const p=webList[i];if(!p)return;const K=keeper(),m=st.mood[p.n]||0,npc=!p.pc&&!isK(p);
-  $('pcard').hidden=!!(fvOn&&!K);if($('pcard').hidden){$('pcard').dataset.n=p.n;if(!p.pc)pplFocus(p.n);return}
+  /* 인물 설명은 관계도 밑에 (키퍼·플레이어 모두). 본인(PC)은 따로 안 띄움, 같은 인물을 다시 누르면 닫힘 */
+  const pc_=$('pcard');if(p.pc||(!pc_.hidden&&pc_.dataset.n==p.n)){pc_.hidden=true;pc_.dataset.n='';return}pc_.hidden=false;
   $('pcard').innerHTML=`<b>${esc(p.n)}</b><span>${esc(p.t)}</span>${p.look?`<div><span>외형</span> ${esc(p.look)}</div>`:''}<div>${esc(p.show)}</div>${npc?`<div><span>호감도</span>${moodRows(p.n)}</div>`:''}${K&&p.truth?`<div class="sec">${esc(p.truth)}</div>`:''}${K&&npc?`<div class="row"><button class="small" data-met="1">${st.met[p.n]?'플레이어 관계도에서 숨기기':'플레이어 관계도에 추가'}</button></div>`:''}`;
-  $('pcard').dataset.n=p.n}
+  $('pcard').dataset.n=p.n;try{$('pcard').scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}}
 $('web').addEventListener('click',e=>{const g=e.target.closest('.pn');if(g)pick(+g.dataset.i)});
 $('web').addEventListener('keydown',e=>{const g=e.target.closest('.pn');if(g&&e.key=='Enter')pick(+g.dataset.i)});
 $('pcard').addEventListener('click',e=>{if(!e.target.closest('[data-met]'))return;const n=$('pcard').dataset.n;st.met[n]=!st.met[n];save();renderWeb();pick(webList.findIndex(p=>p.n==n))});
@@ -2825,7 +2835,7 @@ if(canRoom()){const mp=pfAll().find(x=>x.master);if(soloWin&&mp&&isMasterDev()){
   const show=k=>{ls.set('trpg-invtab',k);tb.querySelectorAll('button').forEach(b=>{const on=b.dataset.it==k;b.classList.toggle('on',on);b.setAttribute('aria-selected',String(on))});pI.hidden=k!='inv';pH.hidden=k!='ho'};
   show(ls.get('trpg-invtab','inv')=='ho'?'ho':'inv');
   tb.addEventListener('click',e=>{const b=e.target.closest('[data-it]');if(b)show(b.dataset.it)});
-  cc.innerHTML='<h2 class="lcH">인물관계도</h2>';cc.classList.add('webC');const w=$('fvWeb');if(w)cc.append(w);
+  if($('pcard'))$('pcard').hidden=true;cc.innerHTML='<h2 class="lcH">인물관계도</h2>';cc.classList.add('webC');const w=$('fvWeb');if(w)cc.append(w);
   try{renderAll()}catch(e){}}}
 /* ---------- 레이어 (배경 · 이미지 패널 · 장면) ----------
    무대 순서: 배경(꽉 채움) → 스탠딩 뒤 이미지 → 스탠딩 → 스탠딩 앞 이미지 → 일러 → 대사창
