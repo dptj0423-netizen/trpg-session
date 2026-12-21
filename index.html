@@ -987,7 +987,7 @@ header .tog{display:flex;align-items:center;gap:8px}
 }
 @media (min-width:1001px) and (max-width:1399px){body.keeper header #fvTabs{position:static;translate:none;margin:0 auto 0 0!important}}
 /* 스탠딩: 사진처럼 무대 절반쯤에서 시작해 대사창 바로 위에 선다, 서로 붙여서 가운데 */
-.fvScr .fvChars{top:46cqh!important;bottom:calc(1.2cqh + max(96px,14cqh))!important}
+.fvScr .fvChars{top:18cqh!important;bottom:calc(1.2cqh + max(96px,14cqh))!important}
 </style>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/brands.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
 </head>
@@ -1359,7 +1359,7 @@ const STAGE_LINES=8,STAGE_MAX=4;
 function fvCast(P,K,cur){const lines=[];for(const c of [...(st.chat||[])].reverse()){if((c.ch||'main')!='main')continue;if(c.t=='desc'||(st.sceneAt&&c.at<st.sceneAt))break;if(c.t=='pc'||c.t=='kpc'||c.t=='npc'){lines.push(c);if(lines.length>=STAGE_LINES)break}}
   const ppl=[];for(const c of lines){const id=c.t+':'+c.n;if(ppl.some(x=>x.id==id))continue;const o=c.t=='pc'?P:c.t=='kpc'?K:npcFind(c.n);if(!o||!(bustOf(o,c.e)||okImg(o.img)))continue;ppl.push({id,t:c.t,o,e:(o.faceAt&&o.faceAt>(c.at||0)&&o.face)?o.face:c.e,first:0});if(ppl.length>=STAGE_MAX)break}
   const npcOrder=[];for(const c of (st.chat||[]))if(c.t=='npc'&&!npcOrder.includes(c.n))npcOrder.push(c.n);
-  const rank=x=>x.t=='pc'?-1:x.t=='kpc'?1e4:npcOrder.indexOf(x.o.n);ppl.sort((a,b)=>rank(a)-rank(b));
+  const arr=[...lines].reverse().map(c=>c.t+':'+c.n);const rank=x=>arr.indexOf(x.id);ppl.sort((a,b)=>rank(a)-rank(b));
   const fc=$('fvChars'),sig=ppl.map(x=>x.id+'~'+(x.e||'')).join('|');
   if(fc.dataset.sig!==sig){const had=new Set((fc.dataset.ids||'').split('|'));fc.dataset.sig=sig;fc.dataset.ids=ppl.map(x=>x.id).join('|');
     fc.innerHTML=ppl.map(x=>bustHtml(x.o,x.t,had.has(x.id)?'':' in',x.e).replace('<div class="bust','<div data-id="'+esc(x.id)+'" class="bust')).join('');fc.dataset.n=ppl.length;const n=ppl.length,span=n>=4?66:n==3?50:34;[...fc.children].forEach((b,i)=>b.style.left=(n==1?50:50-span/2+span*i/(n-1))+'%');fvSpread();[...fc.children].forEach(b=>window.__fvRO?.observe(b))}
@@ -1381,10 +1381,13 @@ function visX(b){const r=b.getBoundingClientRect();const im=b.querySelector('img
   if(im){const t=imgTrim(im);if(!t)return null;const q=im.getBoundingClientRect();return[Math.max(r.left,q.left+t[0]*q.width),Math.min(r.right,q.right-t[1]*q.width),r]}
   const sv=b.querySelector('svg');if(sv){try{const vb=sv.viewBox.baseVal,q=sv.getBoundingClientRect(),bb=sv.getBBox();if(vb&&vb.width){const k=Math.min(q.width/vb.width,q.height/vb.height),ox=q.left+(q.width-vb.width*k)/2;return[ox+(bb.x-vb.x)*k,ox+(bb.x-vb.x+bb.width)*k,r]}}catch(e){}}
   return[r.left,r.right,r]}
-function fvSpread(){const fc=$('fvChars');if(!fc)return;const bs=[...fc.children];const n=bs.length;if(n<2)return;const W=fc.clientWidth;if(!W)return;
+function fvSpread(){const fc=$('fvChars');if(!fc)return;const bs=[...fc.children];const n=bs.length;if(n<1)return;const W=fc.clientWidth;if(!W)return;
   const vs=bs.map(visX);if(vs.some(v=>!v||!v[2].width))return;
   const vw=vs.map(v=>Math.max(1,v[1]-v[0])),sum=vw.reduce((a,b)=>a+b,0);
-  const g=Math.min(W*.004,(W*.96-sum)/(n-1));let x=(W-(sum+g*(n-1)))/2;
+  /* 첫 사람의 왼쪽 끝을 대사창 왼쪽 끝에 맞추고, 다음 사람은 오른쪽으로 붙여 세운다 */
+  const fr=fc.getBoundingClientRect(),dl=$('fvDlg'),dr=dl&&!dl.hidden?dl.getBoundingClientRect():null;
+  const x0=dr&&dr.width?dr.left-fr.left:(W-Math.max(320,W*.555))/2;
+  let g=n>1?Math.min(W*.025,Math.max(0,(W*.98-sum)/(n-1))):0;let x=Math.max(W*.01,Math.min(x0,W*.99-(sum+g*(n-1))));
   bs.forEach((b,i)=>{const [l,,r]=vs[i];const padL=l-r.left;b.style.left=(x-padL+r.width/2)+'px';x+=vw[i]+g})}
 let fvRaf=0;window.__fvRO=window.ResizeObserver?new ResizeObserver(()=>{cancelAnimationFrame(fvRaf);fvRaf=requestAnimationFrame(()=>{try{fvSpread()}catch(e){}})}):null;
 addEventListener('resize',()=>{try{fvSpread()}catch(e){}});
