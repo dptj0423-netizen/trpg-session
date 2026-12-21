@@ -947,6 +947,22 @@ body:not(.keeper) #fvTabs [data-fp="5"]{display:none!important}
 .lySl{list-style:none;margin:0;padding:0;display:grid;gap:4px}.lySl li{display:flex;align-items:center;gap:8px}
 .lySl .lySg{all:unset;cursor:pointer;flex:1;padding:6px 10px;border:1px solid var(--line);border-radius:6px;font-weight:600}.lySl .lySg:hover{border-color:var(--ink)}
 .lySl [data-lsd]{all:unset;cursor:pointer;color:var(--sub);padding:0 6px}
+
+/* 아이콘 막대는 제목·챕터 옆, 단서는 왼쪽 소지품 아래 카드 */
+header #fvTabs{margin-left:6px!important}
+header #fvTabs [data-fp="2"],#fvTabs [data-fp="3"]{display:none!important}
+#fvClueC{flex:1 1 0;min-height:110px;overflow:auto;padding:12px 16px 14px}
+#fvClueC #fvClue{display:block!important;padding:0!important}
+#fvClueC h2:first-child{margin-top:0}
+#fvInvC{flex:1 1 0}
+
+/* 위쪽 아이콘 막대: 참고 이미지처럼 글자 없이 아이콘만 (이름은 마우스를 올리면 떠요) */
+header #fvTabs{gap:2px!important;padding:4px 6px!important;border-radius:8px!important;margin-left:14px!important}
+header #fvTabs button{width:34px;height:34px;padding:0!important;justify-content:center;border-radius:6px!important}
+header #fvTabs button>span{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+header #fvTabs button svg{width:20px!important;height:20px!important}
+header #fvTabs button.on{background:var(--bg)!important;color:var(--ink)!important;box-shadow:inset 0 0 0 1px var(--lcLine)!important}
+header #fvTabs .fvSep{width:1px!important;height:22px!important;margin:0 6px!important;background:var(--lcLine)!important}
 </style>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/brands.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
 </head>
@@ -2742,7 +2758,9 @@ if(canRoom()){const mp=pfAll().find(x=>x.master);if(soloWin&&mp&&isMasterDev()){
   if(L&&!$('fvPcC')){const a=document.createElement('div');a.id='fvPcC';a.className='lcCard';[...L.children].forEach(c=>a.append(c));L.append(a);
     const b=document.createElement('div');b.id='fvInvC';b.className='lcCard';const h=$('pcInv').previousElementSibling;if(h&&h.tagName=='H2')b.append(h);b.append($('pcInv'));if($('pcNote'))b.append($('pcNote'));L.append(b)}
   const hd=document.querySelector('header'),sp=hd&&hd.querySelector('.sp');
-  if(M&&!M.querySelector('.fvMb')){const w=document.createElement('div');w.className='fvMb';w.append($('fvTabs'),$('fvStage'));M.append(w)}
+  if(M&&!M.querySelector('.fvMb')){const w=document.createElement('div');w.className='fvMb';w.append($('fvStage'));M.append(w)}
+  {const me=hd&&hd.querySelector('.meta');if(me&&$('fvTabs').parentElement!==hd){me.after($('fvTabs'));$('fvTabs').setAttribute('role','toolbar')}}
+  if(L&&!$('fvClueC')){const ph=document.createElement('div');ph.id='fvCluePh';$('fvClue').before(ph);const c=document.createElement('div');c.id='fvClueC';c.className='lcCard';c.append($('fvClue'));L.append(c)}
   if(M&&!M.querySelector('.fvMh')){const h=document.createElement('div');h.className='fvMh';h.innerHTML='<b id="fvMhN"></b><span class="hr" id="fvMhH"></span><span class="sp"></span><button type="button" id="fvMapT" aria-controls="fvMap"></button>';M.prepend(h);
     const set=c=>{M.classList.toggle('mapc',c);$('fvMapT').textContent=c?'지도 펼치기 ▾':'지도 접기 ▴';$('fvMapT').setAttribute('aria-expanded',String(!c))};
     set(!!ls.get('trpg-mapc',0));$('fvMapT').addEventListener('click',()=>{const c=!M.classList.contains('mapc');ls.set('trpg-mapc',c?1:0);set(c);if(!c)renderMap()})}
