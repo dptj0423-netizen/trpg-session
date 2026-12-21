@@ -847,6 +847,14 @@ body.oocNick #chatAsB{pointer-events:none}body.oocNick #chatAsB svg{display:none
 
 /* 말하는 사람 목록: NPC 줄도 위 줄들과 같은 높이 (시트 아이콘 버튼이 줄을 늘리지 않게) */
 .dd .ddSh{min-height:0!important;min-width:0!important;height:20px!important;width:24px!important;margin:-2px 0!important}
+
+/* 채팅창 스크롤바: 자리를 차지하지 않고 내용 위에 얇게 떠 있게 (오른쪽 흰 줄 없앰) */
+#fvBody{scrollbar-width:none}#fvBody::-webkit-scrollbar{display:none}
+.fvR{position:relative}
+.ovSb{position:absolute;right:2px;width:6px;z-index:7;pointer-events:none}
+.ovSb i{position:absolute;left:0;right:0;border-radius:6px;background:light-dark(rgba(0,0,0,.22),rgba(255,255,255,.25));pointer-events:auto;cursor:pointer;transition:background .15s}
+.ovSb i:hover,.ovSb.drag i{background:light-dark(rgba(0,0,0,.38),rgba(255,255,255,.4))}
+.ovSb[hidden]{display:none}
 </style>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/brands.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
 </head>
@@ -2592,6 +2600,17 @@ $('bkLoad').addEventListener('click',()=>{const i=document.createElement('input'
 roomIdent();
 const soloWin=/^#(npc|helper)$/.test(location.hash);
 if(canRoom()){const mp=pfAll().find(x=>x.master);if(soloWin&&mp&&isMasterDev()){window.__pf=mp.id;roomIdent();soloRoute()}else{history.replaceState({v:'pick'},'');showLobby()}}
+
+/* ---------- 채팅창 떠 있는 스크롤바 ---------- */
+{const B=$('fvBody'),R=B.parentElement,sb=document.createElement('div');sb.className='ovSb';sb.setAttribute('aria-hidden','true');sb.innerHTML='<i></i>';R.append(sb);const th=sb.firstChild;
+  const up=()=>{const h=B.clientHeight,H=B.scrollHeight;if(!h||H<=h+1){sb.hidden=true;return}sb.hidden=false;sb.style.top=B.offsetTop+'px';sb.style.height=h+'px';const t=Math.max(28,h*h/H);th.style.height=t+'px';th.style.top=((h-t)*B.scrollTop/(H-h))+'px'};
+  B.addEventListener('scroll',up,{passive:true});addEventListener('resize',up);
+  if(window.ResizeObserver){const ro=new ResizeObserver(up);ro.observe(B);[...B.children].forEach(c=>ro.observe(c))}
+  new MutationObserver(up).observe(B,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+  th.addEventListener('pointerdown',e=>{e.preventDefault();th.setPointerCapture(e.pointerId);sb.classList.add('drag');const y0=e.clientY,s0=B.scrollTop,h=B.clientHeight,H=B.scrollHeight,t=th.offsetHeight;
+    const mv=ev=>{B.scrollTop=s0+(ev.clientY-y0)*(H-h)/Math.max(1,h-t)};const end=()=>{th.removeEventListener('pointermove',mv);sb.classList.remove('drag')};
+    th.addEventListener('pointermove',mv);th.addEventListener('pointerup',end,{once:true});th.addEventListener('pointercancel',end,{once:true})});
+  setTimeout(up,300)}
 renderRoomBtn();roomKeeperLock();if(room)roomConnect();
 }
 </script>
