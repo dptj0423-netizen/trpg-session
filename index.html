@@ -806,7 +806,7 @@ body.keeper .ptW{display:flex}
 
 <div class="kbar">
   <label class="lab" for="scSel">시나리오</label><select id="scSel"></select>
-  <button class="small" id="impBtn">새 시나리오 불러오기</button>
+  <button class="small" id="impBtn">새 시나리오 불러오기</button><button class="small" id="bkLoad" type="button" title="예전에 내려받은 시나리오 백업 파일을 다시 불러와요">백업 불러오기</button>
   <span class="sp"></span>
   <label class="lab" for="chSel">챕터</label><select id="chSel"></select>
 </div>
@@ -2082,6 +2082,7 @@ JSON 하나만: {"name":"","role":"직업/관계 짧게","look":"외형 한 문�
   $('naAI').disabled=false});
 /* ---------- 시작 ---------- */
 for(const s of ls.get('trpg-scen',[]))if(s?.id&&s.chapters?.length&&!list.find(x=>x.id==s.id))list.push(s);
+if(ls.get('trpg-hide-ex',0)&&list.length>1){list.splice(list.indexOf(EX),1);if(S===EX){S=list[0]}}
 {const _r=renderAll;renderAll=function(){_r();try{fvRender()}catch(e){}}}
 {const b=document.querySelector('.band');const up=()=>document.body.style.setProperty('--bandh',(getComputedStyle(b).display=='none'?0:b.offsetHeight)+'px');new ResizeObserver(up).observe(b);up()}
 loadSt();renderAll();pick(0);fvLayout();
@@ -2431,6 +2432,33 @@ $('ptW').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 setInterval(()=>{if(keeper())ptRender()},1000);
 {const _r=renderAll;renderAll=function(){_r();try{ptRender()}catch(e){}}}
 ptRender();
+
+/* ---------- 새 시나리오를 불러오면: 이전 시나리오는 파일로 내려받고 이 사이트에서 지운다 ---------- */
+const bkKeys=id=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('trpg-')&&k.endsWith('-'+id))o[k]=localStorage.getItem(k)}if(id==EX.id)for(const k of ['trpg-pc','trpg-memo'])if(localStorage.getItem(k)!=null)o[k]=localStorage.getItem(k);return o};
+async function bkSave(name,text){let ok=false;try{const dl=await window.claude?.use?.('downloads');if(dl){await dl.save({filename:name,data:text});ok=true}}catch(e){if(e&&/declin|cancel|abort/i.test((e.code||'')+''))return false}
+  if(!ok){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}return true}
+async function scenCleanup(newId){const olds=list.filter(x=>x.id!=newId);if(!olds.length)return;
+  const items=olds.map(sc=>({sc:sc===EX?{id:EX.id,ex:1,title:EX.title}:sc,keys:bkKeys(sc.id)}));
+  const d=new Date(),ds=d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'-'+String(d.getHours()).padStart(2,'0')+String(d.getMinutes()).padStart(2,'0');
+  const nm1=olds.length==1?olds[0].title:olds[0].title+' 외 '+(olds.length-1)+'개';
+  const fn=('TRPG 백업 '+nm1+' '+ds+'.json').replace(/[\\/:*?"<>|]/g,'_');
+  const saved=await bkSave(fn,JSON.stringify({trpgBackup:1,at:d.toISOString(),items}));
+  if(!saved){$('foot').textContent='백업 파일 저장을 취소해서 이전 시나리오는 지우지 않았어요.';return}
+  for(const it of items){for(const k of Object.keys(it.keys))localStorage.removeItem(k);if(db&&it.sc.id!=EX.id)try{await db.doc('scenarios/'+it.sc.id).delete()}catch(e){}}
+  ls.set('trpg-scen',ls.get('trpg-scen',[]).filter(x=>x?.id==newId));
+  if(olds.includes(EX))ls.set('trpg-hide-ex',1);
+  for(const o of olds){const i=list.indexOf(o);if(i>=0)list.splice(i,1)}
+  let srv='';if(room&&isKeeperRoom()){try{await rpc('clear_messages',{p_code:room.code,p_keeper:room.keeper});room.last=0;roomSave();srv=' 방 채팅 기록도 지웠어요.'}catch(e){srv=' 방 채팅 기록은 못 지웠어요(Supabase에 trpg-clear.sql을 실행했는지 확인해줘요).'}}
+  renderAll();$('foot').textContent='이전 시나리오를 「'+fn+'」 파일로 내려받고 이 사이트에서 지웠어요.'+srv}
+{const _w=wsSaveSc;wsSaveSc=function(sc){const isNew=!list.find(x=>x.id==sc.id);_w(sc);if(isNew)scenCleanup(sc.id)}}
+/* 백업 불러오기: 지운 시나리오를 파일에서 되살린다 (방 서버 채팅은 돌아오지 않음) */
+$('bkLoad').addEventListener('click',()=>{const i=document.createElement('input');i.type='file';i.accept='.json,application/json';i.onchange=async()=>{const f=i.files[0];if(!f)return;
+  let j;try{j=JSON.parse(await f.text())}catch(e){j=null}if(!j||j.trpgBackup!=1||!Array.isArray(j.items)){$('foot').textContent='TRPG 백업 파일이 아니에요.';return}
+  let n=0;for(const it of j.items){const sc=it.sc;if(!sc?.id)continue;
+    if(sc.ex){ls.set('trpg-hide-ex',0);if(!list.includes(EX))list.unshift(EX)}
+    else if(Array.isArray(sc.chapters)){const k=list.findIndex(x=>x.id==sc.id);if(k>=0)list[k]=sc;else list.push(sc);ls.set('trpg-scen',[...ls.get('trpg-scen',[]).filter(x=>x?.id!=sc.id),sc])}
+    for(const [k,v] of Object.entries(it.keys||{}))if(k.startsWith('trpg-'))try{localStorage.setItem(k,v)}catch(e){}n++}
+  loadSt();renderAll();$('foot').textContent=n?`백업에서 시나리오 ${n}개를 되살렸어요. 위 시나리오 목록에서 골라요.`:'되살릴 시나리오가 없었어요.'};i.click()});
 roomIdent();
 if(!room&&canRoom()&&!sessionStorage.getItem('trpg-solo'))showLobby();
 renderRoomBtn();roomKeeperLock();if(room)roomConnect();
