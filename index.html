@@ -973,6 +973,21 @@ header #fvTabs .fvSep{width:1px!important;height:22px!important;margin:0 6px!imp
 .look .lkWs{margin-top:8px;padding-top:8px;border-top:1px solid rgba(0,0,0,.08);font-size:12px;line-height:1.6;color:var(--sub)}.look .lkWs em{font-style:normal;color:var(--red)}
 .look .lkWs:first-child{margin-top:0;padding-top:0;border-top:0}
 #fvWs:empty,#fvLk:empty,#pcWs:empty{display:none}
+/* 윗줄: 제목·챕터 숨김, 아이콘 막대 가운데, 오른쪽은 테두리 상자 */
+@media (min-width:1001px){
+header{position:relative;min-height:60px;padding:10px 14px!important;border-bottom:1px solid var(--lcLine)!important;margin-bottom:10px}
+header #stitle,header .meta{display:none!important}
+header #fvTabs{position:absolute;left:50%;top:50%;translate:-50% -50%;padding:4px!important;border-radius:8px!important}
+header #fvTabs button{width:40px!important;height:36px!important;min-height:0!important;padding:0!important;border-radius:6px!important}
+header .ptW .ptB{border:0!important;background:none!important;border-radius:6px!important;padding:4px 8px!important;min-height:0!important;height:auto!important;font-size:12.5px}header .ptW .ptB:hover{background:var(--hov)!important}
+header #fvTabs button svg{width:19px!important;height:19px!important}
+header #fvTabs .fvSep{height:22px!important;margin:0 6px!important}
+header .ptW,header .tog,header .roomB,header #roomBtn{height:40px;box-sizing:border-box;border:1px solid var(--lcLine);border-radius:8px;padding:0 12px;background:var(--lcCard)}
+header .tog{display:flex;align-items:center;gap:8px}
+}
+@media (min-width:1001px) and (max-width:1399px){body.keeper header #fvTabs{position:static;translate:none;margin:0 auto 0 0!important}}
+/* 스탠딩: 사진처럼 크게, 아랫부분은 대사창 뒤로, 서로 붙여서 가운데 */
+.fvScr .fvChars{top:46cqh!important;bottom:1.2cqh!important}
 </style>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/brands.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
 </head>
@@ -1369,7 +1384,7 @@ function visX(b){const r=b.getBoundingClientRect();const im=b.querySelector('img
 function fvSpread(){const fc=$('fvChars');if(!fc)return;const bs=[...fc.children];const n=bs.length;if(n<2)return;const W=fc.clientWidth;if(!W)return;
   const vs=bs.map(visX);if(vs.some(v=>!v||!v[2].width))return;
   const vw=vs.map(v=>Math.max(1,v[1]-v[0])),sum=vw.reduce((a,b)=>a+b,0);
-  const g=Math.min(W*.03,(W*.96-sum)/(n-1));let x=(W-(sum+g*(n-1)))/2;
+  const g=Math.min(W*.004,(W*.96-sum)/(n-1));let x=(W-(sum+g*(n-1)))/2;
   bs.forEach((b,i)=>{const [l,,r]=vs[i];const padL=l-r.left;b.style.left=(x-padL+r.width/2)+'px';x+=vw[i]+g})}
 let fvRaf=0;window.__fvRO=window.ResizeObserver?new ResizeObserver(()=>{cancelAnimationFrame(fvRaf);fvRaf=requestAnimationFrame(()=>{try{fvSpread()}catch(e){}})}):null;
 addEventListener('resize',()=>{try{fvSpread()}catch(e){}});
