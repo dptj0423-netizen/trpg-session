@@ -2702,7 +2702,7 @@ function pfForm(q,first,from){const l=lbShell();const isNew=!q,q0=q;q=q?{...q}:{
   l.onclick=async e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(!a)return;
     if(a=='back'){from=='join'?pfJoin(q0):from=='pick'?showLobby():showLobby(!isNew);return}
     if(a=='del'){if(!await askYes('「'+q.name+'」 프로필을 지울까요?','지우기'))return;pfPut(pfAll().filter(x=>x.id!=q.id));showLobby();return}
-    const name=g('#pfName').value.trim();if(!name){er('이름을 적어줘요.');g('#pfName').focus();return}
+    /* 띄어쓰기·특수문자 그대로. 앞뒤 공백만 정리하되, 공백뿐인 이름도 그대로 받는다 */const raw=g('#pfName').value.slice(0,24),name=raw.trim()||raw;if(!name){er('이름을 적어줘요.');g('#pfName').focus();return}
     q.name=name;if(canM)q.master=g('#pfMas').checked?1:0;
     if(q.room){q.room.nick=name;q.room.pic=q.pic;try{await rpc('join_room',{p_code:q.room.code,p_nick:name,p_avatar:q.pic||null,p_member:q.room.member})}catch(x2){}}
     const ps=pfAll();const i=ps.findIndex(x=>x.id==q.id);if(i>=0)ps[i]=q;else ps.push(q);pfPut(ps);
