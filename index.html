@@ -1085,6 +1085,15 @@ body:not(.keeper) #fvTabs [data-fp="6"]{display:none!important}
 .jrSay .jrIn{flex:1;min-width:0;font:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--lcLine);border-radius:6px;background:#fff;color:var(--ink)}
 .jrSay .jrIn:focus{outline:2px solid var(--ink);outline-offset:-1px}
 .jrC.on{box-shadow:none!important}
+#kHelpIn .mmF{border-top:1px solid var(--line);padding:0;margin:0}#kHelpIn .mmF.mmDoc{border-top:0}#kHelpIn .mmS.mmF:first-child{border-top:1px solid var(--line);padding:0}
+#kHelpIn .mmF>summary{display:flex!important;align-items:center;gap:8px;cursor:pointer;list-style:none;padding:12px 0;margin:0!important;font-size:14px!important;font-weight:700!important;white-space:nowrap}
+#kHelpIn .mmF>summary::-webkit-details-marker{display:none}
+#kHelpIn .mmF>summary::after{content:'';margin-left:auto;flex:none;width:7px;height:7px;border:solid var(--sub);border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin-right:4px}
+#kHelpIn .mmF[open]>summary::after{transform:rotate(-135deg)}
+#kHelpIn .mmF[open]{padding-bottom:14px}
+.mmPrev{min-width:0;overflow:hidden;text-overflow:ellipsis;font-weight:400;font-size:12.5px;color:var(--sub)}
+#kHelpIn .mmF[open]:not([data-mf=fore]):not([data-mf=place])>summary .mmPrev{display:none}
+#kHelpIn .mmDoc .doc{max-height:none!important;border:0;padding:0;background:none}
 </style>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/brands.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
 </head>
@@ -1224,14 +1233,13 @@ body:not(.keeper) #fvTabs [data-fp="6"]{display:none!important}
 <aside class="kb kchat" id="kchat" aria-label="채팅"><div class="kcHead">채팅<button class="small" id="logOut" type="button" title="메인·잡담·추가한 탭 채팅을 시간 순서대로 합쳐서 롤20 채팅 기록 모양 HTML로 저장해요">로그 저장</button></div><div class="kcBody" id="kcBody"></div></aside>
 <div class="kb" id="kdr">
   <div class="kRem" id="kRem" hidden></div>
-  <div class="ktabs" id="ktabs"><a class="kWin" id="kWin" target="_blank" rel="noopener" title="지금 탭(NPC·도우미)을 브라우저 새 창으로 열어요. 키퍼 모드를 꺼도 따로 볼 수 있어요">새 창 ↗</a><button class="small" data-kt="0">진행</button><button class="small" data-kt="1">도우미</button><button class="small pri" data-kt="2">NPC</button><button class="small" data-kt="3">작업실<span class="wsBadge" id="wsBadge" hidden></span></button><button class="small" data-kt="4" hidden>판정</button><button class="small" id="r20Btn" style="display:none">롤20 반영</button><button class="small" id="chgBtn" style="display:none">상태 변화 확인</button></div>
+  <div class="ktabs" id="ktabs"><a class="kWin" id="kWin" target="_blank" rel="noopener" title="지금 탭(NPC·도우미)을 브라우저 새 창으로 열어요. 키퍼 모드를 꺼도 따로 볼 수 있어요">새 창 ↗</a><button class="small" data-kt="0" hidden>진행</button><button class="small" data-kt="1">도우미</button><button class="small pri" data-kt="2">NPC</button><button class="small" data-kt="3">작업실<span class="wsBadge" id="wsBadge" hidden></span></button><button class="small" data-kt="4" hidden>판정</button><button class="small" id="r20Btn" style="display:none">롤20 반영</button><button class="small" id="chgBtn" style="display:none">상태 변화 확인</button></div>
   <div class="drawer">
     <div>
-      <h2>이 챕터 진행 (키퍼만)</h2>
-      <div class="doc" id="doc"></div>
     </div>
     <div id="kHelp">
       <div id="kHelpIn"><h2>키퍼 도우미 <button class="small" id="memoTgl" style="margin-left:auto" hidden>수정</button><button class="small" id="memoPop" title="이 화면 위에 떠 있는 창으로 빼요">띄우기</button></h2>
+      <details class="mmF mmDoc" data-mf="doc"><summary>이 챕터 진행 <span class="mmPrev" id="docPrev"></span></summary><div class="doc" id="doc"></div></details>
       <div id="kmemo"></div></div>
       <div class="kHelpAway" id="kHelpAway" hidden>도우미는 지금 따로 띄운 창에 있어요. <button class="small" id="memoBack">여기로 되돌리기</button></div>
     </div>
@@ -1404,7 +1412,7 @@ $('web').addEventListener('keydown',e=>{const g=e.target.closest('.pn');if(g&&e.
 $('pcard').addEventListener('click',e=>{if(!e.target.closest('[data-met]'))return;const n=$('pcard').dataset.n;st.met[n]=!st.met[n];save();renderWeb();pick(webList.findIndex(p=>p.n==n))});
 
 function renderDoc(){const c=CH();
-  $('doc').innerHTML=`<h4>${esc(c.t)}</h4><p>${esc(c.sum)}</p>${(c.steps||[]).length?`<h4>진행 순서</h4><ol>${c.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`:''}${(c.checks||[]).length?`<h4>이 챕터 판정</h4><ul>${c.checks.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`:''}`;
+  $('docPrev').textContent=c.t||'';$('doc').innerHTML=`<h4>${esc(c.t)}</h4><p>${esc(c.sum)}</p>${(c.steps||[]).length?`<h4>진행 순서</h4><ol>${c.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`:''}${(c.checks||[]).length?`<h4>이 챕터 판정</h4><ul>${c.checks.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`:''}`;
   const sk=[...new Set([...(c.checks||[]).map(x=>x.split(/[\s(:]/)[0]),'관찰력','심리학','설득','말재주','근력'])].filter(Boolean).slice(0,10);
   $('skill').innerHTML=sk.map(n=>`<option>${esc(n)}</option>`).join('');
 }
@@ -2414,7 +2422,7 @@ $('sessPatch').value=st.patchAll||'';$('sessPatch').addEventListener('input',e=>
 const NOAI=true;
 if(NOAI){document.body.classList.add('noai');sample=null;mode=0;const L={draft:'Claude에게 대사 받기',impGo:'Claude에게 챕터 나누기 받기',naAI:'Claude로 정리해서 추가',r20Go:'Claude에게 읽히기'};for(const k in L)if($(k))$(k).textContent=L[k]}else window.claude?.use?.('sample').then(s=>{sample=s}).catch(()=>{});
 /* ---------- 키퍼 작업실 연결 (claude.ai 작업실 ↔ 세션) ---------- */
-const WS_URL='https://claude.ai/artifact/CrU1Ex4tWRKEU87PHu2p5i';
+const WS_URL='https://claude.ai/artifact/TKPr7m8kg7iYgsi3DCZgG4';
 $('wsLink').href=WS_URL;
 $('foot').textContent='예시 시나리오: 〈MAD BAD XMAS〉 일부. AI 작업은 키퍼 작업실에서 하고, 결과는 키퍼 모드 작업실 탭에 붙여넣어요. 아직 실시간 연결 전이라 이 화면에서만 동작해요.';
 async function wsCopy(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;left:-9999px;top:0';document.body.append(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(e2){}a.remove();return ok}}
@@ -2565,18 +2573,21 @@ function remWin(open){let w=document.querySelector('.remWin');if(w){w.style.zInd
   w.addEventListener('pointerdown',()=>{w.style.zIndex=++winZ});w.style.zIndex=++winZ;renderMemo()}
 function remBack(){const w=document.querySelector('.remWin');$('kHelp').prepend($('kHelpIn'));$('kHelpAway').hidden=true;$('memoPop').hidden=false;if(w)w.remove();renderMemo()}
 $('memoPop').onclick=()=>remWin(true);
-const SELF_URL=(/claude/.test(location.hostname)||location.origin=='null'||!/^https?:/.test(location.protocol))?'https://claude.ai/artifact/9KjGj7sTcUcnzBGh89RUXN':location.href.split('#')[0];
+const SELF_URL=(/claude/.test(location.hostname)||location.origin=='null'||!/^https?:/.test(location.protocol))?'https://claude.ai/artifact/6XRsdyxKoAZPwwZYwMUHM4':location.href.split('#')[0];
 const kWinSet=()=>{const on=document.querySelector('#kdr .drawer>div.on'),i=[...document.querySelectorAll('#kdr .drawer>div')].indexOf(on);const h=i==1?'helper':i==2?'npc':'';$('kWin').hidden=!h;if(h)$('kWin').href=SELF_URL+'#'+h};
 {const _k=ktab;ktab=n=>{_k(n);kWinSet()}}
 function soloRoute(){const h=location.hash.slice(1),t=h=='helper'?1:h=='npc'?2:-1;document.body.classList.toggle('solo',t>=0);if(t<0)return;if(!keeper()){$('kp').setAttribute('aria-pressed','true');document.body.classList.add('keeper');renderAll()}ktab(t);document.title=(t==1?'키퍼 도우미':'NPC')+' · '+(S?.title||'')}
 addEventListener('hashchange',soloRoute);setTimeout(soloRoute,0);
 addEventListener('storage',e=>{if(!e.key||!/^trpg-/.test(e.key))return;try{if(e.key==stKey())loadSt();renderAll();renderMemo()}catch(err){}});$('memoBack').onclick=()=>remBack();
+const mfOpen=k=>{const o=ls.get('trpg-memofold',{});return k in o?!!o[k]:k=='fore'||k=='place'};
+$('kHelpIn').addEventListener('toggle',e=>{const k=e.target.dataset?.mf;if(!k||mfOpen(k)==e.target.open)return;const o=ls.get('trpg-memofold',{});o[k]=e.target.open;ls.set('trpg-memofold',o)},true);
+document.querySelector('.mmDoc').open=mfOpen('doc');
 function renderMemo(){const m=getMemo();renderRem();
-  if(!m){$('kmemo').innerHTML=`<div class="empty">아직 키퍼 메모가 없어요. <a href="${WS_URL}" target="_blank" rel="noopener">키퍼 작업실</a> 4번에서 시나리오 문서로 메모를 만들어 작업실 탭에 붙여넣거나, 직접 써도 돼요.</div><div class="row"><button class="small" id="memoNew">직접 쓰기</button></div>`;$('memoNew').onclick=()=>{putMemo(BLANK_MEMO());memoEdit=true;renderMemo()};$('memoTgl').hidden=true;return}
+  if(!m){$('kmemo').innerHTML=`<div class="empty">아직 키퍼 메모가 없어요. <a href="${WS_URL}" target="_blank" rel="noopener">키퍼 작업실</a> 5번에서 시나리오 문서로 메모를 만들어 작업실 탭에 붙여넣거나, 직접 써도 돼요.</div><div class="row"><button class="small" id="memoNew">직접 쓰기</button></div>`;$('memoNew').onclick=()=>{putMemo(BLANK_MEMO());memoEdit=true;renderMemo()};$('memoTgl').hidden=true;return}
   $('memoTgl').hidden=false;$('memoTgl').textContent=memoEdit?'수정 끝':'수정';
   const E=memoEdit;let K=m.kpc;
   if(!E&&!(K.name||K.intro||K.look||K.goal||K.truth||K.qa.length)){const o=allNpcs().find(isK)||(S.common?.npcs||[]).find(isK);if(o)K={name:o.n,intro:o.t||'',look:o.look||'',voice:'',goal:o.show?'겉으로: '+o.show:'',acting:o.guide||'',qa:[],check:o.chk||'',truth:o.truth||'',change:'',from:1}}
-  const box=(h,body)=>`<section class="mmS"><h4>${h}</h4>${body}</section>`,fold=(h,body)=>E?box(h,body):`<details class="mmS mmF"><summary>${h}</summary>${body}</details>`;
+  const box=(h,body)=>`<section class="mmS"><h4>${h}</h4>${body}</section>`,fold=(h,body)=>E?box(h,body):`<details class="mmS mmF" data-mf="etc"${mfOpen('etc')?' open':''}><summary>${h}</summary>${body}</details>`,sec=(k,h,prev,body)=>E?box(h,body):`<details class="mmS mmF" data-mf="${k}"${mfOpen(k)?' open':''}><summary>${h} <span class="mmPrev">${esc(String(prev||'').split('\n').map(x=>x.trim()).filter(Boolean)[0]||'')}</span></summary>${body}</details>`;
   const cnt=a=>{const it=a.filter(x=>x.t&&(memoCh(x)==null||memoCh(x)==st.ch));return it.filter(x=>chk(x.id)).length+'/'+it.length};
   const ta=(p,v,r,ph)=>`<textarea data-mp="${p}" rows="${r||2}"${ph?` placeholder="${esc(ph)}"`:''}>${esc(v||'')}</textarea>`;
   const kvRows=(arr,key,add)=>E?arr.map((x,i)=>`<div class="mmKv"><input data-mp="${key}.${i}.k" value="${esc(x.k)}" aria-label="항목"><input data-mp="${key}.${i}.v" value="${esc(x.v)}" aria-label="${esc(x.k)}"><button class="small" data-mdel="${key}.${i}" aria-label="지우기">✕</button></div>`).join('')+`<button class="small" data-madd="${key}">+ ${add}</button>`:(arr.filter(x=>x.v).length?`<dl class="mmDl">${arr.filter(x=>x.v).map(x=>`<dt>${esc(x.k)}</dt><dd>${esc(x.v)}</dd>`).join('')}</dl>`:'<p class="note">비어 있어요</p>');
@@ -2592,7 +2603,7 @@ function renderMemo(){const m=getMemo();renderRem();
   const KF=[['look','외형'],['voice','목소리'],['goal','처음 목적'],['acting','연기 방향'],['check','판정'],['truth','숨긴 진실'],['change','변화']];
   const kpcHas=K.name||K.intro||KF.some(([k])=>K[k])||K.qa.some(x=>x.q||x.a);
   const kpcHtml=E?`<div class="mmG"><input data-mp="kpc.name" value="${esc(K.name)}" placeholder="KPC 이름 (예: KPC · 섬에서는 이름이 없음)" aria-label="KPC 이름">${ta('kpc.intro',K.intro,2,'한두 줄 소개')}${KF.map(([k,l])=>`<label class="lab">${l}</label>${ta('kpc.'+k,K[k],2)}`).join('')}<label class="lab">질문에 대한 답</label>${K.qa.map((x,i)=>`<div class="mmQa"><input data-mp="kpc.qa.${i}.q" value="${esc(x.q)}" placeholder="질문" aria-label="질문"><input data-mp="kpc.qa.${i}.a" value="${esc(x.a)}" placeholder="답" aria-label="답"><button class="small" data-mdel="kpc.qa.${i}" aria-label="지우기">✕</button></div>`).join('')}<button class="small" data-madd="kpc.qa">+ 질문 추가</button></div>`
-    :kpcHas?`<div class="mmKpc">${K.name?`<div class="mmKn">${esc(K.name)}</div>`:''}${K.intro?`<p class="mmKi">${nl(K.intro)}</p>`:''}${KF.slice(0,4).filter(([k])=>K[k]).map(([k,l])=>`<p class="mmKl"><b>${l}:</b> ${nl(K[k])}</p>`).join('')}${K.qa.some(x=>x.q)?`<p class="mmKl"><b>질문에 대한 답</b></p>${K.qa.filter(x=>x.q).map(x=>`<p class="mmKq">ㄴ ${esc(x.q)}: ${esc(x.a)}</p>`).join('')}`:''}${KF.slice(4).filter(([k])=>K[k]).map(([k,l])=>`<p class="mmKl${k=='truth'?' sec':''}"><b>${l}:</b> ${nl(K[k])}</p>`).join('')}${K.from?`<p class="mmFrom">시나리오 NPC 정보에서 가져왔어요. 고치기로 채울 수 있어요.</p>`:''}</div>`:'<p class="note">비어 있어요</p>';
+    :kpcHas?`<div class="mmKpc">${K.name?`<div class="mmKn">${esc(K.name)}</div>`:''}${K.intro?`<p class="mmKi">${nl(K.intro)}</p>`:''}${KF.slice(0,4).filter(([k])=>K[k]).map(([k,l])=>`<p class="mmKl"><b>${l}:</b> ${nl(K[k])}</p>`).join('')}${K.qa.some(x=>x.q)?`<p class="mmKl"><b>질문에 대한 답</b></p>${K.qa.filter(x=>x.q).map(x=>`<p class="mmKq">ㄴ ${esc(x.q)}: ${esc(x.a)}</p>`).join('')}`:''}${KF.slice(4).filter(([k])=>K[k]).map(([k,l])=>`<p class="mmKl${k=='truth'?' sec':''}"><b>${l}:</b> ${nl(K[k])}</p>`).join('')}${K.from?`<p class="mmFrom">시나리오 NPC 정보에서 가져왔어요. 수정으로 채울 수 있어요.</p>`:''}</div>`:'<p class="note">비어 있어요</p>';
   /* 장소 */
   const here=st.here||'',isHere=p=>here&&p.n&&(p.n.includes(here)||here.includes(p.n.replace(/^★\s*/,'')));
   const plHtml=E?m.places.map((p,i)=>`<div class="mmPl"><input data-mp="places.${i}.n" value="${esc(p.n)}" placeholder="장소 이름 (예: ★ 숙소)" aria-label="장소"><input data-mp="places.${i}.when" value="${esc(p.when)}" placeholder="언제 (예: 매일 밤, 매일 아침)" aria-label="언제">${ta('places.'+i+'.d',p.d,3,'설명 · 한 줄에 하나')}<button class="small" data-mdel="places.${i}">이 장소 지우기</button></div>`).join('')+`<button class="small" data-madd="places">+ 장소 추가</button>`
@@ -2602,13 +2613,11 @@ function renderMemo(){const m=getMemo();renderRem();
     :(m.creatures.length?m.creatures.map(c=>`<div class="mmCr"><b>${esc(c.name||'이름 없음')}</b>${c.rules?`<p>${nl(c.rules)}</p>`:''}${c.hint?`<label class="mmCk${chk(c.id)?' done':''}"><input type="checkbox" data-mck="${c.id}"${chk(c.id)?' checked':''}><span><em>암시</em> ${nl(c.hint)}</span></label>`:''}</div>`).join(''):'<p class="note">비어 있어요</p>');
   const extraHas=m.pc.some(x=>x.v)||m.overview||m.items||m.look||m.partner||m.creatures.length;
   $('kmemo').innerHTML=
-     box('KPC',kpcHtml)
-    +box('키퍼로서 계속 기억할 것',E?ta('keep',m.keep,3,'예: 미국 콘벨트 지역, 현대, 7월, 저녁노을 시작 (시간 흐름을 표현하고 기억)')+`<label class="lab">참조 · 고증</label>`+ta('ref',m.ref,3,'고증이 필요한 사실 정보 (한 줄에 하나)'):(m.keep?`<p class="mmKeep">${nl(m.keep)}</p>`:'<p class="note">비어 있어요</p>')+(m.ref?`<details class="mmRef"><summary>참조 · 고증</summary><p>${nl(m.ref)}</p></details>`:''))
-    +`<hr class="mmHr">`
-    +(E?box('복선 이벤트',list('fore','복선 추가',1))+(m.events.length?box('그 외 이벤트',list('events','이벤트 추가',1)):''):(()=>{const keep2=m.fore;m.fore=[...m.fore,...m.events];const h=box(`복선 이벤트 <span class="note">${cnt(m.fore)}</span>`,list('fore','',1));m.fore=keep2;return h})())
-    +box('시나리오에서 요구하는 분위기나 어필',E?list('appeal','추가',0):(m.appeal.filter(x=>x.t).length?`<ul class="mmAp">${m.appeal.filter(x=>x.t).map(x=>`<li>${esc(x.t)}</li>`).join('')}</ul>`:'<p class="note">비어 있어요</p>'))
-    +`<hr class="mmHr">`
-    +box('지금 장소 · PC와 KPC가 있는 장소',plHtml)
+     sec('kpc','KPC',K.name||K.intro,kpcHtml)
+    +sec('keep','키퍼로서 계속 기억할 것',m.keep,E?ta('keep',m.keep,3,'예: 미국 콘벨트 지역, 현대, 7월, 저녁노을 시작 (시간 흐름을 표현하고 기억)')+`<label class="lab">참조 · 고증</label>`+ta('ref',m.ref,3,'고증이 필요한 사실 정보 (한 줄에 하나)'):(m.keep?`<p class="mmKeep">${nl(m.keep)}</p>`:'<p class="note">비어 있어요</p>')+(m.ref?`<details class="mmRef"><summary>참조 · 고증</summary><p>${nl(m.ref)}</p></details>`:''))
+    +(E?box('복선 이벤트',list('fore','복선 추가',1))+(m.events.length?box('그 외 이벤트',list('events','이벤트 추가',1)):''):(()=>{const keep2=m.fore;m.fore=[...m.fore,...m.events];const h=sec('fore','복선 이벤트',cnt(m.fore),list('fore','',1));m.fore=keep2;return h})())
+    +sec('appeal','시나리오에서 요구하는 분위기나 어필',m.appeal.find(x=>x.t)?.t,E?list('appeal','추가',0):(m.appeal.filter(x=>x.t).length?`<ul class="mmAp">${m.appeal.filter(x=>x.t).map(x=>`<li>${esc(x.t)}</li>`).join('')}</ul>`:'<p class="note">비어 있어요</p>'))
+    +sec('place',E?'지금 장소 · PC와 KPC가 있는 장소':'지금 장소',here,plHtml)
     +(E||extraHas?fold('그 밖에 (PC 정보 · 설정 · 크리처)',`<h5 class="mmH5">PC 정보</h5>${kvRows(m.pc,'pc','항목 추가')}<h5 class="mmH5">설정</h5>${txt('overview','개요 설정')}${txt('items','소지품')}${txt('look','외형')}${txt('partner','상대 상태')}<h5 class="mmH5">크리처</h5>${crea}`):'')
     +(E?`<div class="row"><button class="small" id="memoDel">메모 통째로 지우기</button></div>`:(Object.keys(st.memoChk||{}).length?`<div class="row"><button class="small" id="memoReset">체크 모두 풀기</button></div>`:''));
   if($('memoDel'))$('memoDel').onclick=()=>{ls.set('trpg-memo-'+S.id,null);memoEdit=false;renderMemo()};
