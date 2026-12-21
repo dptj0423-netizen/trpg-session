@@ -911,24 +911,42 @@ body.solo header #fvTabs{display:none!important}
 #fv .fvMb>.fvTabs{flex:none;width:64px;align-self:flex-start;margin:10px 0 10px 10px!important;grid-column:auto}
 #fv .fvMb>.fvStage{flex:1 1 auto;min-width:0}
 #fv .fvTabs [data-fp="3"]{display:none!important}
-/* 배경 레이어 */
-.fvBg{position:absolute;inset:0;z-index:0;background:center/cover no-repeat;pointer-events:none}
-.fvBg[hidden]{display:none}
-.fvScr.bgOn .fvChars{z-index:1}
-.bgCtl{display:none;align-items:center;gap:8px;padding:4px 6px 4px 4px;border:1px solid var(--lcLine);border-radius:6px;background:var(--lcCard);font-size:12.5px}
-body.keeper .bgCtl{display:flex}
-.bgCtl .bgTh{width:44px;height:28px;border-radius:4px;background:repeating-conic-gradient(light-dark(#ececef,#2a2a2e) 0 25%,transparent 0 50%) 0 0/10px 10px;border:1px solid var(--lcLine);flex:none}
-.bgCtl .bgTh.on{background:center/cover no-repeat}
-.bgCtl .bgL{font-weight:700}.bgCtl .bgN{color:var(--sub);max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.bgCtl button{all:unset;cursor:pointer;padding:5px 10px;border-radius:4px;font-size:12px;border:1px solid var(--lcLine)}
-.bgCtl button:hover{border-color:var(--ink)}.bgCtl button:focus-visible{outline:2px solid var(--ink)}
-.bgCtl #bgDel{border-color:transparent;color:var(--sub)}.bgCtl button[hidden]{display:none}
+/* 이미지 고르기 창 */
 .bgDlg{width:min(92vw,460px)!important;padding:22px 24px 18px!important;box-sizing:border-box}.bgDlg form{display:grid;gap:10px}.bgDlg h3{margin:0!important}.bgDlg label{display:grid!important;gap:4px;font-size:12px;align-items:stretch}.bgDlg input{width:100%!important;box-sizing:border-box;min-width:0}.bgDlg input[type=file]{font-size:13px;border:0;padding:0}.bgDlg .qB{margin-top:4px}.bgDlg label span{color:var(--sub)}
 .bgHelp{margin:0;font-size:12px;color:var(--sub)}.bgE{margin:0;font-size:12px;color:var(--red);min-height:1em}
 .bgPv{height:150px;border-radius:6px;border:1px dashed var(--lcLine);background:center/cover no-repeat}.bgPv.on{border-style:solid}
 
 /* 전체 화면에서 페이지 스크롤이 생기지 않게: 위쪽 높이만큼 정확히 뺀다 */
 @media (min-width:1001px){#fv,body.keeper #fv{height:max(480px,calc(100vh - var(--lcTop,60px)))!important;min-height:0!important}}
+
+/* 레이어 */
+.fvLy{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0}.fvLy.front{z-index:2}
+.fvScr .fvChars{z-index:1}
+.lyr.cov{position:absolute;inset:0;background:center/cover no-repeat}
+.lyr.fr{position:absolute;translate:-50% -50%}.lyr.fr img{display:block;width:100%;height:auto;user-select:none}
+.lyr .lyH{display:none}
+.fvScr.lyEdit .fvLy{pointer-events:none}.fvScr.lyEdit .lyr.fr{pointer-events:auto;cursor:move;outline:1px dashed rgba(255,255,255,.7);box-shadow:0 0 0 1px rgba(0,0,0,.35)}
+.fvScr.lyEdit .lyr.fr.sel{outline:2px solid #3b82f6}
+.fvScr.lyEdit .lyr.fr .lyH{display:block;position:absolute;right:-7px;bottom:-7px;width:14px;height:14px;border-radius:3px;background:#3b82f6;border:2px solid #fff;cursor:nwse-resize}
+.fvScr.lyEdit .fvLy.front{z-index:7}
+body:not(.keeper) #fvTabs [data-fp="5"]{display:none!important}
+.fvLayW{display:grid;gap:12px;font-size:13px}
+.lyTop{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.lyL{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.lyRow{display:grid;grid-template-columns:24px 44px 1fr 26px 26px 26px;align-items:center;gap:6px;padding:5px 6px;border:1px solid var(--line);border-radius:6px;cursor:pointer}
+.lyRow.on{border-color:var(--ink);background:var(--bg)}
+.lyRow button{all:unset;cursor:pointer;text-align:center;font-size:12px;color:var(--sub);border-radius:4px;line-height:24px}.lyRow button:hover:not([disabled]){color:var(--ink);background:var(--bg)}.lyRow button[disabled]{opacity:.3;cursor:default}
+.lyRow button:focus-visible{outline:2px solid var(--ink)}
+.lyRow .lyEye.v{color:var(--ink)}
+.lyTh{width:44px;height:28px;border-radius:4px;background:center/cover no-repeat,repeating-conic-gradient(light-dark(#ececef,#2a2a2e) 0 25%,transparent 0 50%) 0 0/10px 10px;border:1px solid var(--line)}
+.lyN{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-weight:600}.lyN small{display:block;font-weight:400;font-size:11px;color:var(--sub)}
+.lyD{display:grid;gap:8px;padding:10px;border:1px solid var(--line);border-radius:6px}
+.lyD label{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--sub)}.lyD label input{flex:1}
+.lySeg{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}.lySeg button{all:unset;cursor:pointer;flex:1;text-align:center;padding:6px 0;font-size:12px;color:var(--sub)}.lySeg button.on{background:var(--ink);color:var(--bg);font-weight:700}.lySeg button:focus-visible{outline:2px solid var(--ink)}
+.lyS{display:grid;gap:6px;border-top:1px solid var(--line);padding-top:10px}.lyS .row{display:flex;gap:6px;margin:0}.lyS .row input{flex:1}
+.lySl{list-style:none;margin:0;padding:0;display:grid;gap:4px}.lySl li{display:flex;align-items:center;gap:8px}
+.lySl .lySg{all:unset;cursor:pointer;flex:1;padding:6px 10px;border:1px solid var(--line);border-radius:6px;font-weight:600}.lySl .lySg:hover{border-color:var(--ink)}
+.lySl [data-lsd]{all:unset;cursor:pointer;color:var(--sub);padding:0 6px}
 </style>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/brands.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
 </head>
@@ -1007,7 +1025,7 @@ body.keeper .bgCtl{display:flex}
   <aside class="fvL"><div class="fvHead"><div id="fvTok"></div><div class="fvInfo" id="fvInfo"><div class="fvWs" id="fvWs"></div><div class="fvLk" id="fvLk"></div></div></div><div id="fvLook"></div><div id="fvRest"></div></aside>
   <div class="fvM">
     <div class="fvMap" id="fvMap"></div>
-    <div class="fvTabs" id="fvTabs" role="tablist"><button data-who="pc" title="PC 상태 펼치기/접기" aria-label="PC 상태"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.6 7-5.6s6.2 2 7 5.6"/></svg><span>PC</span></button><button data-who="kpc" title="KPC 상태 펼치기/접기" aria-label="KPC 상태"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3"/><path d="M3.5 19c.6-3 2.8-4.6 5.5-4.6s4.9 1.6 5.5 4.6"/><circle cx="16.5" cy="7.5" r="2.4"/><path d="M15.5 12.6c2.6 0 4.5 1.4 5 4"/></svg><span>KPC</span></button><i class="fvSep"></i><button data-fp="1" role="tab" title="캐릭터 시트" aria-label="캐릭터 시트"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h7"/></svg><span>시트</span></button><button data-fp="2" role="tab" title="단서" aria-label="단서"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.5"/><path d="M14.6 14.6L20 20"/></svg><span>단서</span></button><button data-fp="4" role="tab" title="인물" aria-label="인물"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="3"/><circle cx="17" cy="8" r="3"/><circle cx="12" cy="17" r="3"/><path d="M9.5 9.5l1.5 5M14.5 9.5l-1.5 5M10 8h4"/></svg><span>인물</span></button><button data-fp="3" role="tab" title="메모" aria-label="메모"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v18l-5-4-5 4z"/></svg><span>메모</span></button></div>
+    <div class="fvTabs" id="fvTabs" role="tablist"><button data-who="pc" title="PC 상태 펼치기/접기" aria-label="PC 상태"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.6 7-5.6s6.2 2 7 5.6"/></svg><span>PC</span></button><button data-who="kpc" title="KPC 상태 펼치기/접기" aria-label="KPC 상태"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3"/><path d="M3.5 19c.6-3 2.8-4.6 5.5-4.6s4.9 1.6 5.5 4.6"/><circle cx="16.5" cy="7.5" r="2.4"/><path d="M15.5 12.6c2.6 0 4.5 1.4 5 4"/></svg><span>KPC</span></button><i class="fvSep"></i><button data-fp="1" role="tab" title="캐릭터 시트" aria-label="캐릭터 시트"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h7"/></svg><span>시트</span></button><button data-fp="2" role="tab" title="단서" aria-label="단서"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.5"/><path d="M14.6 14.6L20 20"/></svg><span>단서</span></button><button data-fp="4" role="tab" title="인물" aria-label="인물"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="3"/><circle cx="17" cy="8" r="3"/><circle cx="12" cy="17" r="3"/><path d="M9.5 9.5l1.5 5M14.5 9.5l-1.5 5M10 8h4"/></svg><span>인물</span></button><button data-fp="5" role="tab" title="레이어 (키퍼)" aria-label="레이어"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12.5l9 5 9-5"/><path d="M3 17l9 5 9-5"/></svg><span>레이어</span></button><button data-fp="3" role="tab" title="메모" aria-label="메모"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v18l-5-4-5 4z"/></svg><span>메모</span></button></div>
     <div class="fvStage" id="fvStage"><div class="fvScr" id="fvScr"><div class="fvLoc" id="fvLoc"></div><div class="fvCg" id="fvCg" hidden><img id="fvCgImg" alt=""></div><div class="fvChars" id="fvChars"></div>
       <div class="fvDlg" id="fvDlg" hidden title="눌러서 닫기"><img class="fvPor" id="fvPor" alt=""><span class="fvWho" id="fvWho"></span><button type="button" class="fvX" id="fvX" aria-label="대사창 닫기" title="닫기"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></button><p id="fvLine"></p><span class="nx">▼</span></div></div></div>
   </div>
@@ -1449,7 +1467,7 @@ function dummyTalk(n){const kn=kpc?kpc.name:'KPC';st.sceneAt=Date.now()-1;const 
   ['kpc',kn,'(라디오를 끈다.) 이 길 맞아?'],['pc',pc.name,'내비는 맞대. 근데 너무 어둡다.'],['kpc',kn,'(속도를 줄인다.) ...저기 뭐 있지 않아?']];
   setTimeout(()=>{L.forEach(([t,nn,x])=>chatPush({t,n:nn,x,ch:'main'}));chatCh='main';renderChat();fvStage()},5)}
 function chatSend(){const x=$('chatTx').value.trim();if(!x)return;if(/\?\{[^|}]+(?:\|[^}]*)?\}/.test(x)){const ta=$('chatTx');mcAsk(x).then(r=>{if(r!=null){ta.value=r;chatSend()}});return}{const L=x.split(/\n+/).map(l=>l.trim()).filter(Boolean);if(L.length>1&&L.some(l=>l.startsWith('/'))){L.forEach(l=>{$('chatTx').value=l;chatSend()});$('chatTx').value='';return}}if(chatCh!='main'&&myNick()&&[...$('chatAs').options].some(o=>o.value==myNick()))$('chatAs').value=myNick();const as=$('chatAs').value||pc.name;$('chatHint').textContent='';
-  const bgm=x.match(/^\/배경(?:\s+(.+))?$/);if(bgm&&keeper()){$('chatTx').value='';const a=(bgm[1]||'').trim();if(!a||a=='끝'||a=='없애기'){st.bg=null;save();fvStage();try{roomPushState()}catch(e){}}else if(/^https:\/\/\S+$/.test(a)){bgPut(a,a.split('/').pop().slice(0,40))}return}
+  const bgm=x.match(/^\/배경(?:\s+(.+))?$/);if(bgm&&keeper()){$('chatTx').value='';const a=(bgm[1]||'').trim();if(!a||a=='끝'||a=='없애기')lyBgSet(null);else if(/^https:\/\/\S+$/.test(a))lyBgSet(a);return}
   const cgm=x.match(/^\/일러(?:\s+(.+))?$/);if(cgm){$('chatTx').value='';const a=(cgm[1]||'').trim();if(a=='끝'||a=='닫기')st.cg=null;else st.cg={src:a||'samples/cg-1.png',at:Date.now()};save();fvStage();return}
   const dm=x.match(/^\/더미\s*(\d)?$/);if(dm){$('chatTx').value='';return dummyTalk(+(dm[1]||4))}
   const em=x.match(/^\/(?:표정|e)\s+(.+)$/i);if(em){const o=asObj(),f=(o.faces||[]).find(f=>f.n==em[1].trim());if(!f){$('chatHint').textContent='그런 표정이 없어요: '+(o.faces||[]).map(f=>f.n).join(', ');return}o.faceAt=Date.now();o.face=f.n;saveAs(o);$('chatTx').value='';fvChatAs();if(fvOn)fvStage();return}
@@ -1567,7 +1585,7 @@ $('fvTabs').addEventListener('click',e=>{const b=e.target.closest('[data-fp]');i
 /* 시트·단서·메모는 떠 있는 창으로 열기 */
 function memoFit(){const t=$('memo');if(!t)return;if(!t.offsetParent){t.style.height='';return}t.style.height='auto';t.style.height=t.scrollHeight+'px'}
 $('memo').addEventListener('input',memoFit);setTimeout(memoFit,0);
-const WIN_EL={1:'fvSheet',2:'fvClue',3:'fvMemo',4:'fvPpl'},WIN_N={1:'캐릭터 시트',2:'단서',3:'메모',4:'인물'};let winZ=60;
+const WIN_EL={1:'fvSheet',2:'fvClue',3:'fvMemo',4:'fvPpl',5:'fvLayW'},WIN_N={1:'캐릭터 시트',2:'단서',3:'메모',4:'인물',5:'레이어'};let winZ=60;
 function openWin(i){let w=document.querySelector(`.pwin[data-w="${i}"]`);
   if(!w){const el=$(WIN_EL[i]);if(!el)return;const ph=document.createComment('pw'+i);el.before(ph);
     w=document.createElement('div');w.className='pwin';w.dataset.w=i;w.setAttribute('role','dialog');w.setAttribute('aria-label',WIN_N[i]);
@@ -2541,7 +2559,7 @@ document.addEventListener('click',e=>{if(e.target.closest('#roomB'))roomDlg()});
 const PRIV=new Set(['truth','guide','chk','steps','checks','memo','patch','patchAll','mind','log','mood','met']);
 function pubS(s){const strip=v=>Array.isArray(v)?v.map(strip):v&&typeof v=='object'?Object.fromEntries(Object.entries(v).filter(([k])=>!PRIV.has(k)).map(([k,x])=>[k,strip(x)])):(typeof v=='string'&&v.startsWith('data:')&&v.length>150000?'':v);
   let o=strip(s);if(JSON.stringify(o).length>900000)o=JSON.parse(JSON.stringify(o,(k,v)=>typeof v=='string'&&v.startsWith('data:')?'':v));return o}
-const RSH=['ch','rp','rc','here','cg','bg','sceneAt','chans'];
+const RSH=['ch','rp','rc','here','cg','layers','sceneAt','chans'];
 let lastPub='',lastGot='',stBusy=false;
 function stBody(){const sh={};for(const k of RSH)sh[k]=st[k]??null;sh.extra=pubS(st.extra||[]);return{sid:S.id,S:pubS(S),st:sh,mc:mcAll().filter(m=>!m.gm&&m.bar&&nm(m.x)).map(({id,n,x})=>({id,n,x,bar:1,gm:0}))}}
 async function roomPushState(){if(!room||!isKeeperRoom()||stBusy)return;const body=stBody(),j=JSON.stringify(body);if(j==lastPub)return;stBusy=true;
@@ -2724,7 +2742,6 @@ if(canRoom()){const mp=pfAll().find(x=>x.master);if(soloWin&&mp&&isMasterDev()){
   if(L&&!$('fvPcC')){const a=document.createElement('div');a.id='fvPcC';a.className='lcCard';[...L.children].forEach(c=>a.append(c));L.append(a);
     const b=document.createElement('div');b.id='fvInvC';b.className='lcCard';const h=$('pcInv').previousElementSibling;if(h&&h.tagName=='H2')b.append(h);b.append($('pcInv'));if($('pcNote'))b.append($('pcNote'));L.append(b)}
   const hd=document.querySelector('header'),sp=hd&&hd.querySelector('.sp');
-  if(sp&&!$('bgCtl')){const c=document.createElement('div');c.className='bgCtl';c.id='bgCtl';c.innerHTML='<span class="bgTh" id="bgTh" aria-hidden="true"></span><span class="bgL">배경 레이어</span><span class="bgN" id="bgN"></span><button type="button" id="bgSet">이미지 넣기</button><button type="button" id="bgDel">없애기</button>';sp.after(c);const s2=document.createElement('div');s2.className='lcSp';c.after(s2);sp.classList.add('lcSp')}
   if(M&&!M.querySelector('.fvMb')){const w=document.createElement('div');w.className='fvMb';w.append($('fvTabs'),$('fvStage'));M.append(w)}
   if(M&&!M.querySelector('.fvMh')){const h=document.createElement('div');h.className='fvMh';h.innerHTML='<b id="fvMhN"></b><span class="hr" id="fvMhH"></span><span class="sp"></span><button type="button" id="fvMapT" aria-controls="fvMap"></button>';M.prepend(h);
     const set=c=>{M.classList.toggle('mapc',c);$('fvMapT').textContent=c?'지도 펼치기 ▾':'지도 접기 ▴';$('fvMapT').setAttribute('aria-expanded',String(!c))};
@@ -2732,24 +2749,74 @@ if(canRoom()){const mp=pfAll().find(x=>x.master);if(soloWin&&mp&&isMasterDev()){
   window.__lcHead=()=>{const n=$('fvMhN');if(!n)return;const h=st&&st.here;n.textContent=h||curPlace||'진행';$('fvMhH').textContent=h?'현재 위치':'';const M=document.querySelector('#fv>.fvM');if(M)M.classList.toggle('mapE',!(mapNames&&mapNames.length))};
   {const _m=renderMap;renderMap=function(){_m.apply(this,arguments);try{window.__lcHead()}catch(e){}}}
   window.__lcHead();renderMap();dispatchEvent(new Event('resize'))}
-/* 배경 레이어: 스탠딩 뒤에 깔리는 그림 (키퍼가 넣고, 방이면 친구 화면에도 똑같이) */
-function bgRender(){const sc=$('fvScr');if(!sc)return;let el=$('fvBg');if(!el){el=document.createElement('div');el.id='fvBg';el.className='fvBg';el.setAttribute('aria-hidden','true');sc.prepend(el)}
-  const b=st.bg&&okImg(st.bg.src)?st.bg:null;el.hidden=!b;el.style.backgroundImage=b?`url("${b.src.replace(/"/g,'%22')}")`:'';sc.classList.toggle('bgOn',!!b);
-  if($('bgTh')){$('bgTh').style.backgroundImage=b?`url("${b.src.replace(/"/g,'%22')}")`:'';$('bgTh').classList.toggle('on',!!b);$('bgN').textContent=b?(b.n||'적용 중'):'없음';$('bgDel').hidden=!b;$('bgSet').textContent=b?'바꾸기':'이미지 넣기'}}
-function bgPut(src,n){st.bg=src?{src,n:n||'',at:Date.now()}:null;save();bgRender();try{roomPushState()}catch(e){}}
-async function bgShrink(file){return new Promise(ok=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(im.src);ok(c.toDataURL('image/jpeg',.82))};im.onerror=()=>ok(null);im.src=URL.createObjectURL(file)})}
-function bgDlg(){const d=document.createElement('dialog');d.className='qDlg bgDlg';
-  d.innerHTML='<form method="dialog"><h3>배경 레이어</h3><p class="bgHelp">스탠딩 뒤, 무대 전체에 깔려요. 이미지 주소(https) 또는 파일을 넣어요.</p><label><span>이미지 주소</span><input type="url" id="bgU" placeholder="https://i.imgur.com/....png"></label><label class="bgF"><span>또는 파일</span><input type="file" id="bgFi" accept="image/*"></label><div class="bgPv" id="bgPv"></div><p class="bgE" id="bgE" role="alert"></p><div class="qB"><button type="submit" class="ok">적용</button><button type="button" class="no">취소</button></div></form>';
-  document.body.append(d);let src=st.bg?.src||'',n=st.bg?.n||'';const U=d.querySelector('#bgU'),pv=d.querySelector('#bgPv'),er=d.querySelector('#bgE');
+/* ---------- 레이어 (배경 · 이미지 패널 · 장면) ----------
+   무대 순서: 배경(꽉 채움) → 스탠딩 뒤 이미지 → 스탠딩 → 스탠딩 앞 이미지 → 일러 → 대사창
+   키퍼가 레이어 창에서 넣고 옮기면, 방에서는 친구 화면에도 똑같이 보여요. 장면은 레이어 묶음을 저장해 한 번에 바꿔요. */
+const lyId=()=>'l'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const lyAll=()=>Array.isArray(st.layers)?st.layers:(st.layers=[]);
+const lyOk=l=>l&&okImg(l.src);
+let lySel=null;
+if(st.bg&&!st.layers){st.layers=[{id:lyId(),n:'배경',src:st.bg.src,on:1,mode:'cover',front:0,x:50,y:50,w:40,op:1}];delete st.bg;save()}
+function lySave(){save();lyRender();lyList();try{roomPushState()}catch(e){}}
+function lyBgSet(src){const L=lyAll();let b=L.find(l=>l.mode=='cover'&&!l.front);if(!src){if(b)L.splice(L.indexOf(b),1)}else if(b)b.src=src;else L.unshift({id:lyId(),n:'배경',src,on:1,mode:'cover',front:0,x:50,y:50,w:40,op:1});lySave()}
+function lyEl(l){const u=`url("${String(l.src).replace(/"/g,'%22')}")`;
+  if(l.mode=='cover')return `<div class="lyr cov" data-ly="${esc(l.id)}" style="background-image:${esc(u)};opacity:${+l.op||1}"></div>`;
+  return `<div class="lyr fr" data-ly="${esc(l.id)}" style="left:${+l.x}%;top:${+l.y}%;width:${+l.w}%;opacity:${+l.op||1}"><img src="${esc(l.src)}" alt="" draggable="false"><i class="lyH" data-lyh></i></div>`}
+function lyRender(){const sc=$('fvScr');if(!sc)return;
+  for(const k of [0,1]){let el=$('fvLy'+k);if(!el){el=document.createElement('div');el.id='fvLy'+k;el.className='fvLy'+(k?' front':'');el.setAttribute('aria-hidden','true');if(k)$('fvCg')?sc.insertBefore(el,$('fvCg')):sc.append(el);else sc.prepend(el)}
+    el.innerHTML=lyAll().filter(l=>l.on&&lyOk(l)&&!!l.front==!!k).map(lyEl).join('')}
+  sc.querySelectorAll('.lyr').forEach(e=>e.classList.toggle('sel',e.dataset.ly===lySel));
+  sc.classList.toggle('lyEdit',!!document.querySelector('.pwin[data-w="5"]')&&keeper())}
+function lyList(){const el=$('fvLayW');if(!el)return;const L=lyAll(),sel=L.find(l=>l.id===lySel);
+  const row=(l,i)=>`<li class="lyRow${l.id===lySel?' on':''}" data-lid="${esc(l.id)}"><button type="button" class="lyEye${l.on?' v':''}" data-la="eye" aria-label="${l.on?'숨기기':'보이기'}" title="${l.on?'보이는 중 (누르면 숨김)':'숨김 (누르면 보임)'}">${l.on?'●':'○'}</button><span class="lyTh" style="background-image:url(&quot;${esc(String(l.src).replace(/"/g,'%22'))}&quot;)"></span><span class="lyN">${esc(l.n||'이미지')}<small>${l.mode=='cover'?'꽉 채움':'자유 배치'} · ${l.front?'스탠딩 앞':'스탠딩 뒤'}</small></span><button type="button" data-la="up" aria-label="위로" title="위로 (앞에 보이게)"${i==L.length-1?' disabled':''}>▲</button><button type="button" data-la="dn" aria-label="아래로" title="아래로 (뒤에 보이게)"${i==0?' disabled':''}>▼</button><button type="button" data-la="del" aria-label="지우기" title="지우기">×</button></li>`;
+  const sc=ls.get('trpg-scenes-'+S.id,[]);
+  el.innerHTML=`<div class="lyTop"><button type="button" class="pri small" data-la="add">+ 이미지 레이어</button><span class="note">아래가 뒤, 위가 앞이에요.</span></div>
+   <ul class="lyL">${L.length?L.map(row).reverse().join(''):'<li class="empty">아직 레이어가 없어요. 배경이나 그림을 넣어 봐요.</li>'}</ul>
+   ${sel?`<div class="lyD"><label>이름 <input data-lf="n" value="${esc(sel.n||'')}"></label>
+     <div class="lySeg" role="group" aria-label="배치"><button type="button" data-lm="cover" class="${sel.mode=='cover'?'on':''}">꽉 채움</button><button type="button" data-lm="free" class="${sel.mode!='cover'?'on':''}">자유 배치</button></div>
+     <div class="lySeg" role="group" aria-label="스탠딩 기준"><button type="button" data-lz="0" class="${!sel.front?'on':''}">스탠딩 뒤</button><button type="button" data-lz="1" class="${sel.front?'on':''}">스탠딩 앞</button></div>
+     <label>투명도 <input type="range" min="10" max="100" step="5" data-lf="op" value="${Math.round((+sel.op||1)*100)}"></label>
+     ${sel.mode!='cover'?'<p class="note">무대에서 그림을 끌어 옮기고, 오른쪽 아래 모서리로 크기를 바꿔요.</p>':''}
+     <button type="button" class="small" data-la="img">그림 바꾸기</button></div>`:''}
+   <div class="lyS"><b>장면</b><span class="note">지금 레이어 묶음을 저장해 두고 한 번에 바꿔요.</span>
+     <div class="row"><input id="lySn" placeholder="장면 이름 (예: 저택 거실)"><button type="button" class="small" data-la="ssave">저장</button></div>
+     <ul class="lySl">${sc.map((x,i)=>`<li><button type="button" class="lySg" data-ls="${i}">${esc(x.n)}</button><span class="note">${x.layers.length}개</span><button type="button" data-lsd="${i}" aria-label="${esc(x.n)} 장면 지우기">×</button></li>`).join('')||'<li class="note">저장한 장면이 없어요.</li>'}</ul></div>`}
+function lyPick(cb,cur){const d=document.createElement('dialog');d.className='qDlg bgDlg';
+  d.innerHTML='<form method="dialog"><h3>이미지 레이어</h3><label><span>이미지 주소 (https)</span><input type="url" id="bgU" placeholder="https://i.imgur.com/....png"></label><label class="bgF"><span>또는 파일</span><input type="file" id="bgFi" accept="image/*"></label><div class="bgPv" id="bgPv"></div><p class="bgE" id="bgE" role="alert"></p><div class="qB"><button type="submit" class="ok">넣기</button><button type="button" class="no">취소</button></div></form>';
+  document.body.append(d);let src=cur||'',n='';const U=d.querySelector('#bgU'),pv=d.querySelector('#bgPv'),er=d.querySelector('#bgE');
   const show=()=>{pv.style.backgroundImage=src?`url("${src.replace(/"/g,'%22')}")`:'';pv.classList.toggle('on',!!src)};if(/^https:/.test(src))U.value=src;show();
-  U.addEventListener('input',()=>{const v=U.value.trim();er.textContent='';if(!v){src='';show();return}if(!/^https:\/\/\S+$/.test(v)){er.textContent='https:// 로 시작하는 주소만 쓸 수 있어요.';return}src=v;n=v.split('/').pop().slice(0,40);show()});
-  d.querySelector('#bgFi').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;er.textContent='줄이는 중…';const u=await bgShrink(f);if(!u){er.textContent='그림을 읽지 못했어요.';return}er.textContent='';src=u;n=f.name.slice(0,40);U.value='';show()});
-  d.querySelector('form').addEventListener('submit',e=>{e.preventDefault();if(!src){er.textContent='이미지 주소나 파일을 넣어줘요.';return}bgPut(src,n);d.close()});
+  U.addEventListener('input',()=>{const v=U.value.trim();er.textContent='';if(!v){src='';show();return}if(!/^https:\/\/\S+$/.test(v)){er.textContent='https:// 로 시작하는 주소만 쓸 수 있어요.';return}src=v;n=decodeURIComponent(v.split('/').pop().split('?')[0]).replace(/\.\w+$/,'').slice(0,30);show()});
+  d.querySelector('#bgFi').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;er.textContent='줄이는 중…';const u=await lyShrink(f);if(!u){er.textContent='그림을 읽지 못했어요.';return}er.textContent='';src=u;n=f.name.replace(/\.\w+$/,'').slice(0,30);U.value='';show()});
+  d.querySelector('form').addEventListener('submit',e=>{e.preventDefault();if(!src){er.textContent='이미지 주소나 파일을 넣어줘요.';return}cb(src,n);d.close()});
   d.querySelector('.no').addEventListener('click',()=>d.close());d.addEventListener('close',()=>d.remove());d.showModal();U.focus()}
-$('bgSet')?.addEventListener('click',()=>{if(keeper())bgDlg()});
-$('bgDel')?.addEventListener('click',()=>{if(keeper())askYes('배경 레이어를 없앨까요?','없애기').then(y=>{if(y)bgPut(null)})});
-{const _f=fvStage;fvStage=function(){const r=_f.apply(this,arguments);try{bgRender()}catch(e){}return r}}
-bgRender();
+async function lyShrink(file){return new Promise(ok=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(im.src);const png=/png|webp|gif/.test(file.type);ok(c.toDataURL(png?'image/webp':'image/jpeg',.85))};im.onerror=()=>ok(null);im.src=URL.createObjectURL(file)})}
+{const home=document.createElement('div');home.hidden=true;home.innerHTML='<div id="fvLayW" class="fvLayW"></div>';document.body.append(home)}
+$('fvLayW').addEventListener('click',e=>{if(!keeper())return;const L=lyAll();const r=e.target.closest('[data-lid]'),l=r&&L.find(x=>x.id===r.dataset.lid),a=e.target.closest('[data-la]')?.dataset.la;
+  if(a=='add')return lyPick((src,n)=>{const first=!L.length;const o={id:lyId(),n:n||(first?'배경':'이미지'),src,on:1,mode:first?'cover':'free',front:0,x:50,y:45,w:36,op:1};L.push(o);lySel=o.id;lySave()});
+  if(a=='img'){const o=L.find(x=>x.id===lySel);if(o)lyPick((src)=>{o.src=src;lySave()},o.src);return}
+  if(a=='ssave'){const n=$('lySn').value.trim()||('장면 '+(ls.get('trpg-scenes-'+S.id,[]).length+1));const sc=ls.get('trpg-scenes-'+S.id,[]);const i=sc.findIndex(x=>x.n==n);const it={n,layers:structuredClone(L)};if(i>=0)sc[i]=it;else sc.push(it);ls.set('trpg-scenes-'+S.id,sc);lyList();return}
+  const sg=e.target.closest('[data-ls]');if(sg){const sc=ls.get('trpg-scenes-'+S.id,[])[+sg.dataset.ls];if(sc){st.layers=structuredClone(sc.layers);lySel=null;lySave()}return}
+  const sd=e.target.closest('[data-lsd]');if(sd){const sc=ls.get('trpg-scenes-'+S.id,[]);const x=sc[+sd.dataset.lsd];askYes(`'${x.n}' 장면을 지울까요?`,'지우기',1).then(y=>{if(!y)return;sc.splice(+sd.dataset.lsd,1);ls.set('trpg-scenes-'+S.id,sc);lyList()});return}
+  const m=e.target.closest('[data-lm]'),z=e.target.closest('[data-lz]');const o=L.find(x=>x.id===lySel);
+  if(m&&o){o.mode=m.dataset.lm;lySave();return}if(z&&o){o.front=+z.dataset.lz;lySave();return}
+  if(!l)return;const i=L.indexOf(l);
+  if(a=='eye'){l.on=l.on?0:1;lySave();return}
+  if(a=='up'&&i<L.length-1){[L[i],L[i+1]]=[L[i+1],L[i]];lySave();return}
+  if(a=='dn'&&i>0){[L[i],L[i-1]]=[L[i-1],L[i]];lySave();return}
+  if(a=='del'){askYes(`'${l.n||'이미지'}' 레이어를 지울까요?`,'지우기',1).then(y=>{if(!y)return;L.splice(i,1);if(lySel===l.id)lySel=null;lySave()});return}
+  lySel=lySel===l.id?null:l.id;lyList();lyRender()});
+$('fvLayW').addEventListener('input',e=>{const f=e.target.dataset.lf,o=lyAll().find(x=>x.id===lySel);if(!f||!o)return;if(f=='op'){o.op=+e.target.value/100;save();lyRender()}else{o.n=e.target.value;save()}});
+$('fvLayW').addEventListener('change',e=>{if(e.target.dataset.lf){lySave()}});
+/* 무대에서 자유 배치 그림 끌기 · 크기 바꾸기 (레이어 창이 열려 있을 때만) */
+document.addEventListener('pointerdown',e=>{const t=e.target.closest('.fvScr.lyEdit .lyr.fr');if(!t||!keeper())return;const o=lyAll().find(x=>x.id===t.dataset.ly);if(!o)return;e.preventDefault();
+  const sc=$('fvScr').getBoundingClientRect(),rs=!!e.target.closest('[data-lyh]'),x0=e.clientX,y0=e.clientY,ox=+o.x,oy=+o.y,ow=+o.w;if(lySel!==o.id){lySel=o.id;lyList()}t.classList.add('sel');t.setPointerCapture(e.pointerId);
+  const mv=ev=>{const dx=(ev.clientX-x0)/sc.width*100,dy=(ev.clientY-y0)/sc.height*100;if(rs){o.w=Math.max(4,Math.min(200,ow+dx))}else{o.x=Math.max(-50,Math.min(150,ox+dx));o.y=Math.max(-50,Math.min(150,oy+dy))}t.style.left=o.x+'%';t.style.top=o.y+'%';t.style.width=o.w+'%'};
+  const up=()=>{t.removeEventListener('pointermove',mv);t.removeEventListener('pointerup',up);o.x=Math.round(o.x*10)/10;o.y=Math.round(o.y*10)/10;o.w=Math.round(o.w*10)/10;lySave()};t.addEventListener('pointermove',mv);t.addEventListener('pointerup',up)});
+new MutationObserver(()=>{try{lyRender();if(document.querySelector('.pwin[data-w="5"]'))lyList()}catch(e){}}).observe(document.body,{childList:true});
+{const _f=fvStage;fvStage=function(){const r=_f.apply(this,arguments);try{lyRender()}catch(e){}return r}}
+$('kp')?.addEventListener('click',()=>setTimeout(()=>{if(!keeper())document.querySelector('.pwin[data-w="5"] .pwX')?.click();lyRender()},0));
+$('fvTabs').addEventListener('click',e=>{if(!e.target.closest('[data-fp="5"]')||ls.get('trpg-pwin5',null))return;const w=document.querySelector('.pwin[data-w="5"]'),c=document.querySelector('#fv>.fvR');if(!w||!c)return;const r=c.getBoundingClientRect();w.style.left=Math.round(r.left)+'px';w.style.top=Math.round(r.top)+'px';w.style.width=Math.round(Math.min(400,r.width))+'px';w.style.height=Math.round(Math.min(620,r.height))+'px'});
+lyRender();lyList();
 {const fit=()=>{const f=$('fv');if(!f)return;document.documentElement.style.setProperty('--lcTop',Math.round(f.getBoundingClientRect().top+scrollY)+'px')};fit();addEventListener('resize',fit);if(window.ResizeObserver){const ro=new ResizeObserver(fit);for(const e of document.body.children){if(e.id=='fv')break;ro.observe(e)}}$('kp')?.addEventListener('click',()=>setTimeout(fit,0))}
 renderRoomBtn();roomKeeperLock();if(room)roomConnect();
 }
