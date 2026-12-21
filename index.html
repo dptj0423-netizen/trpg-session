@@ -929,7 +929,6 @@ body.solo header #fvTabs{display:none!important}
 .fvScr.lyEdit .lyr.fr.sel{outline:2px solid #3b82f6}
 .fvScr.lyEdit .lyr.fr .lyH{display:block;position:absolute;right:-7px;bottom:-7px;width:14px;height:14px;border-radius:3px;background:#3b82f6;border:2px solid #fff;cursor:nwse-resize}
 .fvScr.lyEdit .fvLy.front{z-index:7}
-body:not(.keeper) #fvTabs [data-fp="5"]{display:none!important}
 .fvLayW{display:grid;gap:12px;font-size:13px}
 .lyTop{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .lyL{list-style:none;margin:0;padding:0;display:grid;gap:4px}
@@ -1420,7 +1419,7 @@ function pplFocus(n){if(!fvOn)return;pplOpen.add(n);fvPeople();const li=[...$('f
 /* 채팅 */
 let chatCh='main';
 const chans=()=>{st.chans=st.chans&&st.chans.length?st.chans:[{id:'main',n:'메인'},{id:'ooc',n:'잡담'}];return st.chans};
-const chName=id=>(chans().find(c=>c.id==id)||{}).n||id;
+const CH_FIX=['main','ooc'];const chName=id=>(chans().find(c=>c.id==id)||{}).n||id;
 const avHtml=(o,ch,e)=>{if(o&&o.n&&!o.name){const sh=npcSh(o.n);if(shHasImg(sh))o=sh}const f=o&&faceOf(o,e);const av=f&&f.av||(!f||f===(o.faces||[])[0]?o&&o.avImg:'');if(/^data:image\//.test(av||''))return `<img src="${av}" alt="" style="object-position:center">`;const img=o?(bustOf(o,e)||okImg(o.img)||headOf(o)):'';return img?`<img src="${esc(img)}" alt="">`:esc((ch||'?')[0])};
 const npcShAll=()=>ls.get('trpg-npcsh-'+S.id,{});const npcSh=n=>npcShAll()[n]||null;
 function npcShGet(n){const all=npcShAll();if(all[n])return all[n];const o=npcFind(n)||{};return {...structuredClone(BLANK_PC),name:n,job:o.t||'',look:o.look||'',npc:1}}
@@ -1514,7 +1513,7 @@ function dummyTalk(n){const kn=kpc?kpc.name:'KPC';st.sceneAt=Date.now()-1;const 
   ['kpc',kn,'(라디오를 끈다.) 이 길 맞아?'],['pc',pc.name,'내비는 맞대. 근데 너무 어둡다.'],['kpc',kn,'(속도를 줄인다.) ...저기 뭐 있지 않아?']];
   setTimeout(()=>{L.forEach(([t,nn,x])=>chatPush({t,n:nn,x,ch:'main'}));chatCh='main';renderChat();fvStage()},5)}
 function chatSend(){const x=$('chatTx').value.trim();if(!x)return;if(/\?\{[^|}]+(?:\|[^}]*)?\}/.test(x)){const ta=$('chatTx');mcAsk(x).then(r=>{if(r!=null){ta.value=r;chatSend()}});return}{const L=x.split(/\n+/).map(l=>l.trim()).filter(Boolean);if(L.length>1&&L.some(l=>l.startsWith('/'))){L.forEach(l=>{$('chatTx').value=l;chatSend()});$('chatTx').value='';return}}if(chatCh!='main'&&myNick()&&[...$('chatAs').options].some(o=>o.value==myNick()))$('chatAs').value=myNick();const as=$('chatAs').value||pc.name;$('chatHint').textContent='';
-  const bgm=x.match(/^\/배경(?:\s+(.+))?$/);if(bgm&&keeper()){$('chatTx').value='';const a=(bgm[1]||'').trim();if(!a||a=='끝'||a=='없애기')lyBgSet(null);else if(/^https:\/\/\S+$/.test(a))lyBgSet(a);return}
+  const bgm=x.match(/^\/배경(?:\s+(.+))?$/);if(bgm){$('chatTx').value='';const a=(bgm[1]||'').trim();if(!a||a=='끝'||a=='없애기')lyBgSet(null);else if(/^https:\/\/\S+$/.test(a))lyBgSet(a);return}
   const cgm=x.match(/^\/일러(?:\s+(.+))?$/);if(cgm){$('chatTx').value='';const a=(cgm[1]||'').trim();if(a=='끝'||a=='닫기')st.cg=null;else st.cg={src:a||'samples/cg-1.png',at:Date.now()};save();fvStage();return}
   const dm=x.match(/^\/더미\s*(\d)?$/);if(dm){$('chatTx').value='';return dummyTalk(+(dm[1]||4))}
   const em=x.match(/^\/(?:표정|e)\s+(.+)$/i);if(em){const o=asObj(),f=(o.faces||[]).find(f=>f.n==em[1].trim());if(!f){$('chatHint').textContent='그런 표정이 없어요: '+(o.faces||[]).map(f=>f.n).join(', ');return}o.faceAt=Date.now();o.face=f.n;saveAs(o);$('chatTx').value='';fvChatAs();if(fvOn)fvStage();return}
@@ -1537,11 +1536,11 @@ function chatSend(){const x=$('chatTx').value.trim();if(!x)return;if(/\?\{[^|}]+
     if(t=='pc'&&$('sit')){$('sit').value=as+': '+x}}
   $('chatTx').value=''}
 function renderChans(){const it=$('fvIt');if(it.querySelector('input'))return;
-  it.innerHTML=chans().map(c=>`<button class="${c.id==chatCh&&!curP?'on':''}" data-cid="${esc(c.id)}" title="두 번 누르면 이름 바꾸기">${esc(c.n)}${c.id!='main'?`<span class="cx" data-cdel="${esc(c.id)}" role="button" aria-label="${esc(c.n)} 탭 지우기" title="탭 지우기">×</span>`:''}</button>`).join('')+'<button class="add" data-cadd title="탭 추가">+</button>'}
+  it.innerHTML=chans().map(c=>`<button class="${c.id==chatCh&&!curP?'on':''}" data-cid="${esc(c.id)}" title="두 번 누르면 이름 바꾸기">${esc(c.n)}${!CH_FIX.includes(c.id)?`<span class="cx" data-cdel="${esc(c.id)}" role="button" aria-label="${esc(c.n)} 탭 지우기" title="탭 지우기">×</span>`:''}</button>`).join('')+'<button class="add" data-cadd title="탭 추가">+</button>'}
 function showPane(i){curP=i;$('fvTabs').querySelectorAll('[data-fp]').forEach(x=>x.classList.toggle('on',+x.dataset.fp==i));[...$('fvBody').children].forEach((d,j)=>d.classList.toggle('on',j==i));$('fvIn').style.display=i==0?'':'none';if(i==4)renderWeb();renderChans()}
 function chanEdit(id){const b=$('fvIt').querySelector(`[data-cid="${CSS.escape(id)}"]`);if(!b)return;const inp=document.createElement('input');inp.value=chName(id);inp.setAttribute('aria-label','탭 이름');b.replaceWith(inp);inp.focus();inp.select();
   let done=false;const fin=ok=>{if(done)return;done=true;const v=inp.value.trim();const c=chans().find(x=>x.id==id);
-    if(ok&&c){if(v)c.n=v.slice(0,12);else if(id!='main'){st.chans=chans().filter(x=>x.id!=id);st.chat=(st.chat||[]).filter(m=>m.ch!=id);if(chatCh==id)chatCh='main'}}save();inp.remove();renderChat()};
+    if(ok&&c){if(v)c.n=v.slice(0,12);else if(!CH_FIX.includes(id)){st.chans=chans().filter(x=>x.id!=id);st.chat=(st.chat||[]).filter(m=>m.ch!=id);if(chatCh==id)chatCh='main'}}save();inp.remove();renderChat()};
   inp.addEventListener('keydown',e=>{if(e.key=='Enter'&&!e.isComposing){e.preventDefault();fin(true)}else if(e.key=='Escape')fin(false)});inp.addEventListener('blur',()=>fin(true))}
 $('chatSend').addEventListener('click',chatSend);
 /* 채팅 로그를 롤20 채팅 기록(Chat Archive) 모양 HTML로 저장 */
@@ -1615,7 +1614,7 @@ addEventListener('storage',e=>{if(e.key==tyKey())typeShow()});$('chatSend').addE
 $('chatClr').addEventListener('click',()=>{const has=(st.chat||[]).some(m=>(m.ch||(m.t=='ooc'?'ooc':'main'))==chatCh);if(!has)return;if(!confirm(chName(chatCh)+' 탭 채팅 기록을 지울까요?'))return;st.chat=(st.chat||[]).filter(m=>(m.ch||(m.t=='ooc'?'ooc':'main'))!=chatCh);save();renderChat();fvStage()});
 $('fvIt').addEventListener('click',e=>{const pc_=e.target.closest('[data-pclose]');if(pc_){e.stopPropagation();const i=+pc_.dataset.pclose;openP=openP.filter(x=>x!=i);if(curP==i)showPane(0);else renderChans();return}
   const pb=e.target.closest('[data-pp]');if(pb){showPane(+pb.dataset.pp);return}
-  const x=e.target.closest('[data-cdel]');if(x){e.stopPropagation();const id=x.dataset.cdel,has=(st.chat||[]).some(m=>m.ch==id);if(has&&!confirm(chName(id)+' 탭을 지울까요? 이 탭의 채팅도 같이 지워져요.'))return;st.chans=chans().filter(c=>c.id!=id);st.chat=(st.chat||[]).filter(m=>m.ch!=id);if(chatCh==id)chatCh='main';save();renderChat();return}
+  const x=e.target.closest('[data-cdel]');if(x){e.stopPropagation();const id=x.dataset.cdel;if(CH_FIX.includes(id))return;consthas=(st.chat||[]).some(m=>m.ch==id);if(has&&!confirm(chName(id)+' 탭을 지울까요? 이 탭의 채팅도 같이 지워져요.'))return;st.chans=chans().filter(c=>c.id!=id);st.chat=(st.chat||[]).filter(m=>m.ch!=id);if(chatCh==id)chatCh='main';save();renderChat();return}
   const b=e.target.closest('button');if(!b)return;
   if(b.hasAttribute('data-cadd')){const id='c'+Date.now().toString(36);chans().push({id,n:'새 탭'});chatCh=id;save();renderChat();return chanEdit(id)}
   const id=b.dataset.cid,now=Date.now();if(id&&lastTab.id==id&&now-lastTab.t<400){lastTab={};return chanEdit(id)}lastTab={id,t:now};
@@ -2802,7 +2801,10 @@ if(canRoom()){const mp=pfAll().find(x=>x.master);if(soloWin&&mp&&isMasterDev()){
    무대 순서: 배경(꽉 채움) → 스탠딩 뒤 이미지 → 스탠딩 → 스탠딩 앞 이미지 → 일러 → 대사창
    키퍼가 레이어 창에서 넣고 옮기면, 방에서는 친구 화면에도 똑같이 보여요. 장면은 레이어 묶음을 저장해 한 번에 바꿔요. */
 const lyId=()=>'l'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-const lyAll=()=>Array.isArray(st.layers)?st.layers:(st.layers=[]);
+/* 방에서 키퍼가 아닌 사람이 넣은 레이어는 자기 화면에만 (st.myLy, 방으로 보내지 않음) */
+const lyMine=()=>{try{return !!room&&!isKeeperRoom()}catch(e){return false}};
+const lyAll=()=>lyMine()?(Array.isArray(st.myLy)?st.myLy:(st.myLy=[])):(Array.isArray(st.layers)?st.layers:(st.layers=[]));
+const lyShown=()=>lyMine()?[...(Array.isArray(st.layers)?st.layers:[]),...lyAll()]:lyAll();
 const lyOk=l=>l&&okImg(l.src);
 let lySel=null;
 if(st.bg&&!st.layers){st.layers=[{id:lyId(),n:'배경',src:st.bg.src,on:1,mode:'cover',front:0,x:50,y:50,w:40,op:1}];delete st.bg;save()}
@@ -2813,9 +2815,9 @@ function lyEl(l){const u=`url("${String(l.src).replace(/"/g,'%22')}")`;
   return `<div class="lyr fr" data-ly="${esc(l.id)}" style="left:${+l.x}%;top:${+l.y}%;width:${+l.w}%;opacity:${+l.op||1}"><img src="${esc(l.src)}" alt="" draggable="false"><i class="lyH" data-lyh></i></div>`}
 function lyRender(){const sc=$('fvScr');if(!sc)return;
   for(const k of [0,1]){let el=$('fvLy'+k);if(!el){el=document.createElement('div');el.id='fvLy'+k;el.className='fvLy'+(k?' front':'');el.setAttribute('aria-hidden','true');if(k)$('fvCg')?sc.insertBefore(el,$('fvCg')):sc.append(el);else sc.prepend(el)}
-    el.innerHTML=lyAll().filter(l=>l.on&&lyOk(l)&&!!l.front==!!k).map(lyEl).join('')}
+    el.innerHTML=lyShown().filter(l=>l.on&&lyOk(l)&&!!l.front==!!k).map(lyEl).join('')}
   sc.querySelectorAll('.lyr').forEach(e=>e.classList.toggle('sel',e.dataset.ly===lySel));
-  sc.classList.toggle('lyEdit',!!document.querySelector('.pwin[data-w="5"]')&&keeper())}
+  sc.classList.toggle('lyEdit',!!document.querySelector('.pwin[data-w="5"]'))}
 function lyList(){const el=$('fvLayW');if(!el)return;const L=lyAll(),sel=L.find(l=>l.id===lySel);
   const row=(l,i)=>`<li class="lyRow${l.id===lySel?' on':''}" data-lid="${esc(l.id)}"><button type="button" class="lyEye${l.on?' v':''}" data-la="eye" aria-label="${l.on?'숨기기':'보이기'}" title="${l.on?'보이는 중 (누르면 숨김)':'숨김 (누르면 보임)'}">${l.on?'●':'○'}</button><span class="lyTh" style="background-image:url(&quot;${esc(String(l.src).replace(/"/g,'%22'))}&quot;)"></span><span class="lyN">${esc(l.n||'이미지')}<small>${l.mode=='cover'?'꽉 채움':'자유 배치'} · ${l.front?'스탠딩 앞':'스탠딩 뒤'}</small></span><button type="button" data-la="up" aria-label="위로" title="위로 (앞에 보이게)"${i==L.length-1?' disabled':''}>▲</button><button type="button" data-la="dn" aria-label="아래로" title="아래로 (뒤에 보이게)"${i==0?' disabled':''}>▼</button><button type="button" data-la="del" aria-label="지우기" title="지우기">×</button></li>`;
   const sc=ls.get('trpg-scenes-'+S.id,[]);
@@ -2840,7 +2842,7 @@ function lyPick(cb,cur){const d=document.createElement('dialog');d.className='qD
   d.querySelector('.no').addEventListener('click',()=>d.close());d.addEventListener('close',()=>d.remove());d.showModal();U.focus()}
 async function lyShrink(file){return new Promise(ok=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(im.src);const png=/png|webp|gif/.test(file.type);ok(c.toDataURL(png?'image/webp':'image/jpeg',.85))};im.onerror=()=>ok(null);im.src=URL.createObjectURL(file)})}
 {const home=document.createElement('div');home.hidden=true;home.innerHTML='<div id="fvLayW" class="fvLayW"></div>';document.body.append(home)}
-$('fvLayW').addEventListener('click',e=>{if(!keeper())return;const L=lyAll();const r=e.target.closest('[data-lid]'),l=r&&L.find(x=>x.id===r.dataset.lid),a=e.target.closest('[data-la]')?.dataset.la;
+$('fvLayW').addEventListener('click',e=>{const L=lyAll();const r=e.target.closest('[data-lid]'),l=r&&L.find(x=>x.id===r.dataset.lid),a=e.target.closest('[data-la]')?.dataset.la;
   if(a=='add')return lyPick((src,n)=>{const first=!L.length;const o={id:lyId(),n:n||(first?'배경':'이미지'),src,on:1,mode:first?'cover':'free',front:0,x:50,y:45,w:36,op:1};L.push(o);lySel=o.id;lySave()});
   if(a=='img'){const o=L.find(x=>x.id===lySel);if(o)lyPick((src)=>{o.src=src;lySave()},o.src);return}
   if(a=='ssave'){const n=$('lySn').value.trim()||('장면 '+(ls.get('trpg-scenes-'+S.id,[]).length+1));const sc=ls.get('trpg-scenes-'+S.id,[]);const i=sc.findIndex(x=>x.n==n);const it={n,layers:structuredClone(L)};if(i>=0)sc[i]=it;else sc.push(it);ls.set('trpg-scenes-'+S.id,sc);lyList();return}
@@ -2857,13 +2859,13 @@ $('fvLayW').addEventListener('click',e=>{if(!keeper())return;const L=lyAll();con
 $('fvLayW').addEventListener('input',e=>{const f=e.target.dataset.lf,o=lyAll().find(x=>x.id===lySel);if(!f||!o)return;if(f=='op'){o.op=+e.target.value/100;save();lyRender()}else{o.n=e.target.value;save()}});
 $('fvLayW').addEventListener('change',e=>{if(e.target.dataset.lf){lySave()}});
 /* 무대에서 자유 배치 그림 끌기 · 크기 바꾸기 (레이어 창이 열려 있을 때만) */
-document.addEventListener('pointerdown',e=>{const t=e.target.closest('.fvScr.lyEdit .lyr.fr');if(!t||!keeper())return;const o=lyAll().find(x=>x.id===t.dataset.ly);if(!o)return;e.preventDefault();
+document.addEventListener('pointerdown',e=>{const t=e.target.closest('.fvScr.lyEdit .lyr.fr');if(!t)return;const o=lyAll().find(x=>x.id===t.dataset.ly);if(!o)return;e.preventDefault();
   const sc=$('fvScr').getBoundingClientRect(),rs=!!e.target.closest('[data-lyh]'),x0=e.clientX,y0=e.clientY,ox=+o.x,oy=+o.y,ow=+o.w;if(lySel!==o.id){lySel=o.id;lyList()}t.classList.add('sel');t.setPointerCapture(e.pointerId);
   const mv=ev=>{const dx=(ev.clientX-x0)/sc.width*100,dy=(ev.clientY-y0)/sc.height*100;if(rs){o.w=Math.max(4,Math.min(200,ow+dx))}else{o.x=Math.max(-50,Math.min(150,ox+dx));o.y=Math.max(-50,Math.min(150,oy+dy))}t.style.left=o.x+'%';t.style.top=o.y+'%';t.style.width=o.w+'%'};
   const up=()=>{t.removeEventListener('pointermove',mv);t.removeEventListener('pointerup',up);o.x=Math.round(o.x*10)/10;o.y=Math.round(o.y*10)/10;o.w=Math.round(o.w*10)/10;lySave()};t.addEventListener('pointermove',mv);t.addEventListener('pointerup',up)});
 new MutationObserver(()=>{try{lyRender();if(document.querySelector('.pwin[data-w="5"]'))lyList()}catch(e){}}).observe(document.body,{childList:true});
 {const _f=fvStage;fvStage=function(){const r=_f.apply(this,arguments);try{lyRender()}catch(e){}return r}}
-$('kp')?.addEventListener('click',()=>setTimeout(()=>{if(!keeper())document.querySelector('.pwin[data-w="5"] .pwX')?.click();lyRender()},0));
+$('kp')?.addEventListener('click',()=>setTimeout(()=>{lyRender()},0));
 $('fvTabs').addEventListener('click',e=>{if(!e.target.closest('[data-fp="5"]')||ls.get('trpg-pwin5',null))return;const w=document.querySelector('.pwin[data-w="5"]'),c=document.querySelector('#fv>.fvR');if(!w||!c)return;const r=c.getBoundingClientRect();w.style.left=Math.round(r.left)+'px';w.style.top=Math.round(r.top)+'px';w.style.width=Math.round(Math.min(400,r.width))+'px';w.style.height=Math.round(Math.min(620,r.height))+'px'});
 lyRender();lyList();
 {const fit=()=>{const f=$('fv');if(!f)return;document.documentElement.style.setProperty('--lcTop',Math.round(f.getBoundingClientRect().top+scrollY)+'px')};fit();addEventListener('resize',fit);if(window.ResizeObserver){const ro=new ResizeObserver(fit);for(const e of document.body.children){if(e.id=='fv')break;ro.observe(e)}}$('kp')?.addEventListener('click',()=>setTimeout(fit,0))}
