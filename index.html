@@ -987,7 +987,7 @@ header #fvTabs .fvSep{height:22px!important;margin:0 6px!important}
 header .ptW,header .tog,header .roomB,header #roomBtn{height:40px;box-sizing:border-box;border:1px solid var(--lcLine);border-radius:8px;padding:0 12px;background:var(--lcCard)}
 header .tog{display:flex;align-items:center;gap:8px}
 }
-@media (min-width:1001px) and (max-width:1399px){body.keeper header #fvTabs{position:static;translate:none;margin:0 auto 0 0!important}}
+
 /* 스탠딩: 사진처럼 무대 절반쯤에서 시작해 대사창 바로 위에 선다, 서로 붙여서 가운데 */
 .fvScr .fvChars{top:25cqh!important;bottom:calc(1.2cqh + max(96px,14cqh))!important}
 /* 윗줄 상자 높이 40px로 통일, 오른쪽 상자 사이 간격 10px */
@@ -1094,6 +1094,11 @@ body:not(.keeper) #fvTabs [data-fp="6"]{display:none!important}
 .mmPrev{min-width:0;overflow:hidden;text-overflow:ellipsis;font-weight:400;font-size:12.5px;color:var(--sub)}
 #kHelpIn .mmF[open]:not([data-mf=fore]):not([data-mf=place])>summary .mmPrev{display:none}
 #kHelpIn .mmDoc .doc{max-height:none!important;border:0;padding:0;background:none}
+/* 윗줄 아이콘은 늘 정중앙, 키퍼 줄 아래에만 회색선 하나 */
+header #fvTabs{margin:0!important}
+body.keeper:not(.noMaster) header{border-bottom:0!important;margin-bottom:0}
+body.keeper .kbar{padding-top:0;padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid var(--lcLine)}
+.kbar .ptW{margin:0 14px 0 0}.kbar .ptW .ptB{border:0;background:none;padding:4px 8px;font-size:12.5px;min-height:0}
 </style>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/brands.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
 </head>
@@ -3036,6 +3041,14 @@ $('fvTabs').addEventListener('click',e=>{if(e.target.closest('[data-fp="6"]'))se
 $('kp')?.addEventListener('click',()=>setTimeout(()=>{if(!keeper())document.querySelector('.pwin[data-w="6"] .pwX')?.click()},0));
 renderRoomBtn();roomKeeperLock();if(room)roomConnect();
 }
+
+/* 윗줄이 좁아 가운데 아이콘과 플레이타임 상자가 겹치면 상자를 아래 키퍼 줄로 내린다 */
+{const hdFit=()=>{const t=document.getElementById('ptW'),rm=document.querySelector('header .roomW'),ic=document.querySelector('header #fvTabs'),kb=document.querySelector('.kbar');if(!t||!rm||!ic||!kb)return;
+  if(t.parentElement!=rm.parentElement)rm.before(t);
+  if(innerWidth>1000&&t.offsetWidth&&t.getBoundingClientRect().left<ic.getBoundingClientRect().right+12)kb.querySelector('.sp').after(t)};
+let r=0;const go=()=>{cancelAnimationFrame(r);r=requestAnimationFrame(hdFit)};
+addEventListener('resize',go);new MutationObserver(go).observe(document.body,{attributes:true,attributeFilter:['class']});
+if(window.ResizeObserver)new ResizeObserver(go).observe(document.querySelector('header .roomW'));setTimeout(go,0)}
 </script>
 </body>
 </html>
