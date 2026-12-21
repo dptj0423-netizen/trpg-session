@@ -1359,7 +1359,7 @@ const STAGE_LINES=8,STAGE_MAX=4;
 function fvCast(P,K,cur){const lines=[];for(const c of [...(st.chat||[])].reverse()){if((c.ch||'main')!='main')continue;if(c.t=='desc'||(st.sceneAt&&c.at<st.sceneAt))break;if(c.t=='pc'||c.t=='kpc'||c.t=='npc'){lines.push(c);if(lines.length>=STAGE_LINES)break}}
   const ppl=[];for(const c of lines){const id=c.t+':'+c.n;if(ppl.some(x=>x.id==id))continue;const o=c.t=='pc'?P:c.t=='kpc'?K:npcFind(c.n);if(!o||!(bustOf(o,c.e)||okImg(o.img)))continue;ppl.push({id,t:c.t,o,e:(o.faceAt&&o.faceAt>(c.at||0)&&o.face)?o.face:c.e,first:0});if(ppl.length>=STAGE_MAX)break}
   const npcOrder=[];for(const c of (st.chat||[]))if(c.t=='npc'&&!npcOrder.includes(c.n))npcOrder.push(c.n);
-  const arr=[...lines].reverse().map(c=>c.t+':'+c.n);const rank=x=>arr.indexOf(x.id);ppl.sort((a,b)=>rank(a)-rank(b));
+  const arr=[...lines].reverse().map(c=>c.t+':'+c.n);const rank=x=>arr.indexOf(x.id);ppl.sort((a,b)=>rank(a)-rank(b));{/* PC와 KPC는 늘 나란히: 나중에 나온 쪽을 먼저 나온 쪽 바로 옆으로 */const ip=ppl.findIndex(x=>x.t=='pc'),ik=ppl.findIndex(x=>x.t=='kpc');if(ip>=0&&ik>=0&&Math.abs(ip-ik)>1){const lo=Math.min(ip,ik),hi=Math.max(ip,ik);const [m]=ppl.splice(hi,1);ppl.splice(lo+1,0,m)}}
   const fc=$('fvChars'),sig=ppl.map(x=>x.id+'~'+(x.e||'')).join('|');
   if(fc.dataset.sig!==sig){const had=new Set((fc.dataset.ids||'').split('|'));fc.dataset.sig=sig;fc.dataset.ids=ppl.map(x=>x.id).join('|');
     fc.innerHTML=ppl.map(x=>bustHtml(x.o,x.t,had.has(x.id)?'':' in',x.e).replace('<div class="bust','<div data-id="'+esc(x.id)+'" class="bust')).join('');fc.dataset.n=ppl.length;const n=ppl.length,span=n>=4?66:n==3?50:34;[...fc.children].forEach((b,i)=>b.style.left=(n==1?50:50-span/2+span*i/(n-1))+'%');fvSpread();[...fc.children].forEach(b=>window.__fvRO?.observe(b))}
