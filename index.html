@@ -618,9 +618,9 @@ body.keeper section:has(#pcStats) .stats button:hover{background:light-dark(#ece
 .chat .desc::before{content:"";display:block;height:2px;background:rgb(225,225,225);margin:0 -16px 7px -15px}
 .chat .desc b{display:inline!important;color:inherit!important;font-size:inherit!important;letter-spacing:0!important}
 .chat a.cs{text-decoration:none}
-/* 세션 화면 한정: desc 배경 흰색, 연달아 나오면 가로선 없음 */
-.chat .desc{background:light-dark(#fff,#1c1c1e)!important}
-.chat .desc+.desc::before{display:none}.chat .desc+.desc{padding-top:0!important}
+/* desc: 롤20처럼 연회색 바탕, 연달아 나오면 가로선 없이 조금 띄움 */
+.chat .desc{background:light-dark(#f1f1f1,#1c1c1e)!important}
+.chat .desc+.desc::before{display:none}.chat .desc+.desc{padding-top:2px!important}
 .chat .m.r2.coc .tx{text-align:left!important}.chat .m.r2.coc table{margin-top:4px;font-size:13px}
 
 /* 왼쪽 칸 접기: 세로 아이콘 줄의 탐사자/KPC */
@@ -845,6 +845,7 @@ body.oocNick #chatAsB{pointer-events:none}body.oocNick #chatAsB svg{display:none
 .fvSend .mcBar{margin:0 0 0 auto!important;justify-content:flex-end;flex:1 1 auto;min-width:0}
 .fvSend #chatSend{align-self:flex-start}
 </style>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/brands.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
 </head>
 <body>
 <header>
