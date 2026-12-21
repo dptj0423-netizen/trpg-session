@@ -838,6 +838,12 @@ body.oocNick #chatAsB{pointer-events:none}body.oocNick #chatAsB svg{display:none
 .fvScr .fvChars{top:38cqh!important;bottom:2cqh!important}
 .fvScr .fvChars .bust{height:100%!important;max-height:none!important}
 .fvScr .fvDlg,.fvScr.cgOn .fvDlg{left:50%!important;right:auto!important;translate:-50% 0;width:max(320px,55.5%)!important;bottom:1.2cqh!important;min-height:max(96px,14cqh)!important;border-radius:6px!important;z-index:6;padding:clamp(14px,2.4cqh,22px) clamp(48px,5cqw,64px) clamp(14px,2.4cqh,22px) clamp(20px,2.4cqw,34px)!important;box-sizing:border-box}
+
+/* 매크로는 전송 버튼 바로 왼쪽 */
+.fvSend{flex-wrap:nowrap!important;align-items:flex-start!important}
+.fvSend .note:empty{display:none}
+.fvSend .mcBar{margin:0 0 0 auto!important;justify-content:flex-end;flex:1 1 auto;min-width:0}
+.fvSend #chatSend{align-self:flex-start}
 </style>
 </head>
 <body>
@@ -930,10 +936,9 @@ body.oocNick #chatAsB{pointer-events:none}body.oocNick #chatAsB svg{display:none
     </div>
     <div class="fvIn" id="fvIn"><div class="typing" id="typing" hidden aria-live="polite"></div><div class="fvGrip" id="fvGrip" role="separator" aria-orientation="horizontal" aria-label="입력칸 높이 조절" tabindex="0"></div>
       <div class="fvIt" id="fvIt"></div>
-      <div class="mcBar" id="mcBar" aria-label="매크로"></div>
       <div class="fvAs"><button class="av" id="chatAv" type="button" aria-label="표정 · 프사 고르기"></button><select id="chatAs" hidden aria-hidden="true" tabindex="-1"></select><div class="dd" id="chatDd"><button type="button" id="chatAsB" aria-haspopup="listbox" aria-expanded="false"><span></span><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><ul role="listbox" id="chatAsL" hidden></ul></div></div>
             <textarea id="chatTx" aria-label="채팅 입력"></textarea>
-      <div class="fvSend"><span class="note" id="chatHint"></span><button class="small" id="chatClr" title="지금 탭의 채팅 기록을 모두 지워요">기록 비우기</button><button class="pri" id="chatSend">전송</button></div>
+      <div class="fvSend"><span class="note" id="chatHint"></span><button class="small" id="chatClr" title="지금 탭의 채팅 기록을 모두 지워요">기록 비우기</button><div class="mcBar" id="mcBar" aria-label="매크로"></div><button class="pri" id="chatSend">전송</button></div>
     </div>
   </div>
 </div>
@@ -1215,9 +1220,24 @@ function fvCast(P,K,cur){const lines=[];for(const c of [...(st.chat||[])].revers
   const prev=lines[1],duo=cur&&prev&&((cur.t=='pc'&&prev.t=='kpc')||(cur.t=='kpc'&&prev.t=='pc'))?prev.t+':'+prev.n:'';
   fc.querySelectorAll('.bust').forEach(b=>{const on=b.dataset.id==sid,lit=on||b.dataset.id==duo;b.classList.toggle('spk',on);b.classList.toggle('duo',!on&&lit);b.classList.toggle('dim',!!sid&&!lit)})}
 /* 서 있는 인물 사이 간격을 그림 너비와 상관없이 똑같이 */
+/* 그림 속 투명한 여백은 빼고, 사람이 그려진 부분끼리 간격을 똑같이 */
+const fvTrim={};
+function imgTrim(im){const k=im.currentSrc||im.src;if(k in fvTrim)return fvTrim[k];
+  if(!im.complete||!im.naturalWidth){im.addEventListener('load',()=>{try{fvSpread()}catch(e){}},{once:true});return null}
+  let t=[0,0];try{const w=Math.min(240,im.naturalWidth),h=Math.max(1,Math.round(im.naturalHeight*w/im.naturalWidth));const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.drawImage(im,0,0,w,h);const d=g.getImageData(0,0,w,h).data;
+    let L=-1,R=-1;for(let x=0;x<w&&L<0;x++)for(let y=0;y<h;y+=2)if(d[(y*w+x)*4+3]>24){L=x;break}
+    for(let x=w-1;x>=0&&R<0;x--)for(let y=0;y<h;y+=2)if(d[(y*w+x)*4+3]>24){R=x;break}
+    if(L>=0&&R>=L)t=[L/w,(w-1-R)/w]}catch(e){}
+  return fvTrim[k]=t}
+function visX(b){const r=b.getBoundingClientRect();const im=b.querySelector('img');
+  if(im){const t=imgTrim(im);if(!t)return null;const q=im.getBoundingClientRect();return[Math.max(r.left,q.left+t[0]*q.width),Math.min(r.right,q.right-t[1]*q.width),r]}
+  const sv=b.querySelector('svg');if(sv){try{const vb=sv.viewBox.baseVal,q=sv.getBoundingClientRect(),bb=sv.getBBox();if(vb&&vb.width){const k=Math.min(q.width/vb.width,q.height/vb.height),ox=q.left+(q.width-vb.width*k)/2;return[ox+(bb.x-vb.x)*k,ox+(bb.x-vb.x+bb.width)*k,r]}}catch(e){}}
+  return[r.left,r.right,r]}
 function fvSpread(){const fc=$('fvChars');if(!fc)return;const bs=[...fc.children];const n=bs.length;if(n<2)return;const W=fc.clientWidth;if(!W)return;
-  const ws=bs.map(b=>b.getBoundingClientRect().width);if(ws.some(w=>!w))return;const sum=ws.reduce((a,b)=>a+b,0);
-  const g=Math.min(W*.008,(W*.94-sum)/(n-1));let x=(W-(sum+g*(n-1)))/2;bs.forEach((b,i)=>{b.style.left=(x+ws[i]/2)+'px';x+=ws[i]+g})}
+  const vs=bs.map(visX);if(vs.some(v=>!v||!v[2].width))return;
+  const vw=vs.map(v=>Math.max(1,v[1]-v[0])),sum=vw.reduce((a,b)=>a+b,0);
+  const g=Math.min(W*.03,(W*.96-sum)/(n-1));let x=(W-(sum+g*(n-1)))/2;
+  bs.forEach((b,i)=>{const [l,,r]=vs[i];const padL=l-r.left;b.style.left=(x-padL+r.width/2)+'px';x+=vw[i]+g})}
 let fvRaf=0;window.__fvRO=window.ResizeObserver?new ResizeObserver(()=>{cancelAnimationFrame(fvRaf);fvRaf=requestAnimationFrame(()=>{try{fvSpread()}catch(e){}})}):null;
 addEventListener('resize',()=>{try{fvSpread()}catch(e){}});
 function bustHtml(o,who,cls,e){const half=bustOf(o,e);const img=half||okImg(o.img);if(half)cls=(cls||'')+' half';
