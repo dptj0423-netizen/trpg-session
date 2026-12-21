@@ -798,6 +798,9 @@ body.inLobby{overflow:hidden}
 .lbDel{all:unset;cursor:pointer;margin-left:auto;font-size:13px;color:#c0392b}
 .pfWho{display:flex;align-items:center;gap:12px;padding-bottom:20px;margin-bottom:8px;border-bottom:1px solid var(--line)}
 .pfAv.sm{width:44px;height:44px;border-width:0}.pfAv.sm b{font-size:18px}.pfWho>b{font-size:16px}
+.pfSw+.pfSw2{margin-left:0}.pfGrid>li{position:relative}
+.pfPen{position:absolute;top:-6px;right:-6px;width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0}
+.pfPen svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}.pfPen:hover{background:var(--hov)}.pfPen:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .pfSw{margin-left:auto;font:inherit;font-size:13px;padding:6px 12px;border:1px solid var(--line);border-radius:4px;background:transparent;color:var(--ink);cursor:pointer}
 .pfJoin h2{font-size:14px;margin:20px 0 8px;color:var(--sub);font-weight:600}
 .pfJoinRow{display:flex;gap:8px;align-items:stretch}.pfJoinRow .lbGo{width:auto;margin:0}
@@ -2678,16 +2681,17 @@ function lbShell(){let l=$('lobby');if(!l){l=document.createElement('div');l.id=
 const avBig=(q,cls='')=>`<span class="pfAv${cls}">${q.pic?`<img src="${q.pic}" alt="">`:`<b>${esc((q.name||'?')[0])}</b>`}</span>`;
 /* 1) 프로필 고르기 */
 function showLobby(manage){if(!canRoom())return;const l=lbShell();const ps=pfAll();
-  l.innerHTML=`<div class="lbCard pfPick"><h1>누가 들어오나요?</h1><ul class="pfGrid">${ps.map(q=>`<li><button type="button" class="pfTile" data-pf="${esc(q.id)}">${avBig(q)}<span class="pfN">${esc(q.name)}</span>${q.room?`<span class="pfR">방 ${esc(q.room.code)}</span>`:''}${manage?'<span class="pfEd" aria-hidden="true">편집</span>':''}</button></li>`).join('')}
+  l.innerHTML=`<div class="lbCard pfPick"><h1>누가 들어오나요?</h1><ul class="pfGrid">${ps.map(q=>`<li><button type="button" class="pfTile" data-pf="${esc(q.id)}">${avBig(q)}<span class="pfN">${esc(q.name)}</span>${q.room?`<span class="pfR">방 ${esc(q.room.code)}</span>`:''}${manage?'<span class="pfEd" aria-hidden="true">편집</span>':''}</button>${manage?'':`<button type="button" class="pfPen" data-pfed="${esc(q.id)}" aria-label="${esc(q.name)} 이름·사진 바꾸기" title="이름·사진 바꾸기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></button>`}</li>`).join('')}
     ${manage?'':`<li><button type="button" class="pfTile add" data-pfadd>${'<span class="pfAv"><b>+</b></span>'}<span class="pfN">프로필 추가</span></button></li>`}</ul>
     ${ps.length?`<button type="button" class="pfMan" data-pfman>${manage?'완료':'프로필 관리'}</button>`:''}</div>`;
-  l.onclick=e=>{const t=e.target.closest('[data-pf],[data-pfadd],[data-pfman]');if(!t)return;
+  l.onclick=e=>{const ed=e.target.closest('[data-pfed]');if(ed){const q=pfAll().find(x=>x.id==ed.dataset.pfed);if(q)pfForm(q,0,'pick');return}
+    const t=e.target.closest('[data-pf],[data-pfadd],[data-pfman]');if(!t)return;
     if(t.dataset.pfman!=null){showLobby(!manage);return}
     if(t.dataset.pfadd!=null){pfForm(null);return}
     const q=pfAll().find(x=>x.id==t.dataset.pf);if(!q)return;if(manage){pfForm(q);return}pfEnter(q)};
   if(!ps.length)pfForm(null,1)}
 /* 2) 프로필 만들기·고치기 */
-function pfForm(q,first){const l=lbShell();const isNew=!q;q=q?{...q}:{id:'p'+Date.now().toString(36),name:'',pic:'',master:0,room:null};
+function pfForm(q,first,from){const l=lbShell();const isNew=!q,q0=q;q=q?{...q}:{id:'p'+Date.now().toString(36),name:'',pic:'',master:0,room:null};
   const canM=isMasterDev()&&!pfAll().some(x=>x.master&&x.id!=q.id);
   l.innerHTML=`<div class="lbCard pfForm"><h1>${isNew?'프로필 추가':'프로필 편집'}</h1><div class="pfFormRow"><button type="button" class="pfPicB" id="pfPicB" aria-label="사진 고르기"></button><input id="pfPic" type="file" accept="image/*" hidden><input id="pfName" maxlength="24" aria-label="이름" autocomplete="off"></div>
     ${canM?`<label class="pfM"><input type="checkbox" id="pfMas"${q.master||isNew&&!pfAll().length?' checked':''}> 마스터</label>`:''}
@@ -2696,14 +2700,14 @@ function pfForm(q,first){const l=lbShell();const isNew=!q;q=q?{...q}:{id:'p'+Dat
   g('#pfPicB').onclick=()=>g('#pfPic').click();g('#pfPic').onchange=async()=>{const f=g('#pfPic').files[0];if(!f)return;const u=await shrinkImg(f);if(u){q.pic=u;pv()}};
   g('#pfName').addEventListener('keydown',e=>{if(e.key=='Enter')l.querySelector('[data-a=save]').click()});
   l.onclick=async e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(!a)return;
-    if(a=='back'){showLobby(!isNew);return}
+    if(a=='back'){from=='join'?pfJoin(q0):from=='pick'?showLobby():showLobby(!isNew);return}
     if(a=='del'){if(!await askYes('「'+q.name+'」 프로필을 지울까요?','지우기'))return;pfPut(pfAll().filter(x=>x.id!=q.id));showLobby();return}
     const name=g('#pfName').value.trim();if(!name){er('이름을 적어줘요.');g('#pfName').focus();return}
     q.name=name;if(canM)q.master=g('#pfMas').checked?1:0;
     if(q.room){q.room.nick=name;q.room.pic=q.pic;try{await rpc('join_room',{p_code:q.room.code,p_nick:name,p_avatar:q.pic||null,p_member:q.room.member})}catch(x2){}}
     const ps=pfAll();const i=ps.findIndex(x=>x.id==q.id);if(i>=0)ps[i]=q;else ps.push(q);pfPut(ps);
     if(window.__pf==q.id&&room){room=q.room;roomIdent();roomPic()}
-    isNew?pfEnter(q):showLobby(1)};
+    isNew?pfEnter(q):from=='join'?pfJoin(q):from=='pick'?showLobby():showLobby(1)};
   setTimeout(()=>g('#pfName').focus(),0)}
 /* 3) 프로필로 들어가기: 방이 있으면 바로 그 방, 없으면 방 코드 입력 */
 async function pfEnter(q){const same=window.__pf==q.id&&room&&q.room&&room.code==q.room.code;
@@ -2711,7 +2715,7 @@ async function pfEnter(q){const same=window.__pf==q.id&&room&&q.room&&room.code=
   if(room){if(isKeeperRoom()&&!keeper())$('kp').click();hideLobby();navApp();return}
   pfJoin(q)}
 function pfJoin(q){const l=lbShell();const M=!!q.master;navTo('join');
-  l.innerHTML=`<div class="lbCard pfJoin"><div class="pfWho">${avBig(q,' sm')}<b>${esc(q.name)}</b><button type="button" class="pfSw" data-a="sw">프로필 바꾸기</button></div>
+  l.innerHTML=`<div class="lbCard pfJoin"><div class="pfWho">${avBig(q,' sm')}<b>${esc(q.name)}</b><button type="button" class="pfSw" data-a="ed">이름 바꾸기</button><button type="button" class="pfSw pfSw2" data-a="sw">프로필 바꾸기</button></div>
     <h2>방 입장</h2><div class="pfJoinRow"><input id="lbCode" aria-label="방 코드" autocapitalize="characters" autocomplete="off"><button type="button" class="lbGo" data-a="join">입장</button></div>
     ${M?`<h2>새 방</h2><button type="button" class="lbGo" data-a="make">새 방 만들기</button><details><summary>키퍼 키로 들어가기</summary><div class="pfJoinRow"><input id="lbKK" aria-label="키퍼 키" autocomplete="off"><button type="button" class="lbGo sub" data-a="kk">입장</button></div></details>`:''}
     <p class="lbE" aria-live="polite"></p></div>`;
@@ -2719,6 +2723,7 @@ function pfJoin(q){const l=lbShell();const M=!!q.master;navTo('join');
   g('#lbCode').addEventListener('keydown',e=>{if(e.key=='Enter')l.querySelector('[data-a=join]').click()});
   l.onclick=async e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
     if(a=='sw'){history.back();return}
+    if(a=='ed'){pfForm(q,0,'join');return}
     let code,keeperKey=null;
     if(a=='join'){code=g('#lbCode').value.trim().toUpperCase();if(!/^[A-Z0-9-]{4,24}$/.test(code)){er('방 코드를 확인해줘요.');return}}
     if(a=='kk'){if(!M)return;const m=g('#lbKK').value.trim().match(/^KEEPER\s+([A-Z0-9-]{4,24})\s+(\S{16,})$/i);if(!m){er('키퍼 키를 복사한 그대로 붙여넣어줘요.');return}code=m[1].toUpperCase();keeperKey=m[2]}
