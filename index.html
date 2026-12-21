@@ -1068,7 +1068,7 @@ body:not(.keeper) #fvTabs [data-fp="6"]{display:none!important}
 .jrG{margin:6px 0 4px;font-size:11.5px;font-weight:700;color:var(--sub)}.jrG span{font-weight:400}
 .jrU{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .jrC{display:grid;grid-template-columns:1fr auto;align-items:center;border:1px solid var(--lcLine);border-radius:6px;background:var(--lcCard)}
-.jrC.on{border-color:var(--ink);box-shadow:inset 3px 0 0 var(--ink)}
+.jrC.on{border-color:var(--ink)}
 .jrM{all:unset;cursor:pointer;display:flex;align-items:center;gap:10px;padding:8px 10px;min-width:0}
 .jrM:hover{background:var(--hov)}.jrM:focus-visible,.jrX:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
 .jrAv{flex:none;width:36px;height:36px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:var(--pane);font-weight:700}
@@ -1081,6 +1081,10 @@ body:not(.keeper) #fvTabs [data-fp="6"]{display:none!important}
 .jrSt{display:flex;gap:12px;font-size:12px;color:var(--sub)}.jrSt b{color:var(--ink);font-weight:600}
 .jrD .small{justify-self:start}
 .jrE{color:var(--sub);font-size:12px;margin:0}
+.jrSay{grid-column:1/-1;display:flex;gap:6px;padding:0 10px 10px}
+.jrSay .jrIn{flex:1;min-width:0;font:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--lcLine);border-radius:6px;background:#fff;color:var(--ink)}
+.jrSay .jrIn:focus{outline:2px solid var(--ink);outline-offset:-1px}
+.jrC.on{box-shadow:none!important}
 </style>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/brands.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
 </head>
@@ -1200,7 +1204,7 @@ body:not(.keeper) #fvTabs [data-fp="6"]{display:none!important}
 <section class="place">
   <div class="map" id="mapBox"><svg id="map" role="img" aria-label="장소 지도"></svg></div>
   <h3 id="pname"></h3><div class="sub" id="psub"></div><p id="pdesc"></p>
-  <h2>핸드아웃 <span id="ccount" style="font-weight:400"></span></h2>
+  <h2>단서 <span id="ccount" style="font-weight:400"></span></h2>
   <div class="clues" id="clues"></div>
 </section>
 
@@ -1287,7 +1291,7 @@ body:not(.keeper) #fvTabs [data-fp="6"]{display:none!important}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
 const itOpen=new Set(),pplOpen=new Set();
-let openP=[],curP=0;const PANE_N={1:'시트',2:'핸드아웃',3:'메모'};
+let openP=[],curP=0;const PANE_N={1:'시트',2:'단서',3:'메모'};
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 
 /* ---------- 예시 시나리오 ---------- */
@@ -1364,7 +1368,7 @@ $('psub').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
 function renderClues(){
   const K=keeper(),out=[];
   S.chapters.forEach((c,ci)=>(c.clues||[]).forEach((k,ki)=>{const id=ci+'-'+ki,on=!!st.rc[id];if(on||(K&&ci==st.ch))out.push({k,id,on})}));
-  $('clues').innerHTML=out.length?out.map(({k,id,on})=>`<div class="clue${on?'':' hid'}"><span>${esc(k.n)}</span><p>${esc(k.d)}</p>${K&&k.how?`<em>얻는 법: ${esc(k.how)}</em>`:''}${K?`<button class="small" data-c="${id}">${on?'숨기기':'공개'}</button>`:''}</div>`).join(''):'<div class="empty">아직 받은 핸드아웃이 없어요</div>';
+  $('clues').innerHTML=out.length?out.map(({k,id,on})=>`<div class="clue${on?'':' hid'}"><span>${esc(k.n)}</span><p>${esc(k.d)}</p>${K&&k.how?`<em>얻는 법: ${esc(k.how)}</em>`:''}${K?`<button class="small" data-c="${id}">${on?'숨기기':'공개'}</button>`:''}</div>`).join(''):'<div class="empty">아직 받은 단서가 없어요</div>';
   {let n=0,t=0;S.chapters.forEach((c,ci)=>(c.clues||[]).forEach((k,ki)=>{if(st.rc[ci+'-'+ki])n++;if(ci==st.ch)t++}));$('ccount').textContent=K?`${n}개 공개 · 이 챕터 ${t}개`:`${n}개`}
 }
 $('clues').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;st.rc[b.dataset.c]=!st.rc[b.dataset.c];save();renderClues()});
@@ -1735,7 +1739,7 @@ $('fvTabs').addEventListener('click',e=>{const b=e.target.closest('[data-fp]');i
 /* 시트·단서·메모는 떠 있는 창으로 열기 */
 function memoFit(){const t=$('memo');if(!t)return;if(!t.offsetParent){t.style.height='';return}t.style.height='auto';t.style.height=t.scrollHeight+'px'}
 $('memo').addEventListener('input',memoFit);setTimeout(memoFit,0);
-const WIN_EL={6:'fvJrn',1:'fvSheet',2:'fvClue',3:'fvMemo',4:'fvPpl',5:'fvLayW'},WIN_N={6:'캐릭터 저널',1:'캐릭터 시트',2:'핸드아웃',3:'메모',4:'인물',5:'레이어'};let winZ=60;
+const WIN_EL={6:'fvJrn',1:'fvSheet',2:'fvClue',3:'fvMemo',4:'fvPpl',5:'fvLayW'},WIN_N={6:'캐릭터 저널',1:'캐릭터 시트',2:'단서',3:'메모',4:'인물',5:'레이어'};let winZ=60;
 function openWin(i){let w=document.querySelector(`.pwin[data-w="${i}"]`);
   if(!w){const el=$(WIN_EL[i]);if(!el)return;const ph=document.createComment('pw'+i);el.before(ph);
     w=document.createElement('div');w.className='pwin';w.dataset.w=i;w.setAttribute('role','dialog');w.setAttribute('aria-label',WIN_N[i]);
@@ -2906,7 +2910,7 @@ if(canRoom()){const mp=pfAll().find(x=>x.master);if(soloWin&&mp&&isMasterDev()){
 /* 소지품 상자 = 소지품 / 핸드아웃 탭, 아래 카드 = 인물관계도 */
 {const inv=$('fvInvC'),cc=$('fvClueC');if(inv&&cc&&!$('lcInvT')){
   const tb=document.createElement('div');tb.className='lcTabs';tb.id='lcInvT';tb.setAttribute('role','tablist');
-  tb.innerHTML='<button type="button" role="tab" data-it="inv">소지품</button><button type="button" role="tab" data-it="ho">핸드아웃</button>';
+  tb.innerHTML='<button type="button" role="tab" data-it="inv">소지품</button><button type="button" role="tab" data-it="ho">단서</button>';
   const h=inv.querySelector(':scope>h2');if(h)h.replaceWith(tb);else inv.prepend(tb);
   
   const pI=document.createElement('div');pI.className='lcPane';pI.dataset.p='inv';pI.append($('pcInv'));if($('pcNote'))pI.append($('pcNote'));
@@ -2915,7 +2919,7 @@ if(canRoom()){const mp=pfAll().find(x=>x.master);if(soloWin&&mp&&isMasterDev()){
   const show=k=>{ls.set('trpg-invtab',k);tb.querySelectorAll('button').forEach(b=>{const on=b.dataset.it==k;b.classList.toggle('on',on);b.setAttribute('aria-selected',String(on))});pI.hidden=k!='inv';pH.hidden=k!='ho'};
   show(ls.get('trpg-invtab','inv')=='ho'?'ho':'inv');
   tb.addEventListener('click',e=>{const b=e.target.closest('[data-it]');if(b)show(b.dataset.it)});
-  if($('pcard'))$('pcard').hidden=true;cc.innerHTML='<h2 class="lcH">인물관계도</h2>';{const wl=document.createElement('div');wl.id='webL';wl.className='webL';wl.setAttribute('role','list');
+  if($('pcard'))$('pcard').hidden=true;cc.innerHTML='<h2 class="lcH">인물</h2>';{const wl=document.createElement('div');wl.id='webL';wl.className='webL';wl.setAttribute('role','list');
     wl.addEventListener('click',e=>{const b=e.target.closest('[data-wi]');if(b)pick(+b.dataset.wi)});
     const fw=$('fvWeb');(fw?.querySelector('.web')||fw)?.prepend(wl)}cc.classList.add('webC');const w=$('fvWeb');if(w)cc.append(w);
   {const w=$('pcWs'),fl=$('fvLook');if(w&&fl)fl.prepend(w)}
@@ -3010,7 +3014,8 @@ function jrRender(){const L=$('jrL');if(!L||!document.querySelector('.pwin[data-
   L.innerHTML=sh.length?grp.map(g=>{const xs=sh.filter(x=>x.g==g);if(!xs.length)return'';return `<h5 class="jrG">${g} <span>${xs.length}</span></h5><ul class="jrU">${xs.map(x=>{let av='';try{av=avHtml(x.o,x.n)}catch(e){av=esc((x.n||'?')[0])}
       const on=cur==x.n,op=jrOpen==x.n,o=x.o;const lk=String(o.look||'').trim(),gd=x.k=='npc'?String(o.guide||'').trim():'';
       const st_=x.k!='npc'&&o.hp?`<div class="jrSt"><span>체력 <b>${o.hp[0]}/${o.hp[1]}</b></span><span>이성 <b>${o.san[0]}/${o.san[1]}</b></span>${o.mp?`<span>마력 <b>${o.mp[0]}/${o.mp[1]}</b></span>`:''}</div>`:'';
-      return `<li class="jrC${on?' on':''}${op?' op':''}"><button type="button" class="jrM" data-jas="${esc(x.n)}" title="${esc(x.n)}(으)로 말하기"><span class="jrAv">${av}</span><span class="jrT"><b>${esc(x.n)}</b>${x.t?`<span>${esc(x.t)}</span>`:''}</span>${on?'<em>말하는 중</em>':''}</button><button type="button" class="jrX" data-jop="${esc(x.n)}" aria-expanded="${op}" aria-label="${esc(x.n)} 자세히">${op?'접기':'자세히'}</button>${op?`<div class="jrD">${st_}${lk?`<p><span>외형</span>${esc(lk)}</p>`:''}${gd?`<p><span>이번 역할</span>${esc(gd)}</p>`:''}${!st_&&!lk&&!gd?'<p class="jrE">적힌 정보가 없어요.</p>':''}<button type="button" class="small" data-jsh="${x.k}" data-jn="${esc(x.n)}">시트 열기</button></div>`:''}</li>`}).join('')}</ul>`}).join(''):'<p class="jrE">찾는 캐릭터가 없어요.</p>'}
+      return `<li class="jrC${on?' on':''}${op?' op':''}"><button type="button" class="jrM" data-jas="${esc(x.n)}" title="${esc(x.n)}(으)로 말하기"><span class="jrAv">${av}</span><span class="jrT"><b>${esc(x.n)}</b>${x.t?`<span>${esc(x.t)}</span>`:''}</span>${on?'<em>말하는 중</em>':''}</button><button type="button" class="jrX" data-jop="${esc(x.n)}" aria-expanded="${op}" aria-label="${esc(x.n)} 자세히">${op?'접기':'자세히'}</button>${on?`<form class="jrSay" data-jsay="${esc(x.n)}"><input type="text" class="jrIn" placeholder="${esc(x.n)}(으)로 바로 보내기" aria-label="${esc(x.n)}(으)로 보낼 말" autocomplete="off"><button type="submit" class="small">보내기</button></form>`:''}${op?`<div class="jrD">${st_}${lk?`<p><span>외형</span>${esc(lk)}</p>`:''}${gd?`<p><span>이번 역할</span>${esc(gd)}</p>`:''}${!st_&&!lk&&!gd?'<p class="jrE">적힌 정보가 없어요.</p>':''}<button type="button" class="small" data-jsh="${x.k}" data-jn="${esc(x.n)}">시트 열기</button></div>`:''}</li>`}).join('')}</ul>`}).join(''):'<p class="jrE">찾는 캐릭터가 없어요.</p>'}
+$('fvJrn').addEventListener('submit',e=>{const f=e.target.closest('[data-jsay]');if(!f)return;e.preventDefault();const inp=f.querySelector('.jrIn'),t=inp.value.trim();if(!t)return;const n=f.dataset.jsay,s_=$('chatAs');if(s_.value!=n){if(![...s_.options].some(o=>o.value==n)){try{fvChatAs()}catch(x){}}s_.value=n;try{fvChatAs()}catch(x){}}const ta=$('chatTx'),keep=ta.value;ta.value=t;try{chatSend()}catch(x){console.error(x)}ta.value=keep;inp.value='';setTimeout(()=>{const g=document.querySelector('#fvJrn [data-jsay] .jrIn');if(g)g.focus()},0)});
 $('fvJrn').addEventListener('click',e=>{const a=e.target.closest('[data-jas]');if(a){const n=a.dataset.jas,s_=$('chatAs');if(![...s_.options].some(o=>o.value==n)){try{fvChatAs()}catch(x){}}s_.value=n;try{fvChatAs()}catch(x){}jrRender();$('chatTx').focus();return}
   const o=e.target.closest('[data-jop]');if(o){jrOpen=jrOpen==o.dataset.jop?null:o.dataset.jop;jrRender();return}
   const h=e.target.closest('[data-jsh]');if(h){if(h.dataset.jsh=='npc'){const n=h.dataset.jn;try{sheetEdit(n);popWin(n+' 시트','sheet')}catch(x){}}else openWin(1);return}});
