@@ -618,9 +618,9 @@ body.keeper section:has(#pcStats) .stats button:hover{background:light-dark(#ece
 .chat .desc::before{content:"";display:block;height:2px;background:rgb(225,225,225);margin:0 -16px 7px -15px}
 .chat .desc b{display:inline!important;color:inherit!important;font-size:inherit!important;letter-spacing:0!important}
 .chat a.cs{text-decoration:none}
-/* desc: 흰 바탕, 연달아 나오면 가로선 없이 롤20만큼 띄움 */
-.chat .desc{background:light-dark(#fff,#1c1c1e)!important}
-.chat .desc+.desc::before{display:none}.chat .desc+.desc{padding-top:2px!important}
+/* desc: 흰 바탕. 롤20처럼 줄마다 위에 2px 띠 + 7px 여백, 앞 줄 그림자는 그 띠가 덮는다 */
+.chat .desc{background:transparent!important}
+.chat .desc::before{background:light-dark(#fff,#1c1c1e)!important;position:relative;z-index:1}
 .chat .m.r2.coc .tx{text-align:left!important}.chat .m.r2.coc table{margin-top:4px;font-size:13px}
 
 /* 왼쪽 칸 접기: 세로 아이콘 줄의 탐사자/KPC */
@@ -1293,12 +1293,12 @@ $('chatAsL').addEventListener('keydown',e=>{const it=[...$('chatAsL').children],
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#chatDd'))ddOpen(false)});
 
 /* 롤20식 채팅 서식: **굵게** *기울임* ***굵은기울임*** ``코드`` ~~취소선~~ [글](주소) [글](#" style="꾸미기") [x](그림주소#.png) [[1d100]] */
-const CSS_OK=/^(box-shadow|text-transform|min-width|min-height|max-height|overflow|word-break|text-indent|color|background|background-color|font-size|font-weight|font-style|font-family|text-decoration|text-shadow|text-align|letter-spacing|line-height|border|border-[a-z-]+|border-radius|padding|padding-[a-z]+|margin|margin-[a-z]+|display|opacity|width|height|max-width|vertical-align|white-space|word-spacing|font-variant|float|clear)$/;
-function cleanCss(c){return String(c||'').split(';').map(d=>{const i=d.indexOf(':');if(i<0)return'';const k=d.slice(0,i).trim().toLowerCase(),v=d.slice(i+1).trim();if(!CSS_OK.test(k)||/url\s*\(|expression|javascript|[<>{}]/i.test(v))return'';if(k=='display'&&!/^(inline|inline-block|block|none)$/.test(v))return'';if((k=='float'||k=='clear')&&!/^(left|right|none|both)$/.test(v))return'';return k+':'+v}).filter(Boolean).join(';')}
+const CSS_OK=/^(box-shadow|text-transform|min-width|min-height|max-height|overflow|word-break|text-indent|color|background|background-color|background-image|font-size|font-weight|font-style|font-family|text-decoration|text-shadow|text-align|letter-spacing|line-height|border|border-[a-z-]+|border-radius|padding|padding-[a-z]+|margin|margin-[a-z]+|display|opacity|width|height|max-width|vertical-align|white-space|word-spacing|font-variant|float|clear)$/;
+function cleanCss(c){return String(c||'').split(';').map(d=>{const i=d.indexOf(':');if(i<0)return'';const k=d.slice(0,i).trim().toLowerCase(),v=d.slice(i+1).trim();if(!CSS_OK.test(k)||/url\s*\(|expression|javascript|[<>{}]/i.test(v))return'';if(k=='background-image'&&!/^(repeating-)?(linear|radial|conic)-gradient\(/i.test(v))return'';if(k=='display'&&!/^(inline|inline-block|block|none)$/.test(v))return'';if((k=='float'||k=='clear')&&!/^(left|right|none|both)$/.test(v))return'';return k+':'+v}).filter(Boolean).join(';')}
 function inlineRoll(q){const st_=q.match(/^(.+?)=(-?\d+)\|(.*)$/);if(st_)return `<span class="ir" title="${esc(st_[1]+' = '+st_[3])}">${st_[2]}</span>`;const d=diceExpr(q);return d?`<span class="ir" title="${esc(q+' = '+d.r)}">${d.v}</span>`:esc('[['+q+']]')}
 function mdText(t){return esc(t).replace(/``(.+?)``/g,'<code>$1</code>').replace(/\*\*\*(.+?)\*\*\*/g,'<b><i>$1</i></b>').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\*(.+?)\*/g,'<i>$1</i>').replace(/~~(.+?)~~/g,'<s>$1</s>')}
 function decQ(x){return String(x||'').replace(/&#34;|&quot;/g,'"').replace(/&#39;|&apos;/g,"'")}
-function richText(x){x=decQ(x);const re=/\[\[(.+?)\]\]|\[([^\]]*)\]\(\s*(https?:\/\/[^\s"()]*(?:\([^\s"()]*\)[^\s"()]*)*|[^"()\n]*?)\s*(?:"\s*style\s*=\s*"((?:[^"()]|\([^()]*\))*)"?\s*)?\)/g;let out='',i=0,m;
+function richText(x){x=decQ(x);const re=/\[\[(.+?)\]\]|\[([^\]]*)\]\(\s*(https?:\/\/[^\s"()]*(?:\([^\s"()]*\)[^\s"()]*)*|[^"()\n]*?)\s*(?:"\s*style\s*=\s*"((?:[^"()]|\([^()]*\))*)"?\s*)?(?:\)|$)/g;let out='',i=0,m;
   while((m=re.exec(x))){out+=mdText(x.slice(i,m.index));i=re.lastIndex;
     if(m[1]!=null){out+=inlineRoll(m[1]);continue}
     const txt=m[2],url=String(m[3]||'').trim().replace(/\s+#$/,''),sty=cleanCss(m[4]);
