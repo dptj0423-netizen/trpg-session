@@ -1182,7 +1182,7 @@ body.keeper:not(.noMaster) header:has(>.kbar){border-bottom:1px solid var(--lcLi
   <div class="grid">
     <div>
       <h2>새 시나리오 불러오기</h2>
-      <label class="lab" for="impTitle">제목</label><input id="impTitle" placeholder="예: MAD BAD XMAS">
+      <label class="lab" for="impTitle">제목</label><input id="impTitle" placeholder="예: 시나리오 제목">
       <div class="impsec"><b>① 원본 시나리오</b><span class="note">라이터가 쓴 본문. 진행 방향과 의도를 여기서 읽어요.</span>
       <label class="lab" for="impFile">파일로 넣기 (.docx, .txt, .html)</label>
       <input type="file" id="impFile" accept=".docx,.txt,.md,.html,.htm">
@@ -1328,7 +1328,7 @@ body.keeper:not(.noMaster) header:has(>.kbar){border-bottom:1px solid var(--lcLi
   </div>
 </div>
 </div>
-<div class="foot" id="foot">예시 시나리오: 〈MAD BAD XMAS〉 일부를 추려 넣은 것. 키퍼 모드에서 새 시나리오를 불러오면 그 시나리오로 바뀌어요. 아직 실시간 연결 전이라 이 화면에서만 동작해요.</div>
+<div class="foot" id="foot">키퍼 모드에서 시나리오를 불러오면 여기에 나와요.</div>
 
 <div id="askC" role="dialog" aria-modal="true" aria-labelledby="askT"><div class="askIn">
   <h4 id="askT">Claude에게 물어보기</h4>
@@ -1349,36 +1349,19 @@ const itOpen=new Set(),pplOpen=new Set();
 let openP=[],curP=0;const PANE_N={1:'시트',2:'단서',3:'메모'};
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 
-/* ---------- 예시 시나리오 ---------- */
-const EX={id:'ex-mbx2',title:'MAD BAD XMAS (예시)',common:{npcs:[
- {n:'콘초코',t:'KPC · 운전자',look:'',show:'다음 달 개업을 앞두고 있다. 브레이크를 밟았다고 주장한다.',truth:'',chk:''}]},
-chapters:[
- {t:'#1 CHRISTMAS EVE',sum:'영화관 가는 길, 정체를 피해 골목으로 들어갔다가 사람을 친다.',steps:['라디오 교통 정보','운전자 아이디어 판정 → 골목 진입','운전자 관찰 판정 → 두 형체 발견','자동차 운전 판정 → 성공도 실패도 결국 충돌'],
-  places:[{n:'정체 도로',d:'평일 4배의 혼잡. 라디오는 6시 반에 체증이 절정이라고 한다.'},{n:'어두운 골목',d:'사람은커녕 길고양이 한 마리도 없다. 가로등 간격이 점점 넓어진다.'}],
-  npcs:[],clues:[{n:'라디오 교통 정보',d:'늦은 밤 눈 소식이 있다.',how:''}],checks:['아이디어 (운전자)','관찰력 (운전자)','자동차 운전']},
- {t:'#2 X됐다……',sum:'두 사람이 죽었다. 신고도 도주도 통하지 않는다. 시체를 싣고 골목을 빠져나온다.',steps:['전원 이성 판정 1/1d5, 운전자 3 이상 잃으면 일시적 광기','공황: 이 페이즈 모든 행동 패널티 1','시신 조사 → 아이디어 → 관찰','신고하면 핸드폰 먹통, 도주하면 시동 안 걸림','시체를 트렁크와 뒷좌석에 싣는다 (근력 판정)','상점가에서 전단지 핸드아웃'],
-  places:[{n:'어두운 골목',d:'골목 끝 어디에도 빛이 보이지 않는다. 바닥엔 두 사람이 누워 있다.'},{n:'상점가',d:'캐롤이 울리는 거리. 골목을 나오자 차도 사람도 많다.'}],
-  npcs:[{n:'첫 번째 사람',t:'시신',look:'두꺼운 패딩 차림, 팔다리와 목이 기묘하게 꺾여 있다.',show:'팔다리와 목이 꺾였는데 피가 나지 않는다.',truth:'',chk:'시신 확인 시 이성 1/1d3'},{n:'두 번째 사람',bust:'samples/dummy-x.png',t:'시신',look:'파리한 입술, 잿빛 얼굴. 잠든 것처럼 반듯하게 누워 있다.',show:'잠든 것처럼 반듯하다. 맥도 숨도 없고 얼음장처럼 차갑다.',truth:'',chk:'맥을 짚으면 이성 0/1'}],
-  clues:[{n:'차에 흠집 하나 없음',d:'사람을 쳤는데 범퍼도 유리도 멀쩡하다.',how:'시신 조사 후 관찰 성공'},{n:'오래된 시체 같은 두 번째 사람',d:'외상이 없는데 죽은 지 오래된 것 같다.',how:'맥 짚기'},{n:'빈 주머니',d:'두 시체 모두 지갑도 핸드폰도 없다.',how:'소지품 확인'},{n:'빛이 사라진 골목',d:'분명 아까는 골목 끝에 상점 불빛이 보였다.',how:'주변 관찰 성공'},{n:'트렁크 속 물건',d:'삽, 석유, 자루, 타이어. 운전자는 출처를 모른다.',how:'트렁크 열기'}],checks:['이성 1/1d5','아이디어','관찰력','근력','정신력']},
- {t:'#3 BAD CHRISTMAS',sum:'산으로 가는 길에 음주 단속에 걸리고, 눈길에서 타이어가 터져 시체가 든 트렁크를 열어야 한다.',steps:['교통 경찰 등장. 당황하면 아이디어 판정(취해서 자는 척)','경찰과 대화, 거짓말하면 대인 기능 판정. 음주 측정 때 건강 판정','9시 넘어 눈길. 펑 소리와 함께 차가 흔들림 → 운전자 자동차 운전 판정','관찰로 펑크 확인 → 트렁크 열기, 이성 1/1d3','타이어 꺼내기(근력 등) → 피 묻은 타이어 획득','눈이 너무 많이 와서 도로변 모텔을 발견'],
-  places:[{n:'고속도로 단속 지점',d:'서행하는 차들 끝에 음주측정기를 든 교통 경찰이 서 있다.'},{n:'산으로 가는 눈길',d:'이브의 밤이라고 믿기 어려울 만큼 한적하다. 눈발이 점점 굵어진다.'}],
-  npcs:[{n:'교통 경찰',bust:'samples/dummy-cop.png',guide:'영화, 트렁크, 살인 같은 말을 자꾸 꺼내며 뒷좌석 친구와의 관계를 물어 심리적으로 압박한다.',t:'교통 경찰',look:'음주측정기를 든 수다스러운 중년 경찰.',show:'친절하지만 말이 많다. 요즘 본 영화 얘기, 음주운전은 살인이라는 얘기를 늘어놓는다.',truth:'아무것도 모른다. 그냥 수다스러운 사람이다.',chk:'거짓말하면 대인 기능 판정. 음주 측정 때 건강 판정.'}],
-  clues:[{n:'피 묻은 타이어',d:'내장과 피가 묻은 타이어. 트렁크가 온통 피투성이다.',how:'타이어 꺼내기'}],checks:['아이디어','대인 기능','건강','자동차 운전','관찰력','이성 1/1d3','근력']},
- {t:'#3 샐리의 모텔',sum:'눈 때문에 도로변 모텔에 묵는다. 주인 미나가 자꾸 세 번째 일행에게 관심을 보이고, 식당 크리스마스 파티에 초대한다.',steps:['프론트로 가면 미나가 먼저 유리문을 열고 맞이, 질문 공세','두 명이라고 하면 뒷좌석의 세 번째 사람을 지적, 추가금 3만원','시체를 업고 객실로. 어디에 숨길지 상의','미나가 꿀물과 전기요를 핑계로 객실 방문, 식당 파티에 초대','전원 건강 판정(실패 시 HP-1) → 식당에서 식사 RP','투숙객들이 모이고, 밖에서 비명. 트렁크에 시체가 있다!'],
-  places:[{n:'프론트',d:'유리문 너머 카운터. 세모 명패에 모텔 샐리의 오너, 미나라고 쓰여 있다.'},{n:'객실',d:'방음이 안 되고 외풍이 분다. 퀸 침대 하나, 큰 옷장, 작은 샤워 부스.'},{n:'식당',d:'원목 인테리어에 알전구가 가득하다. 오픈 키친 너머 종업원이 턱을 괴고 졸고 있다.'}],
-  npcs:[
-   {n:'유미나',guide:'차를 처음부터 지켜보다 먼저 맞이해 이것저것 묻고, 뒷좌석의 세 번째 사람을 짚어 추가금을 받는다. 나중에 객실을 찾아와 살피고 식당 파티에 초대한다.',t:'모텔 주인 · 40대 후반',look:'40대 후반, 깡마른 몸. 눈이 오는데도 얇은 카디건 차림이고, 늘 웃는 얼굴인데 어딘가 귀티가 난다.',show:'질문이 많고 호기심도 많다. 웃는 얼굴로 할 말은 다 한다. 여기서 20년째 모텔을 해왔다고 한다.',truth:'종업원과 함께 원래 주인을 죽이고 모텔을 빼앗았다. 샐리는 본명이 아니다. 거리낌 없이 시체를 태워주겠다는 것도 그래서다.',chk:'미나에게 거짓말하면 대인 기능 패널티 1. 완전히 속였다면 객실 방문 장면은 건너뛰어도 된다.'},
-   {n:'종업원',guide:'식당에서 졸다가 손님이 오면 허둥지둥 맞이한다.',t:'모텔 종업원',look:'오픈 키친 너머에서 턱을 괴고 조는 직원.',show:'말수가 적고 미나의 지시를 따른다.',truth:'미나와 함께 원래 주인을 죽였다.',chk:''}],
-  clues:[{n:'미나의 명패',d:'모텔 샐리의 오너, 미나.',how:'프론트'},{n:'메뉴판',d:'이탈리아 가정식. 재료에 따라 메뉴가 바뀐다.',how:'식당'},{n:'투숙객',d:'큰 개와 장신의 여자, 노부부와 아이, 동성 커플, 샐러리맨.',how:'식당에 사람들이 모이면'}],checks:['대인 기능','건강']},
- {t:'#4 MAD BAD CHRISTMAS',sum:'시체가 든 트렁크의 주인은 샐러리맨이었다. 투숙객들이 하나씩 살인을 고백하고, 이제 탐사자 차례다.',steps:['미나가 투숙객을 붙잡아 두고 확인하러 나감 → 관찰 판정','최찬성의 고백. 의심하면 특수 이벤트 의심스러운 투숙객들','미나의 침묵 투표 → 소각장 처리','통성명 → 김나은, 서미희, 노부부의 고백','탐사자 차례: 고백하면 엔딩 A, 숨기면 대인 기능 3회 성공 후 엔딩 B'],
-  places:[{n:'식당',d:'캐롤이 눈치 없이 흐른다. 모든 투숙객이 모여 있다.'},{n:'소각장',d:'건물 뒤편. 날이 밝을 무렵 연기가 피어오른다.'}],
-  npcs:[
-   {n:'유미나',guide:'시체 소동 뒤 투숙객을 붙잡아 두고, 최찬성의 사연을 들은 뒤 침묵 투표로 소각장 처리를 제안한다. 통성명을 이끌고 마지막엔 탐사자에게 고백을 재촉한다.',t:'모텔 주인 · 40대 후반',look:'40대 후반, 깡마른 몸. 눈이 오는데도 얇은 카디건 차림이고, 늘 웃는 얼굴인데 어딘가 귀티가 난다.',show:'질문이 많고 호기심도 많다. 웃는 얼굴로 할 말은 다 한다. 여기서 20년째 모텔을 해왔다고 한다.',truth:'종업원과 함께 원래 주인을 죽이고 모텔을 빼앗았다. 샐리는 본명이 아니다. 거리낌 없이 시체를 태워주겠다는 것도 그래서다.',chk:'심리학 성공: 이곳과 안 어울리는 사람(비싼 카디건, 일해본 적 없는 손). 이어서 관찰 성공: 사업자 등록증 이름이 샐리가 아님.'},
-   {n:'최찬성',guide:'동정을 사서 탐사자 편인 척 접근한다. 심리학 판정 전까지는 의심받지 않게.',t:'투숙객 · 28 · 샐러리맨',look:'안경 쓴 20대 남성. 구김 간 정장, 눈가가 붉다.',show:'직장 상사의 괴롭힘을 못 이겨 죽였다며 운다. 안경.',truth:'잔악한 연쇄살인마. 한 말은 전부 거짓. 배우 지망생 출신이라 눈물 연기에 능하다.',chk:'심리학 성공: 눈빛이 우는 사람과 다르다. 실패: 안경 때문에 얼굴을 살피기 어렵다.'},
-   {n:'김나은 · 뽀삐',guide:'뽀삐의 반응으로 최찬성이 수상하다는 단서를 준다.',t:'투숙객 · 24 · 개 동반',look:'키가 큰 20대 여성. 작은 개 한 마리가 늘 발치에 붙어 있다.',show:'애인을 우발적으로 죽여 토막 냈다고 말한다. 토막 얘기를 지나치게 자세히 한다.',truth:'애인이 뽀삐를 때리다가 뽀삐에게 물려 죽었다.',chk:'심리학 성공: 뽀삐가 최찬성에게 으르렁거린다. 간식으로 진정.'},
-   {n:'서미희 · 나지연',guide:'지연의 겁먹은 모습으로 이 모텔 사람들의 말이 다 진실은 아니라는 걸 보여준다.',t:'투숙객 · 커플',look:'나란히 붙어 앉은 40대와 30대 여성. 젊은 쪽은 거의 고개를 들지 않는다.',show:'미희: 남편이 좋아하는 여자를 좋아하게 돼서 남편을 죽였다. 지연은 소극적.',truth:'외도를 목격한 지연의 남편을 미희가 죽였다. 지연은 미희가 무섭지만 여전히 사랑한다.',chk:'심리학 성공: 지연이 겁에 질려 있고 미희가 팔을 꽉 붙들고 있다.'},
-   {n:'박소라 · 최원중',guide:'유일하게 진실을 말하는 사람들. 탐사자가 믿어도 되는 기준점.',t:'투숙객 · 노부부와 아이',look:'곱게 나이 든 노부부와 열두 살쯤 된 남자아이.',show:'이웃집 아이를 학대하던 사람을 용서하지 못해 죽였다.',truth:'이 부부만 진실을 말하고 있다.',chk:'심리학: 성패와 관계없이 의심할 점 없음.'}],
-  clues:[{n:'사업자 등록증',d:'이름이 샐리가 아니다.',how:'관찰 성공'},{n:'뽀삐의 경계',d:'뽀삐가 최찬성에게만 으르렁거린다.',how:'김나은 심리학 성공'}],checks:['심리학','관찰력','대인 기능']}]};
+/* ---------- 빈 시작 화면 (시나리오를 아직 안 넣었을 때) ---------- */
+const EX={id:'blank',title:'시나리오 없음',common:{npcs:[]},chapters:[{t:'시나리오를 불러와 주세요',sum:'키퍼 모드에서 새 시나리오를 넣으면 여기에 챕터가 나와요.',steps:[],places:[],npcs:[],clues:[],checks:[]}]};
+/* 예전 예시·테스트용 데이터를 한 번만 치운다. 지운 값은 trpg-trash-dummy 에 모아 두어 되살릴 수 있다. */
+(()=>{if(localStorage.getItem('trpg-dummy-gone'))return;const ids=['ex-mbx2','smxxlight2','rentalbf1'],bin={};
+  const take=k=>{const v=localStorage.getItem(k);if(v!=null){bin[k]=v;localStorage.removeItem(k)}};
+  const keys=[];for(let i=0;i<localStorage.length;i++)keys.push(localStorage.key(i));
+  for(const k of keys)if(k&&k.startsWith('trpg-')&&ids.some(id=>k.endsWith('-'+id)))take(k);
+  for(const k of ['trpg-pc','trpg-memo','trpg-hide-ex'])take(k);
+  try{const sc=JSON.parse(localStorage.getItem('trpg-scen')||'[]');const out=sc.filter(x=>ids.includes(x?.id));if(out.length){bin['trpg-scen']=JSON.stringify(out);localStorage.setItem('trpg-scen',JSON.stringify(sc.filter(x=>!ids.includes(x?.id))))}}catch(e){}
+  try{if(ids.includes(JSON.parse(localStorage.getItem('trpg-last')||'null')))take('trpg-last')}catch(e){}
+  if(Object.keys(bin).length)localStorage.setItem('trpg-trash-dummy',JSON.stringify({at:Date.now(),keys:bin}));
+  localStorage.setItem('trpg-dummy-gone','1')})();
+const DUMMY_IDS=['ex-mbx2','smxxlight2','rentalbf1'];
 
 /* ---------- 상태 ---------- */
 let list=[EX],S=EX,st,db=null,sample=null,mode=0,cur=null,curPlace=null;
@@ -1663,16 +1646,9 @@ function renderChat(){renderChans();const L=$('chatLog');const cs=(st.chat||[]).
     return `<div data-ci="${st.chat.indexOf(c)}" class="m r2${c.ch=='ooc'?' ooc':''}${cont?' cont':''}${(c.nk?c.n==myNick():keeper()?c.t=='kpc':c.t=='pc')?' kp':''}">${cont?'':`<span class="av">${c.a&&st.avs?.[c.a]?`<img src="${st.avs[c.a]}" alt="" style="object-position:center">`:avHtml(o,c.n,c.e)}</span>`}<div class="tx">${cont?'':`<b class="by">${esc(c.n)}:</b>`}${richText(c.x)}</div>${edB(c)}</div>`}).join(''):`<div class="empty">${chatCh=='main'?'아직 대화가 없어요. 아래에 첫 롤플을 적어봐요.':esc(chName(chatCh))+' 탭은 아직 비어 있어요.'}</div>`;
   if(atBottom||1)L.parentElement.scrollTop=L.parentElement.scrollHeight}
 function diceExpr(x){const m=x.replace(/\s/g,'').match(/^(\d*)d(\d+)([+-]\d+)?$/i);if(!m)return null;const n=Math.min(20,+(m[1]||1)),f=+m[2],b=+(m[3]||0);const rs=Array.from({length:n},()=>1+Math.floor(Math.random()*f));return{v:rs.reduce((a,c)=>a+c,0)+b,r:rs.join('+')+(b?(b>0?'+':'')+b:'')}}
-/* 연습용: /더미 4, /더미 2 로 더미 대화 넣기 */
-function dummyTalk(n){const kn=kpc?kpc.name:'KPC';st.sceneAt=Date.now()-1;const L=n>=4?[
-  ['npc','교통 경찰','(창문을 두드린다.) 잠깐 음주 측정 좀 하겠습니다~'],['kpc',kn,'(핸들을 꽉 쥔다.) 네, 네...'],['npc','두 번째 사람','......'],
-  ['pc',pc.name,'(뒷좌석을 힐끔 본다.) 예?'],['npc','교통 경찰','뒤에 분은 주무시나 봐요?'],['kpc',kn,'아무것도 아니에요!']]:[
-  ['kpc',kn,'(라디오를 끈다.) 이 길 맞아?'],['pc',pc.name,'내비는 맞대. 근데 너무 어둡다.'],['kpc',kn,'(속도를 줄인다.) ...저기 뭐 있지 않아?']];
-  setTimeout(()=>{L.forEach(([t,nn,x])=>chatPush({t,n:nn,x,ch:'main'}));chatCh='main';renderChat();fvStage()},5)}
 function chatSend(){const x=$('chatTx').value.trim();if(!x)return;if(/\?\{[^|}]+(?:\|[^}]*)?\}/.test(x)){const ta=$('chatTx');mcAsk(x).then(r=>{if(r!=null){ta.value=r;chatSend()}});return}{const L=x.split(/\n+/).map(l=>l.trim()).filter(Boolean);if(L.length>1&&L.some(l=>l.startsWith('/'))){L.forEach(l=>{$('chatTx').value=l;chatSend()});$('chatTx').value='';return}}if(chatCh!='main'&&myNick()&&[...$('chatAs').options].some(o=>o.value==myNick()))$('chatAs').value=myNick();const as=$('chatAs').value||pc.name;$('chatHint').textContent='';
   const bgm=x.match(/^\/배경(?:\s+(.+))?$/);if(bgm){$('chatTx').value='';const a=(bgm[1]||'').trim();if(!a||a=='끝'||a=='없애기')lyBgSet(null);else if(/^https:\/\/\S+$/.test(a))lyBgSet(a);return}
-  const cgm=x.match(/^\/일러(?:\s+(.+))?$/);if(cgm){$('chatTx').value='';const a=(cgm[1]||'').trim();if(a=='끝'||a=='닫기')st.cg=null;else st.cg={src:a||'samples/cg-1.png',at:Date.now()};save();fvStage();return}
-  const dm=x.match(/^\/더미\s*(\d)?$/);if(dm){$('chatTx').value='';return dummyTalk(+(dm[1]||4))}
+  const cgm=x.match(/^\/일러(?:\s+(.+))?$/);if(cgm){$('chatTx').value='';const a=(cgm[1]||'').trim();if(a=='끝'||a=='닫기')st.cg=null;else if(!a){$('chatHint').textContent='/일러 뒤에 그림 주소를 적어요';return}else st.cg={src:a,at:Date.now()};save();fvStage();return}
   const em=x.match(/^\/(?:표정|e)\s+(.+)$/i);if(em){const o=asObj(),f=(o.faces||[]).find(f=>f.n==em[1].trim());if(!f){$('chatHint').textContent='그런 표정이 없어요: '+(o.faces||[]).map(f=>f.n).join(', ');return}o.faceAt=Date.now();o.face=f.n;saveAs(o);$('chatTx').value='';fvChatAs();if(fvOn)fvStage();return}
   const cmd=x.match(/^\/(em|me|emas|as|desc|ooc|w|gr|gmroll)\b\s*([\s\S]*)$/i);
   if(cmd){const k=cmd[1].toLowerCase(),rest=cmd[2].trim();let nm=as,body=rest;
@@ -1943,7 +1919,7 @@ $('popIn').addEventListener('click',async e=>{const b=e.target.closest('button')
 $('chatAv').addEventListener('click',facePick);$('chatAv').setAttribute('title','표정 · 프사 고르기');
 
 /* ---------- 내 캐릭터 ---------- */
-const PC0={img:'samples/pc.png',bust:'samples/pc-bust.png',name:'권지호',job:'탐사자 · 대학원생 · 31세',look:'검은 롱패딩, 목도리는 차 안에 벗어둠. 손이 계속 떨리고 입술이 하얗게 질려 있다.',hp:[11,11],san:[52,90],mp:[13,13],luck:60,tags:['공황 · 이번 페이즈 패널티 다이스 1'],skills:{관찰력:65,심리학:45,설득:50,운전:20},main:['관찰력','심리학','설득','운전'],items:[{n:'핸드폰',s:'먹통',d:'화면은 켜지는데 신호가 하나도 안 잡힌다. 마지막 통화는 오후 5시 12분.'},{n:'영화 예매표',s:'오후 7시',d:'둘이 보기로 한 크리스마스 영화. 좌석 G열 7, 8번.'},{n:'차 키',s:'KPC 차량'},{n:'삽',s:'트렁크',d:'날 끝에 흙이 말라붙어 있다. 언제 넣어둔 건지 기억이 안 난다.'},{n:'석유',s:'트렁크',d:'반쯤 찬 말통. 뚜껑이 헐겁다.'},{n:'자루',s:'트렁크',d:'커다란 마대 자루 두 개.'}]};
+const PC0={name:'탐사자',job:'',look:'',hp:[0,0],san:[0,0],mp:[0,0],luck:0,tags:[],skills:{},main:[],items:[]};
 const pcKey=()=>'trpg-pc-'+S.id;
 const pair=v=>{if(Array.isArray(v))return[+v[0]||0,+(v[1]??v[0])||0];const m=String(v??'').match(/(\d+)\s*(?:\/\s*(\d+))?/);return m?[+m[1],+(m[2]??m[1])]:[0,0]};
 function toPc(o){if(!o||!nm(o.name))return null;const sk={};for(const [k,v] of Object.entries(o.skills||{}))if(nm(k)&&!isNaN(parseInt(v)))sk[nm(k)]=parseInt(v);
@@ -1953,8 +1929,8 @@ function loadPc(){pc=ls.get(pcKey(),null)||(S.pc?structuredClone(S.pc):S===EX?(l
 let pc;loadPc();window.__pc=()=>pc;
 const kpcKey=()=>'trpg-kpc-'+S.id;
 let kpc,sheetView='pc';
-const KPC0={img:'samples/kpc.png',name:'콘초코',job:'KPC · 운전자 · 개업 준비 중',look:'',hp:[9,12],san:[61,75],mp:[11,11],luck:45,tags:[],skills:{운전:55,말재주:40,관찰력:35,의학:30},items:[{n:'차량',s:'범퍼 멀쩡함'},{n:'개업 전단지',s:'한 묶음'},{n:'지갑',s:''}]};
-function loadKpc(){const k=[...(S.common?.npcs||[]),...S.chapters.flatMap(c=>c.npcs||[])].find(isK);kpc=ls.get(kpcKey(),null)||(S.kpc?structuredClone(S.kpc):k?{...structuredClone(BLANK_PC),name:k.n,job:k.t||'KPC',look:k.look||''}:null);if(kpc&&S===EX&&!(kpc.hp||[])[1]){for(const f of ['hp','san','mp','luck'])kpc[f]=structuredClone(KPC0[f]);if(!Object.keys(kpc.skills||{}).length)kpc.skills={...KPC0.skills};if(!(kpc.items||[]).length)kpc.items=structuredClone(KPC0.items);if(!kpc.job||kpc.job=='KPC · 운전자')kpc.job=KPC0.job}if(kpc&&S===EX&&kpc.img===undefined&&kpc.name==KPC0.name)kpc.img=KPC0.img;if(kpc&&S===EX&&kpc.bust===undefined&&kpc.name==KPC0.name)kpc.bust='samples/dummy-kpc.png';if(!kpc)sheetView='pc'}
+const KPC0={name:'KPC',job:'KPC',look:'',hp:[0,0],san:[0,0],mp:[0,0],luck:0,tags:[],skills:{},items:[]};
+function loadKpc(){const k=[...(S.common?.npcs||[]),...S.chapters.flatMap(c=>c.npcs||[])].find(isK);kpc=ls.get(kpcKey(),null)||(S.kpc?structuredClone(S.kpc):k?{...structuredClone(BLANK_PC),name:k.n,job:k.t||'KPC',look:k.look||''}:null);if(kpc&&S===EX&&!(kpc.hp||[])[1]){for(const f of ['hp','san','mp','luck'])kpc[f]=structuredClone(KPC0[f]);if(!Object.keys(kpc.skills||{}).length)kpc.skills={...KPC0.skills};if(!(kpc.items||[]).length)kpc.items=structuredClone(KPC0.items);if(!kpc.job||kpc.job=='KPC · 운전자')kpc.job=KPC0.job}if(kpc&&S===EX&&kpc.img===undefined&&kpc.name==KPC0.name)kpc.img=KPC0.img;if(!kpc)sheetView='pc'}
 const saveKpc=()=>{if(kpc)ls.set(kpcKey(),kpc)};
 const SH=()=>sheetView=='kpc'&&kpc?kpc:pc;
 const PARTS={head:'머리',torso:'몸통',larm:'왼팔',rarm:'오른팔',lleg:'왼다리',rleg:'오른다리'};
@@ -2466,13 +2442,13 @@ JSON 하나만: {"name":"","role":"직업/관계 짧게","look":"외형 한 문�
   $('naAI').disabled=false});
 /* ---------- 시작 ---------- */
 for(const s of ls.get('trpg-scen',[]))if(s?.id&&s.chapters?.length&&!list.find(x=>x.id==s.id))list.push(s);
-if(ls.get('trpg-hide-ex',0)&&list.length>1){list.splice(list.indexOf(EX),1);if(S===EX){S=list[0]}}
+if(list.length>1){list.splice(list.indexOf(EX),1);if(S===EX){S=list[0]}}
 {const l=ls.get('trpg-last',null),x=l&&list.find(q=>q.id==l);if(x)S=x}
 {const _r=renderAll;renderAll=function(){_r();if(S?.id&&ls.get('trpg-last',null)!=S.id)ls.set('trpg-last',S.id)}}
 {const _r=renderAll;renderAll=function(){_r();try{fvRender()}catch(e){}}}
 {const b=document.querySelector('.band');const up=()=>document.body.style.setProperty('--bandh',(getComputedStyle(b).display=='none'?0:b.offsetHeight)+'px');new ResizeObserver(up).observe(b);up()}
 /* 예전 버전에서 새로고침 때 예시 인물이 다른 시나리오 시트로 저장된 것을 되돌린다 */
-if(S!==EX){for(const [k,o,n] of [[pcKey(),S.pc,PC0.name],[kpcKey(),S.kpc,KPC0.name]])if(o&&o.name&&o.name!=n&&ls.get(k,null)?.name==n)localStorage.removeItem(k)}
+if(S!==EX){for(const [k,o,n] of [[pcKey(),S.pc,'권지호'],[kpcKey(),S.kpc,'콘초코']])if(o&&o.name&&o.name!=n&&ls.get(k,null)?.name==n)localStorage.removeItem(k)}
 loadSt();loadKpc();loadPc();renderPc();renderAll();pick(0);fvLayout();
 $('sessPatch').value=st.patchAll||'';$('sessPatch').addEventListener('input',e=>{st.patchAll=e.target.value;save()});
 /* AI 없이 쓰는 버전: AI가 필요한 곳은 'Claude에게 물어보기' 창으로 대신해요 (질문 복사 → claude.ai에 붙여넣기 → 답 붙여넣기) */
@@ -2481,7 +2457,7 @@ if(NOAI){document.body.classList.add('noai');sample=null;mode=0;const L={draft:'
 /* ---------- 키퍼 작업실 연결 (claude.ai 작업실 ↔ 세션) ---------- */
 const WS_URL='https://claude.ai/artifact/TKPr7m8kg7iYgsi3DCZgG4';
 $('wsLink').href=WS_URL;
-$('foot').textContent='예시 시나리오: 〈MAD BAD XMAS〉 일부. AI 작업은 키퍼 작업실에서 하고, 결과는 키퍼 모드 작업실 탭에 붙여넣어요. 아직 실시간 연결 전이라 이 화면에서만 동작해요.';
+
 async function wsCopy(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;left:-9999px;top:0';document.body.append(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(e2){}a.remove();return ok}}
 const wsSlim=o=>o?{name:o.name,job:o.job,look:o.look,hp:o.hp,san:o.san,mp:o.mp,luck:o.luck,tags:o.tags||[],items:(o.items||[]).map(i=>({n:i.n,s:i.s})),outfit:o.outfit,body:o.body||[],cash:o.cs?.cash}:null;
 const wsNoImg=(k,v)=>typeof v=='string'&&v.length>300&&/^data:/.test(v)?undefined:v;
@@ -2719,7 +2695,7 @@ $('memoTgl').addEventListener('click',()=>{memoEdit=!memoEdit;renderMemo()});
 {const _m=renderMap;renderMap=function(){_m.apply(this,arguments);if(!memoEdit)try{renderMemo()}catch(e){}}}
 renderMemo();
 window.claude?.use?.('db').then(async d=>{db=d;if(!d)return;
-  try{const q=await d.collection('scenarios').get();let add=false;for(const doc of q.docs){try{const s=JSON.parse(doc.data().data);if(s?.id&&s.chapters?.length&&!list.find(x=>x.id==s.id)){list.push(s);add=true}}catch(e){}}if(add)renderAll()}catch(e){}
+  try{const q=await d.collection('scenarios').get();let add=false;for(const doc of q.docs){try{const s=JSON.parse(doc.data().data);if(DUMMY_IDS.includes(s?.id)){d.doc('scenarios/'+s.id).delete().catch(()=>{});continue}if(s?.id&&s.chapters?.length&&!list.find(x=>x.id==s.id)){list.push(s);add=true}}catch(e){}}if(add)renderAll()}catch(e){}
 }).catch(()=>{});
 /* ---------- 방(Supabase) : 방 코드 + 닉네임으로 친구와 실시간 채팅 ---------- */
 /* 주소와 공개용 키는 여기 한 곳에만 둔다. 다른 프로젝트로 옮길 때 이 두 줄만 바꾸면 된다. */
