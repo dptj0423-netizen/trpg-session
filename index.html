@@ -1150,6 +1150,12 @@ label[for=chSel]{display:none!important}
 #popIn .foot button,.pwin .foot button{height:36px!important;min-height:0!important;min-width:72px;padding:0 16px!important;font-size:13px!important;box-sizing:border-box;display:inline-grid;place-items:center}
 .npcBtnR{display:flex!important;flex-wrap:nowrap!important;gap:6px!important;align-items:center}.npcBtnR>button{white-space:nowrap;flex:0 0 auto;margin:0!important}
 .fvAs #chatAv{width:32px!important;height:32px!important;min-height:0!important}.fvAs .dd>button{height:32px!important;min-height:0!important}
+#fv .inv:empty,body.keeper section:has(#pcStats) .inv:empty{border-top:0!important}
+#ccount{display:none!important}#fvInvC #fvClue h2:has(#ccount){display:none!important}
+.clue .clT{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:8px;width:100%;cursor:pointer}
+.clue .clT span{flex:1;min-width:0}.clue .clT svg{flex:none;color:var(--sub);transition:transform .15s}
+.clue.open .clT svg{transform:rotate(180deg)}.clue .clT:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:4px}
+.clue{display:block!important}.clue .clB>*+*{margin-top:4px}.clue:not(.open) .clB{display:none}.clue .clB{margin-top:6px}
 </style>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/brands.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
 </head>
@@ -1426,13 +1432,14 @@ $('map').addEventListener('keydown',e=>{const g=e.target.closest('.node');if(g&&
 $('pname').addEventListener('click',e=>{const b=e.target.closest('[data-here]');if(!b)return;if(st.here!=curPlace){st.sceneAt=Date.now();st.cg=null}st.here=curPlace;save();renderMap();if(fvOn)fvStage()});
 $('psub').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.rp)st.rp[curPlace]=!st.rp[curPlace];else{if(st.here!=curPlace){st.sceneAt=Date.now();st.cg=null}st.here=curPlace;st.rp[curPlace]=true}save();renderMap();if(fvOn)fvStage()});
 
+const CLO=new Set();
 function renderClues(){
   const K=keeper(),out=[];
   S.chapters.forEach((c,ci)=>(c.clues||[]).forEach((k,ki)=>{const id=ci+'-'+ki,on=!!st.rc[id];if(on||K)out.push({k,id,on})}));
-  $('clues').innerHTML=out.length?out.map(({k,id,on})=>`<div class="clue${on?'':' hid'}"><span>${esc(k.n)}</span><p>${esc(k.d)}</p>${K&&k.how?`<em>얻는 법: ${esc(k.how)}</em>`:''}${K?`<div class="kEdR"><button class="small" data-c="${id}">${on?'숨기기':'공개'}</button><button class="small" data-ce="${id}">수정</button><button class="small kDel" data-cdel="${id}" title="삭제" aria-label="삭제">${TRASH}</button></div>`:''}</div>`).join(''):'<div class="empty">아직 받은 단서가 없어요</div>';if(K)$('clues').insertAdjacentHTML('beforeend','<button type="button" class="add kAddC" data-cadd>+ 단서</button>');
+  $('clues').innerHTML=out.length?out.map(({k,id,on})=>`<div class="clue${on?'':' hid'}${CLO.has(id)?' open':''}" data-cid="${id}"><button type="button" class="clT" data-clt aria-expanded="${CLO.has(id)}"><span>${esc(k.n)}</span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="clB"><p>${esc(k.d)}</p>${K&&k.how?`<em>얻는 법: ${esc(k.how)}</em>`:''}${K?`<div class="kEdR"><button class="small" data-c="${id}">${on?'숨기기':'공개'}</button><button class="small" data-ce="${id}">수정</button><button class="small kDel" data-cdel="${id}" title="삭제" aria-label="삭제">${TRASH}</button></div>`:''}</div></div>`).join(''):'<div class="empty">아직 받은 단서가 없어요</div>';if(K)$('clues').insertAdjacentHTML('beforeend','<button type="button" class="add kAddC" data-cadd>+ 단서</button>');
   {let n=0,t=0;S.chapters.forEach((c,ci)=>(c.clues||[]).forEach((k,ki)=>{if(st.rc[ci+'-'+ki])n++;if(ci==st.ch)t++}));$('ccount').textContent=K?`${n}개 공개 · 전체 ${S.chapters.reduce((a,c)=>a+(c.clues||[]).length,0)}개`:`${n}개`}
 }
-$('clues').addEventListener('click',e=>{if(e.target.closest('[data-ce],[data-cadd],[data-cdel]'))return;const b=e.target.closest('[data-c]');if(!b)return;st.rc[b.dataset.c]=!st.rc[b.dataset.c];save();renderClues()});
+$('clues').addEventListener('click',e=>{{const t=e.target.closest('[data-clt]');if(t){const c=t.closest('.clue'),id=c.dataset.cid;if(CLO.has(id))CLO.delete(id);else CLO.add(id);c.classList.toggle('open',CLO.has(id));t.setAttribute('aria-expanded',CLO.has(id));return}}if(e.target.closest('[data-ce],[data-cadd],[data-cdel]'))return;const b=e.target.closest('[data-c]');if(!b)return;st.rc[b.dataset.c]=!st.rc[b.dataset.c];save();renderClues()});
 /* ---------- 키퍼가 단서·인물을 직접 수정·삭제 ---------- */
 /* NPC 나이는 이름에 붙이지 않고 한 줄 소개에 "28세"처럼 통일해서 둔다 */
 function ageFix(t){let x=String(t||'');if(!/\d/.test(x))return x;
