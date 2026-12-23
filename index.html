@@ -1141,6 +1141,7 @@ body.keeper:not(.noMaster) header:has(>.kbar){border-bottom:1px solid var(--lcLi
 #chgQ{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:0 8px 8px;box-shadow:0 6px 24px rgba(0,0,0,.12)}
 #chgQ .cqH{position:sticky;top:0;background:var(--bg);padding:8px 2px 6px;z-index:1}#chgQ .cqH>*{white-space:nowrap}#chgQ .cq{box-shadow:none}
 #fv #kdr .drawer>div{background:var(--bg)!important}
+.wChip.me .wAv{border:1px solid var(--lcLine)}.wAv{font-weight:500;color:var(--sub)}.wChip.on .wAv{border:2px solid var(--ink);outline:2px solid var(--ink);outline-offset:2px;color:var(--ink);font-weight:700}.wChip.on .wN{font-weight:700}
 </style>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/brands.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
 </head>
@@ -1452,7 +1453,8 @@ document.getElementById('npcAdd2').addEventListener('click',async()=>{
   S.common=S.common||{npcs:[]};S.common.npcs=S.common.npcs||[];S.common.npcs.push({n:r.n,t:r.t,look:r.look,show:r.show,truth:r.truth,guide:r.guide,chk:r.chk});
   scenSave();renderAll();const i=npcList.findIndex(o=>o.n==r.n);if(i>=0){document.getElementById('npc').value=i;card()}try{fvChatAs()}catch(e){}});
 async function npcEditDlg(o){const r=await edDlg(o.n+' 수정',[{k:'t',lab:'한 줄 소개',v:o.t},{k:'look',lab:'외형',v:o.look,multi:1},{k:'show',lab:'겉으로 (플레이어가 보는 모습)',v:o.show,multi:1},{k:'truth',lab:'진실 (키퍼만)',v:o.truth,multi:1},{k:'guide',lab:'시나리오상 역할 (키퍼만)',v:o.guide,multi:1},{k:'chk',lab:'시나리오 판정 (키퍼만)',v:o.chk}]);
-  if(!r)return;Object.assign(o,r);if(o.extra)save();else scenSave();renderAll()}
+  if(!r)return;Object.assign(o,r);if(o.extra)save();else scenSave();
+  {const sh=npcSh(o.n);if(sh){sh.job=o.t;sh.look=o.look;npcShPut(sh)}if(isK(o)&&kpc&&kpc!==pc){kpc.job=o.t;kpc.look=o.look;ls.set(kpcKey(),kpc)}}renderPc();renderAll()}
 
 let webList=[];
 function renderWeb(){
@@ -1923,7 +1925,7 @@ $('popIn').addEventListener('click',async e=>{const b=e.target.closest('button')
     {const c={};document.querySelectorAll('[id^="cs_"]').forEach(el=>{const k=el.id.slice(3);if(el.type=='checkbox'){if(el.checked)c[k]=1}else{const v=el.value.trim();if(v)c[k]=el.type=='number'?+v:v}});if(grow.length)c.grow=grow;const wp=rwRead('wp').filter(r=>nm(r[0]));if(wp.length)c.wp=wp;o.cs=c}if(o.main)o.main=o.main.filter(k=>k in sk);
     const old=o.items||[];o.items=rwRead('it').map(a=>a.map(x=>nm(x))).filter(a=>a[0]).map(([n,s2,d])=>({...(old.find(i=>i.n==n)||{}),n,s:s2||'',d:d||''}));
     const fs=seImg.faces;const nb=fs[0]?.src||'';if((o.bust||'')!==nb){delete o.avImg}o.img=seImg.img;o.bust=nb;if(seImg.head)o.head=seImg.head;else delete o.head;o.faces=fs;if(!fs.some(f=>f.n==o.face))delete o.face;
-    if(o.avBox)await faceAvs(o);if(oldN!=null){npcShPut(o,oldN);if(oldN!==o.name){const x=(st.extra||[]).find(x=>x.n==oldN);if(x){x.n=o.name;save()}if($('chatAs').value==oldN){fvChatAs();$('chatAs').value=o.name}}npcEditN=null}else saveAs(o);popClose();$('popIn').classList.remove('wide');renderPc();renderAll();fvChatAs();fvSheet()}});
+    if(o.avBox)await faceAvs(o);if(oldN!=null){npcShPut(o,oldN);try{npcSync(o,oldN)}catch(x){}if(oldN!==o.name){const x=(st.extra||[]).find(x=>x.n==oldN);if(x){x.n=o.name;save()}if($('chatAs').value==oldN){fvChatAs();$('chatAs').value=o.name}}npcEditN=null}else{saveAs(o);if(o===kpc&&kpc!==pc)kSync(true)}popClose();$('popIn').classList.remove('wide');renderPc();renderAll();fvChatAs();fvSheet()}});
 $('shEdit').addEventListener('click',()=>sheetEdit());
 
 /* 프사 위치 고르기 */
@@ -1984,8 +1986,14 @@ const KPC0={name:'KPC',job:'KPC',look:'',hp:[0,0],san:[0,0],mp:[0,0],luck:0,tags
 function loadKpc(){const k=[...(S.common?.npcs||[]),...S.chapters.flatMap(c=>c.npcs||[])].find(isK);kpc=ls.get(kpcKey(),null)||(S.kpc?structuredClone(S.kpc):k?{...structuredClone(BLANK_PC),name:k.n,job:k.t||'KPC',look:k.look||''}:null);if(kpc&&S===EX&&!(kpc.hp||[])[1]){for(const f of ['hp','san','mp','luck'])kpc[f]=structuredClone(KPC0[f]);if(!Object.keys(kpc.skills||{}).length)kpc.skills={...KPC0.skills};if(!(kpc.items||[]).length)kpc.items=structuredClone(KPC0.items);if(!kpc.job||kpc.job=='KPC · 운전자')kpc.job=KPC0.job}if(kpc&&S===EX&&kpc.img===undefined&&kpc.name==KPC0.name)kpc.img=KPC0.img;if(!kpc)sheetView='pc'}
 const saveKpc=()=>{if(kpc){ls.set(kpcKey(),kpc);kSync()}};
 /* KPC 시트 이름을 바꾸면 시나리오 속 KPC 인물 이름도 같이 바꾼다 */
-function kSync(){if(!kpc||!kpc.name||kpc===pc||S===EX||S._room)return false;const ks=[...(S.common?.npcs||[]),...S.chapters.flatMap(c=>c.npcs||[])].filter(isK);if(!ks.length)return false;const old=ks[0].n;if(old==kpc.name)return false;
-  ks.filter(k=>k.n==old).forEach(k=>k.n=kpc.name);if(st?.met&&old in st.met){st.met[kpc.name]=st.met[old];delete st.met[old]}scenSave();return true}
+function kSync(full){if(!kpc||!kpc.name||kpc===pc||S===EX||S._room)return false;const ks=[...(S.common?.npcs||[]),...S.chapters.flatMap(c=>c.npcs||[])].filter(isK);if(!ks.length)return false;const old=ks[0].n;
+  const t=full&&nm(kpc.job)?(/KPC/.test(kpc.job)?nm(kpc.job):'KPC · '+nm(kpc.job)):ks[0].t,lk=full?String(kpc.look||'').trim():ks[0].look;
+  if(old==kpc.name&&ks[0].t==t&&(ks[0].look||'')==(lk||''))return false;
+  ks.filter(k=>k.n==old).forEach(k=>{k.n=kpc.name;k.t=t;k.look=lk});if(old!=kpc.name&&st?.met&&old in st.met){st.met[kpc.name]=st.met[old];delete st.met[old]}scenSave();return true}
+/* NPC 시트를 저장하면 인물 설정(이름·소개·외형)도 같이 바꾼다 */
+function npcSync(o,oldN){const n0=oldN??o.name,f=x=>x&&x.n==n0;let hit=0;
+  for(const x of [...(S.common?.npcs||[]),...S.chapters.flatMap(c=>c.npcs||[]),...(st.extra||[])])if(f(x)){x.n=o.name;if(nm(o.job))x.t=o.job;x.look=String(o.look||'').trim();hit=1}
+  if(hit){if(st.met&&n0!=o.name&&n0 in st.met){st.met[o.name]=st.met[n0];delete st.met[n0]}scenSave();save()}}
 const SH=()=>sheetView=='kpc'&&kpc?kpc:pc;
 const PARTS={head:'머리',torso:'몸통',larm:'왼팔',rarm:'오른팔',lleg:'왼다리',rleg:'오른다리'};
 const PART_SHAPES={head:'<circle cx="50" cy="22" r="14"/>',torso:'<rect x="32" y="40" width="36" height="58" rx="10"/>',larm:'<rect x="17" y="44" width="12" height="54" rx="6"/>',rarm:'<rect x="71" y="44" width="12" height="54" rx="6"/>',lleg:'<rect x="34" y="101" width="14" height="72" rx="7"/>',rleg:'<rect x="52" y="101" width="14" height="72" rx="7"/>'};
@@ -2016,7 +2024,7 @@ function renderPc(){const pc=SH();renderDuo();
   const shw=pc===kpc&&kpc!==window.__pc?.()?'kpc':'pc';$('pcBars').innerHTML=hbar(pc,shw,'hp','체력')+hbar(pc,shw,'san','이성','san')+hbar(pc,shw,'mp','마력')+(pc.luck?bar('행운',pc.luck,0,'luck'):'');
   $('pcTags').innerHTML=pc.tags.map(t=>`<span class="tag red">${esc(t)}</span>`).join('');
   $('pcStats').innerHTML=mainOf(pc).map(k=>`<button data-st="${esc(k)}" title="눌러서 ${esc(k)} 판정">${esc(k)}<b>${esc(pc.skills[k])}</b></button>`).join('')+(mainOf(pc).length?'':'<button class="add" data-st-edit title="주요스탯 고르기" aria-label="주요스탯 고르기">+</button>');
-  $('pcInv').innerHTML=(pc.items.length?pc.items.map((it,i)=>`<button data-it="${i}" class="${it.d?'has':''}${itOpen.has(it.n)?' open':''}" aria-expanded="${itOpen.has(it.n)}">${esc(it.n)}<small>${esc(it.s||'')}</small></button><div class="itd"${itOpen.has(it.n)&&fvOn?'':' hidden'}>${esc(it.d||'설명이 없어요.')}${keeper()?`<div class="kEdR"><button type="button" class="small" data-it-ed="${i}">수정</button><button type="button" class="small kDel" data-it-rm="${i}" title="삭제" aria-label="삭제">${TRASH}</button></div>`:''}</div>`).join(''):'<div class="empty" style="grid-column:1/-1">비어 있음</div>')+(keeper()?'<button class="add" data-it-add>+ 소지품</button>':'');
+  $('pcInv').innerHTML=(pc.items.length?pc.items.map((it,i)=>`<button data-it="${i}" class="${it.d?'has':''}${itOpen.has(it.n)?' open':''}" aria-expanded="${itOpen.has(it.n)}">${esc(it.n)}<small>${esc(it.s||'')}</small></button><div class="itd"${itOpen.has(it.n)&&fvOn?'':' hidden'}>${esc(it.d||'설명이 없어요.')}${keeper()?`<div class="kEdR"><button type="button" class="small" data-it-ed="${i}">수정</button><button type="button" class="small kDel" data-it-rm="${i}" title="삭제" aria-label="삭제">${TRASH}</button></div>`:''}</div>`).join(''):'')+(keeper()?'<button class="add" data-it-add>+ 소지품</button>':'');
   $('pcNote').textContent=pc.at?'마지막 반영: '+pc.at:'캐릭터 시트는 예시예요.';
 }
 renderPc();
