@@ -1982,7 +1982,10 @@ const kpcKey=()=>'trpg-kpc-'+S.id;
 let kpc,sheetView='pc';
 const KPC0={name:'KPC',job:'KPC',look:'',hp:[0,0],san:[0,0],mp:[0,0],luck:0,tags:[],skills:{},items:[]};
 function loadKpc(){const k=[...(S.common?.npcs||[]),...S.chapters.flatMap(c=>c.npcs||[])].find(isK);kpc=ls.get(kpcKey(),null)||(S.kpc?structuredClone(S.kpc):k?{...structuredClone(BLANK_PC),name:k.n,job:k.t||'KPC',look:k.look||''}:null);if(kpc&&S===EX&&!(kpc.hp||[])[1]){for(const f of ['hp','san','mp','luck'])kpc[f]=structuredClone(KPC0[f]);if(!Object.keys(kpc.skills||{}).length)kpc.skills={...KPC0.skills};if(!(kpc.items||[]).length)kpc.items=structuredClone(KPC0.items);if(!kpc.job||kpc.job=='KPC · 운전자')kpc.job=KPC0.job}if(kpc&&S===EX&&kpc.img===undefined&&kpc.name==KPC0.name)kpc.img=KPC0.img;if(!kpc)sheetView='pc'}
-const saveKpc=()=>{if(kpc)ls.set(kpcKey(),kpc)};
+const saveKpc=()=>{if(kpc){ls.set(kpcKey(),kpc);kSync()}};
+/* KPC 시트 이름을 바꾸면 시나리오 속 KPC 인물 이름도 같이 바꾼다 */
+function kSync(){if(!kpc||!kpc.name||kpc===pc||S===EX||S._room)return false;const ks=[...(S.common?.npcs||[]),...S.chapters.flatMap(c=>c.npcs||[])].filter(isK);if(!ks.length)return false;const old=ks[0].n;if(old==kpc.name)return false;
+  ks.filter(k=>k.n==old).forEach(k=>k.n=kpc.name);if(st?.met&&old in st.met){st.met[kpc.name]=st.met[old];delete st.met[old]}scenSave();return true}
 const SH=()=>sheetView=='kpc'&&kpc?kpc:pc;
 const PARTS={head:'머리',torso:'몸통',larm:'왼팔',rarm:'오른팔',lleg:'왼다리',rleg:'오른다리'};
 const PART_SHAPES={head:'<circle cx="50" cy="22" r="14"/>',torso:'<rect x="32" y="40" width="36" height="58" rx="10"/>',larm:'<rect x="17" y="44" width="12" height="54" rx="6"/>',rarm:'<rect x="71" y="44" width="12" height="54" rx="6"/>',lleg:'<rect x="34" y="101" width="14" height="72" rx="7"/>',rleg:'<rect x="52" y="101" width="14" height="72" rx="7"/>'};
@@ -2500,7 +2503,7 @@ if(list.length>1){list.splice(list.indexOf(EX),1);if(S===EX){S=list[0]}}
 {const b=document.querySelector('.band');const up=()=>document.body.style.setProperty('--bandh',(getComputedStyle(b).display=='none'?0:b.offsetHeight)+'px');new ResizeObserver(up).observe(b);up()}
 /* 예전 버전에서 새로고침 때 예시 인물이 다른 시나리오 시트로 저장된 것을 되돌린다 */
 if(S!==EX){for(const [k,o,n] of [[pcKey(),S.pc,'권지호'],[kpcKey(),S.kpc,'콘초코']])if(o&&o.name&&o.name!=n&&ls.get(k,null)?.name==n)localStorage.removeItem(k)}
-loadSt();loadKpc();loadPc();renderPc();renderAll();pick(0);fvLayout();
+loadSt();loadKpc();try{kSync()}catch(e){}loadPc();renderPc();renderAll();pick(0);fvLayout();
 $('sessPatch').value=st.patchAll||'';$('sessPatch').addEventListener('input',e=>{st.patchAll=e.target.value;save()});
 /* AI 없이 쓰는 버전: AI가 필요한 곳은 'Claude에게 물어보기' 창으로 대신해요 (질문 복사 → claude.ai에 붙여넣기 → 답 붙여넣기) */
 const NOAI=true;
