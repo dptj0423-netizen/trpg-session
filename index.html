@@ -1438,11 +1438,13 @@ document.getElementById('clues').addEventListener('click',async e=>{const b=e.ta
   let ci,ki,k;if(b.dataset.ce!=null){[ci,ki]=b.dataset.ce.split('-').map(Number);k=S.chapters[ci]?.clues?.[ki];if(!k)return}else{ci=st.ch;k={n:'',d:'',how:''}}
   const r=await edDlg(b.dataset.ce!=null?'단서 고치기':'단서 추가',[{k:'n',lab:'이름',v:k.n},{k:'d',lab:'내용 (플레이어에게 보임)',v:k.d,multi:1},{k:'how',lab:'얻는 법 (키퍼만)',v:k.how}],b.dataset.ce!=null);
   if(!r)return;const C=S.chapters[ci];C.clues=C.clues||[];
-  if(r=='del'){C.clues.splice(ki,1);const rc={};for(const [id,v] of Object.entries(st.rc||{})){const [a,c]=id.split('-').map(Number);if(a!=ci)rc[id]=v;else if(c<ki)rc[id]=v;else if(c>ki)rc[a+'-'+(c-1)]=v}st.rc=rc}
+  if(r=='del'){if(!await askYes(`'${k.n}' 단서를 지울까요?`,'지우기',1))return;C.clues.splice(ki,1);const rc={};for(const [id,v] of Object.entries(st.rc||{})){const [a,c]=id.split('-').map(Number);if(a!=ci)rc[id]=v;else if(c<ki)rc[id]=v;else if(c>ki)rc[a+'-'+(c-1)]=v}st.rc=rc}
   else{if(!r.n)return;Object.assign(k,r);if(b.dataset.ce==null)C.clues.push(k)}
   scenSave();save();renderAll()});
-async function npcEditDlg(o){const r=await edDlg(o.n+' 고치기',[{k:'t',lab:'한 줄 소개',v:o.t},{k:'look',lab:'외형',v:o.look,multi:1},{k:'show',lab:'겉으로 (플레이어가 보는 모습)',v:o.show,multi:1},{k:'truth',lab:'진실 (키퍼만)',v:o.truth,multi:1},{k:'guide',lab:'시나리오상 역할 (키퍼만)',v:o.guide,multi:1},{k:'chk',lab:'시나리오 판정 (키퍼만)',v:o.chk}]);
-  if(!r||r=='del')return;Object.assign(o,r);if(o.extra)save();else scenSave();renderAll()}
+async function npcEditDlg(o){const r=await edDlg(o.n+' 고치기',[{k:'t',lab:'한 줄 소개',v:o.t},{k:'look',lab:'외형',v:o.look,multi:1},{k:'show',lab:'겉으로 (플레이어가 보는 모습)',v:o.show,multi:1},{k:'truth',lab:'진실 (키퍼만)',v:o.truth,multi:1},{k:'guide',lab:'시나리오상 역할 (키퍼만)',v:o.guide,multi:1},{k:'chk',lab:'시나리오 판정 (키퍼만)',v:o.chk}],1);
+  if(!r)return;if(r=='del'){if(!await askYes(`'${o.n}' 인물을 지울까요?`,'지우기',1))return;const n=o.n,f=a=>(a||[]).filter(x=>x.n!=n);
+    if(S.common)S.common.npcs=f(S.common.npcs);S.chapters.forEach(c=>c.npcs=f(c.npcs));st.extra=f(st.extra);if(st.met)delete st.met[n];
+    const all=npcShAll();if(all[n]){delete all[n];ls.set('trpg-npcsh-'+S.id,all)}scenSave();save();renderAll();try{fvChatAs()}catch(e){}return}Object.assign(o,r);if(o.extra)save();else scenSave();renderAll()}
 
 let webList=[];
 function renderWeb(){
@@ -1884,7 +1886,7 @@ function sheetEdit(npcN){npcEditN=typeof npcN=='string'?npcN:null;const o=seT(),
   <h5 class="seH">소지품 · 재산</h5>
   <label class="lab">소지품</label>${rwEd('it',(o.items||[]).map(i=>[i.n,i.s||'',i.d||'']))}
   <div class="g4i" style="margin-top:10px">${txt('spend','소비 수준')}${txt('cash','현금')}${txt('assets','자산')}</div>
-  <div class="foot"><button class="pri" id="seSave">저장</button><button class="small" data-x>취소</button></div>`);
+  <div class="foot"><button class="pri" id="seSave">저장</button><button class="small" data-x>취소</button>${npcEditN!=null&&(npcSh(npcEditN)||(st.extra||[]).some(x=>x.n==npcEditN))?'<button class="small seDelB" id="seDelSh" style="margin-left:auto;color:#c0392b">시트 지우기</button>':''}</div>`);
   $('popIn').classList.add('wide');seFaces()}
 function seFaces(){const el=$('seFaces');if(!el)return;el.innerHTML=seImg.faces.map((f,i)=>`<div class="fc"><img src="${esc(f.src)}" alt=""><input value="${esc(f.n)}" data-fn="${i}" aria-label="표정 이름" maxlength="10"><button class="x" data-fdel="${i}" aria-label="${esc(f.n)} 지우기">×</button></div>`).join('')||'<span class="note">아직 없어요</span>'}
 async function seLoad(f,maxH){const bm=await createImageBitmap(f);const sc=Math.min(1,maxH/bm.height);const c=document.createElement('canvas');c.width=Math.round(bm.width*sc);c.height=Math.round(bm.height*sc);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);const w=c.toDataURL('image/webp',.9);return w.startsWith('data:image/webp')?w:c.toDataURL('image/png')}
@@ -1901,6 +1903,9 @@ $('popIn').addEventListener('click',async e=>{const b=e.target.closest('button')
       if(pow){const m=Math.floor(pow/5);$('seM1').value=m;if(!$('seM0').value)$('seM0').value=m;$('cs_sanStart').value=pow;if(!$('seS0').value)$('seS0').value=pow}
       if(str&&siz){const t=str+siz;const [db,bd]=t<=64?['-2','-2']:t<=84?['-1','-1']:t<=124?['0','0']:t<=164?['+1D4','1']:t<=204?['+1D6','2']:['+2D6','3'];$('cs_db').value=db;$('cs_build').value=bd}
       if(str&&dex&&siz){$('cs_mov').value=(dex<siz&&str<siz)?7:(dex>siz&&str>siz)?9:8}}
+    else if(b.id=='seDelSh'){const n=npcEditN;if(n==null)return;if(!await askYes(`'${n}' 시트를 지울까요?`,'지우기',1))return;
+      const all=npcShAll();delete all[n];ls.set('trpg-npcsh-'+S.id,all);if((st.extra||[]).some(x=>x.n==n)){st.extra=st.extra.filter(x=>x.n!=n);save()}
+      npcEditN=null;if($('chatAs').value==n){fvChatAs()}popClose();$('popIn').classList.remove('wide');renderAll();fvChatAs();try{fvSheet()}catch(x){}try{jrRender()}catch(x){}}
     else if(b.id=='seSave'){const o=seT(),oldN=npcEditN;const n=nm($('seN').value);if(!n)return;const iv=id=>{const v=parseInt($(id).value);return isNaN(v)?0:v};
     o.name=n;o.job=nm($('seJ').value);o.look=$('seL').value.trim();o.hp=[iv('seH0'),iv('seH1')];o.san=[iv('seS0'),iv('seS1')];o.mp=[iv('seM0'),iv('seM1')];o.luck=iv('seLk');
     o.tags=rwRead('tags').map(r=>nm(r[0])).filter(Boolean);
@@ -2055,7 +2060,7 @@ function itemView(i,edit){const o=SH(),it=i<0?{n:'',s:'',d:''}:o.items[i];if(!it
   if(!edit)return popOpen(`<h4>${esc(it.n)}${it.s?` <small>${esc(it.s)}</small>`:''}</h4><div class="desc">${it.d?esc(it.d):'<span class="note">따로 적힌 정보가 없어요.</span>'}</div>
   <div class="foot">${keeper()?`<button class="small" data-it-edit="${i}">고치기</button>`:''}<button class="pri" data-x>닫기</button></div>`);
   popOpen(`<h4>${i<0?'소지품 추가':'소지품 고치기'}</h4><label class="lab" for="itN">이름</label><input id="itN" value="${esc(it.n)}" autofocus><label class="lab" for="itS">한 줄 상태 (칸에 보이는 짧은 정보)</label><input id="itS" value="${esc(it.s||'')}" placeholder="예: 먹통, 트렁크"><label class="lab" for="itD">자세한 정보</label><textarea id="itD" rows="4" placeholder="눌렀을 때 보이는 설명">${esc(it.d||'')}</textarea>
-  <div class="foot">${i>=0?`<button class="small" data-it-del="${i}">버리기</button>`:''}<button class="pri" data-it-save="${i}">저장</button><button class="small" data-x>취소</button></div>`)}
+  <div class="foot">${i>=0?`<button class="small" data-it-del="${i}">지우기</button>`:''}<button class="pri" data-it-save="${i}">저장</button><button class="small" data-x>취소</button></div>`)}
 $('stEdit').addEventListener('click',()=>mainEdit());
 $('pcStats').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.st!=null){rollSk=b.dataset.st;rollBp=autoBp(SH());rollView()}else if(b.hasAttribute('data-st-edit'))mainEdit()});
 $('pcInv').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.itEd!=null){itemView(+b.dataset.itEd,true);return}if(b.dataset.it!=null&&fvOn){const it=SH().items[+b.dataset.it];if(!it)return;const d=b.nextElementSibling,on=!itOpen.has(it.n);on?itOpen.add(it.n):itOpen.delete(it.n);b.classList.toggle('open',on);b.setAttribute('aria-expanded',on);if(d)d.hidden=!on;return}if(b.dataset.it!=null)itemView(+b.dataset.it);else if(b.hasAttribute('data-it-add'))itemView(-1,true)});
