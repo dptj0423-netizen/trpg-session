@@ -1614,6 +1614,8 @@ function cocCard(ci){const b=ci.sv,TD='box-sizing: content-box; padding: 2px; bo
     return `<div class="sheet-rolltemplate-coc-1" style="box-sizing: content-box;">${head}${row('굴림:',0,'',` style="${TD} text-align: center;">${roll(ci.v)}`,'rolled')}${row('판정결과:',0,'rgb(190, 190, 190)',` data-i18n="${COC_I18N[ci.res]||'fail'}" style="${TD} text-align: center; background: ${ok?'green':'crimson'};">${esc(ci.res)}`,'result')}</tbody></table></div>`}
   const d=ci.dice,rows=[[2,'+2:','rgb(223, 240, 216)'],[1,'+1:','rgb(217, 237, 247)'],[0,'&nbsp;&nbsp;0:','rgb(211, 211, 211)'],[-1,'-1:','rgb(252, 248, 227)'],[-2,'-2:','rgb(242, 222, 222)']];
   return `<div class="sheet-rolltemplate-coc" style="box-sizing: content-box;">${head}${row('굴림:',0,'',` style="${TD} text-align: center;">${d.map(roll).join(', ')}`,'rolled')}${rows.map(([k,l,bg])=>{const r=cocGrade(b,bpPick(d,k));return row(l,0,bg,`${/성공/.test(r)?'':` data-i18n="${COC_I18N[r]}"`} style="${TD} text-align: center;">${resTxt(r)}`)}).join('')}</tbody></table></div>`}
+/* 새 방을 만들면 이 시나리오의 예전 채팅은 trpg-chatbak-<id> 로 옮기고 빈 채팅으로 시작한다 */
+function newRoomChat(){if(!st?.chat?.length)return;const k='trpg-chatbak-'+S.id;try{ls.set(k,[...ls.get(k,[]),...st.chat].slice(-3000))}catch(e){}st.chat=[];save();try{renderChat();fvStage()}catch(e){}}
 function chatPush(c){st.chat=st.chat||[];if(c.x&&/\[\[/.test(c.x)&&c.t!='roll')c.x=c.x.replace(/\[\[(.+?)\]\]/g,(a,q)=>{const d=diceExpr(q);return d?`[[${q}=${d.v}|${d.r}]]`:a});c.at=Date.now();c.k=c.at+'.'+Math.random().toString(36).slice(2,6);if(!c.ch)c.ch=c.t=='ooc'?'ooc':'main';st.chat.push(c);st.chat=st.chat.slice(-300);save();renderChat();if(fvOn)fvStage();snapAv(c);if(c.ch=='main')autoChgKick()}
 /* 대사마다 그때의 프사를 찍어 둔다: 그림을 바꿔도 옛 줄은 옛 프사 */
 const avHash=u=>{let h=0;for(let i=0;i<u.length;i+=7)h=(h*31+u.charCodeAt(i))|0;return 'a'+(h>>>0).toString(36)+u.length.toString(36)};
@@ -2772,7 +2774,7 @@ function roomDlg(){const d=document.createElement('dialog');d.className='qDlg ro
       if(a=='join'){code=d.querySelector('#rCode').value.trim().toUpperCase();if(!/^[A-Z0-9-]{4,24}$/.test(code)){er('방 코드를 확인해줘요. 예: MOON-4821');return}}
       if(a=='kk'){const m=d.querySelector('#rKK').value.trim().match(/^KEEPER\s+([A-Z0-9-]{4,24})\s+(\S{16,})$/i);if(!m){er('키퍼 키 모양이 아니에요. 복사한 그대로 붙여넣어줘요.');return}code=m[1].toUpperCase();keeperKey=m[2]}
       e.target.disabled=true;er('연결하는 중…');
-      try{if(a=='make'){for(let i=0;i<5;i++){code=newCode();keeperKey=newSecret();try{await rpc('create_room',{p_code:code,p_keeper:keeperKey});break}catch(x2){if(i==4)throw x2}}}
+      try{if(a=='make'){for(let i=0;i<5;i++){code=newCode();keeperKey=newSecret();try{await rpc('create_room',{p_code:code,p_keeper:keeperKey});break}catch(x2){if(i==4)throw x2}}newRoomChat()}
         if(a=='kk'&&!await rpc('check_keeper',{p_code:code,p_keeper:keeperKey})){er('키퍼 키가 맞지 않아요.');e.target.disabled=false;return}
         const id=await rpc('join_room',{p_code:code,p_nick:nick,p_avatar:pic,p_member:null});if(!id){er('그런 방이 없어요. 코드를 확인해줘요.');e.target.disabled=false;return}
         room={code,member:id,nick,keeper:keeperKey,last:0};roomSave();renderRoomBtn();roomKeeperLock();if(keeperKey&&!keeper())$('kp').click();x();roomConnect()}
@@ -2885,7 +2887,7 @@ function pfJoin(q){const l=lbShell();const M=!!q.master;navTo('join');
     if(a=='kk'){if(!M)return;const m=g('#lbKK').value.trim().match(/^KEEPER\s+([A-Z0-9-]{4,24})\s+(\S{16,})$/i);if(!m){er('키퍼 키를 복사한 그대로 붙여넣어줘요.');return}code=m[1].toUpperCase();keeperKey=m[2]}
     if(a=='make'&&!M)return;
     b.disabled=true;er('연결하는 중…');
-    try{if(a=='make'){for(let i=0;i<5;i++){code=newCode();keeperKey=newSecret();try{await rpc('create_room',{p_code:code,p_keeper:keeperKey});break}catch(x2){if(i==4)throw x2}}}
+    try{if(a=='make'){for(let i=0;i<5;i++){code=newCode();keeperKey=newSecret();try{await rpc('create_room',{p_code:code,p_keeper:keeperKey});break}catch(x2){if(i==4)throw x2}}newRoomChat()}
       if(a=='kk'&&!await rpc('check_keeper',{p_code:code,p_keeper:keeperKey})){er('키퍼 키가 맞지 않아요.');b.disabled=false;return}
       const id=await rpc('join_room',{p_code:code,p_nick:q.name,p_avatar:q.pic||null,p_member:null});if(!id){er('그런 방이 없어요.');b.disabled=false;return}
       room={code,member:id,nick:q.name,keeper:keeperKey,last:0,pic:q.pic||''};roomSave();roomIdent();renderRoomBtn();roomKeeperLock();if(keeperKey&&!keeper())$('kp').click();hideLobby();navApp();roomConnect()}
