@@ -1157,6 +1157,9 @@ label[for=chSel]{display:none!important}
 .clue.open .clT svg{transform:rotate(180deg)}.clue .clT:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:4px}
 .clue{display:block!important}.clue .clB>*+*{margin-top:4px}.clue:not(.open) .clB{display:none}.clue .clB{margin-top:6px}
 #fvInvC .lcTabs button.dot{position:relative}#fvInvC .lcTabs button.dot::after{content:"";display:inline-block;position:relative;top:-6px;width:5px;height:5px;margin-left:3px;margin-right:-8px;border-radius:50%;background:#e5484d}
+:is(#pop,.popw) .fc .fh{position:absolute;left:4px;top:50px;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.92);border:1px dashed #9aa0a6;display:grid;place-items:center;font-size:9.5px;color:#555;cursor:pointer;overflow:hidden;box-sizing:border-box}
+:is(#pop,.popw) .fc .fh.has{border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.25)}:is(#pop,.popw) .fc .fh img{width:100%;height:100%;object-fit:cover}
+:is(#pop,.popw) .fc .fhx{all:unset;position:absolute;left:28px;top:48px;width:14px;height:14px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font-size:10px;line-height:14px;text-align:center;cursor:pointer}
 </style>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/brands.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
 </head>
@@ -1633,7 +1636,7 @@ function pplFocus(n){if(!fvOn)return;pplOpen.add(n);fvPeople();const li=[...$('f
 let chatCh='main';
 const chans=()=>{st.chans=st.chans&&st.chans.length?st.chans:[{id:'main',n:'메인'},{id:'ooc',n:'잡담'}];return st.chans};
 const CH_FIX=['main','ooc'];const chName=id=>(chans().find(c=>c.id==id)||{}).n||id;
-const avHtml=(o,ch,e)=>{if(o&&o.n&&!o.name){const sh=npcSh(o.n);if(shHasImg(sh))o=sh}const f=o&&faceOf(o,e);const av=f&&f.av||(!f||f===(o.faces||[])[0]?o&&o.avImg:'');if(/^data:image\//.test(av||''))return `<img src="${av}" alt="" style="object-position:center">`;const img=o?(bustOf(o,e)||okImg(o.img)||headOf(o)):'';return img?`<img src="${esc(img)}" alt="">`:esc((ch||'?')[0])};
+const avHtml=(o,ch,e)=>{if(o&&o.n&&!o.name){const sh=npcSh(o.n);if(shHasImg(sh))o=sh}const f=o&&faceOf(o,e);const av=f&&(f.head||f.av)||(!f||f===(o.faces||[])[0]?o&&o.avImg:'');if(/^data:image\//.test(av||''))return `<img src="${av}" alt="" style="object-position:center">`;const img=o?(bustOf(o,e)||okImg(o.img)||headOf(o)):'';return img?`<img src="${esc(img)}" alt="">`:esc((ch||'?')[0])};
 const npcShAll=()=>ls.get('trpg-npcsh-'+S.id,{});const npcSh=n=>npcShAll()[n]||null;
 function npcShGet(n){const all=npcShAll();if(all[n])return all[n];const o=npcFind(n)||{};return {...structuredClone(BLANK_PC),name:n,job:o.t||'',look:o.look||'',npc:1}}
 function npcShPut(o,oldN){const all=npcShAll();if(oldN!=null&&oldN!==o.name)delete all[oldN];o.npc=1;all[o.name]=o;ls.set('trpg-npcsh-'+S.id,all)}
@@ -1692,7 +1695,7 @@ function newRoomChat(){if(!st?.chat?.length)return;const k='trpg-chatbak-'+S.id;
 function chatPush(c){st.chat=st.chat||[];if(c.x&&/\[\[/.test(c.x)&&c.t!='roll')c.x=c.x.replace(/\[\[(.+?)\]\]/g,(a,q)=>{const d=diceExpr(q);return d?`[[${q}=${d.v}|${d.r}]]`:a});c.at=Date.now();c.k=c.at+'.'+Math.random().toString(36).slice(2,6);if(!c.ch)c.ch=c.t=='ooc'?'ooc':'main';try{if(keeper()&&c.n&&c.t!='ooc'&&!st.met[c.n]&&allNpcs().some(o=>o.n==c.n)){st.met[c.n]=1;setTimeout(()=>{try{renderWeb()}catch(e){}})}}catch(e){}st.chat.push(c);st.chat=st.chat.slice(-300);save();renderChat();if(fvOn)fvStage();snapAv(c);if(c.ch=='main')autoChgKick()}
 /* 대사마다 그때의 프사를 찍어 둔다: 그림을 바꿔도 옛 줄은 옛 프사 */
 const avHash=u=>{let h=0;for(let i=0;i<u.length;i+=7)h=(h*31+u.charCodeAt(i))|0;return 'a'+(h>>>0).toString(36)+u.length.toString(36)};
-async function avNow(o,e){const f=o&&faceOf(o,e);const av=f&&f.av||(!f||f===(o.faces||[])[0]?o&&o.avImg:'');if(/^data:image\//.test(av||''))return av;
+async function avNow(o,e){const f=o&&faceOf(o,e);const av=f&&(f.head||f.av)||(!f||f===(o.faces||[])[0]?o&&o.avImg:'');if(/^data:image\//.test(av||''))return av;
   const src=o?(bustOf(o,e)||okImg(o.img)||headOf(o)):'';if(!src)return '';try{const im=await loadIm(src);const W=im.naturalWidth,H=im.naturalHeight,w=W<=H?1:H/W;return cropTo(im,{x:(1-w)/2,y:0,w})}catch(err){return ''}}
 async function snapAv(c,quiet){if(c.a||(c.t!='pc'&&c.t!='kpc'&&c.t!='npc'))return;let o=c.t=='kpc'?kpc:c.t=='pc'?pc:npcFind(c.n)||{n:c.n};if(c.t=='npc'){const sh=npcSh(c.n);if(shHasImg(sh))o=sh}if(!o)return;
   const u=await avNow(o,c.e);if(!u)return;const k=avHash(u),id=c.k||(c.at+'|'+c.x);c.a=k;
@@ -1903,7 +1906,7 @@ function sheetEdit(npcN){npcEditN=typeof npcN=='string'?npcN:null;const o=seT(),
   const CH8=[['str','근력'],['dex','민첩'],['pow','정신'],['con','건강'],['app','외모'],['edu','교육'],['siz','크기'],['int','지능'],['mov','이동력']];
   popOpen(`<h4 class="seHd">${who} 시트 <small>${esc(o.name)}</small>${npcEditN!=null?`<button type="button" class="small kDel seDelB" id="seDelSh" title="시트 삭제">${TRASH}<span>시트 삭제</span></button>`:''}</h4>
   <h5 class="seH seTop">그림</h5><div class="imgrow">
-   <div class="imgbox"><b>반신 · 표정</b><div class="fcs" id="seFaces"></div><label class="fadd"><input type="file" accept="image/*" multiple id="seFBust">+ 표정 추가</label></div>
+   <div class="imgbox"><b>반신 · 표정</b><div class="fcs" id="seFaces"></div><label class="fadd"><input type="file" accept="image/*" multiple id="seFBust">+ 표정 추가</label><p class="note" style="margin:4px 0 0;font-size:11px">표정 그림 위 동그라미에 두상을 넣으면 그 표정일 때 프사로 써요.</p></div>
    <div class="imgbox"><b>두상</b><div class="pv" id="pvHead">${pv('head')}</div><div class="row" style="display:flex;gap:6px"><label class="fadd" style="flex:1"><input type="file" accept="image/*" id="seFHead">두상 넣기</label><button class="small" data-sedel="head">지우기</button></div></div></div>
   <label class="lab" for="seN">이름</label><input id="seN" value="${esc(o.name)}" autofocus>
   <label class="lab" for="seJ">직업</label><input id="seJ" value="${esc(o.job||'')}" placeholder="예: 대학원생">
@@ -1928,15 +1931,16 @@ function sheetEdit(npcN){npcEditN=typeof npcN=='string'?npcN:null;const o=seT(),
   <div class="g4i" style="margin-top:10px">${txt('spend','소비 수준')}${txt('cash','현금')}${txt('assets','자산')}</div>
   <div class="foot"><button class="pri" id="seSave">저장</button><button class="small" data-x>취소</button></div>`);
   $('popIn').classList.add('wide');seFaces()}
-function seFaces(){const el=$('seFaces');if(!el)return;el.innerHTML=seImg.faces.map((f,i)=>`<div class="fc"><img src="${esc(f.src)}" alt=""><input value="${esc(f.n)}" data-fn="${i}" aria-label="표정 이름" maxlength="10"><button class="x" data-fdel="${i}" aria-label="${esc(f.n)} 지우기">×</button></div>`).join('')||'<span class="note">아직 없어요</span>'}
+function seFaces(){const el=$('seFaces');if(!el)return;el.innerHTML=seImg.faces.map((f,i)=>`<div class="fc"><img src="${esc(f.src)}" alt=""><label class="fh${f.head?' has':''}" title="${esc(f.n)} 두상 ${f.head?'바꾸기':'넣기'}"><input type="file" accept="image/*" data-fhead="${i}" hidden>${f.head?`<img src="${esc(f.head)}" alt="">`:'두상'}</label>${f.head?`<button type="button" class="fhx" data-fhdel="${i}" aria-label="${esc(f.n)} 두상 지우기">×</button>`:''}<input value="${esc(f.n)}" data-fn="${i}" aria-label="표정 이름" maxlength="10"><button class="x" data-fdel="${i}" aria-label="${esc(f.n)} 지우기">×</button></div>`).join('')||'<span class="note">아직 없어요</span>'}
 async function seLoad(f,maxH){const bm=await createImageBitmap(f);const sc=Math.min(1,maxH/bm.height);const c=document.createElement('canvas');c.width=Math.round(bm.width*sc);c.height=Math.round(bm.height*sc);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);const w=c.toDataURL('image/webp',.9);return w.startsWith('data:image/webp')?w:c.toDataURL('image/png')}
-$('popIn').addEventListener('change',async e=>{const t=e.target;if(t.id!='seFImg'&&t.id!='seFBust'&&t.id!='seFHead')return;
+$('popIn').addEventListener('change',async e=>{const t=e.target;if(t.dataset&&t.dataset.fhead!=null){const f=t.files[0],i=+t.dataset.fhead;if(f&&seImg.faces[i]){try{seImg.faces[i].head=await seLoad(f,240)}catch(err){}}t.value='';return seFaces()}if(t.id!='seFImg'&&t.id!='seFBust'&&t.id!='seFHead')return;
   if(t.id=='seFHead'){const f=t.files[0];if(f){try{seImg.head=await seLoad(f,360);$('pvHead').innerHTML=`<img src="${seImg.head}" alt="">`}catch(err){}}t.value='';return}
   if(t.id=='seFBust'){for(const f of t.files){try{const src=await seLoad(f,900);const base=f.name.replace(/\.[^.]+$/,'').slice(0,10)||'표정';let n=seImg.faces.length?base:'기본',k=2;while(seImg.faces.some(x=>x.n==n))n=base+(k++);seImg.faces.push({n,src})}catch(err){}}t.value='';return seFaces()}
   const f=t.files[0];if(!f)return;try{seImg.img=await seLoad(f,360);$('pvImg').innerHTML=`<img src="${seImg.img}" alt="">`}catch(err){}t.value=''});
 $('popIn').addEventListener('input',e=>{const t=e.target;if(t.dataset.fn==null)return;seImg.faces[+t.dataset.fn].n=t.value.trim()||('표정'+(+t.dataset.fn+1))});
 $('popIn').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.fdel!=null){seImg.faces.splice(+b.dataset.fdel,1);seFaces()}
+  if(b.dataset.fhdel!=null){const f=seImg.faces[+b.dataset.fhdel];if(f)delete f.head;seFaces()}
+  else if(b.dataset.fdel!=null){seImg.faces.splice(+b.dataset.fdel,1);seFaces()}
   else if(b.dataset.sedel){const k=b.dataset.sedel;seImg[k]='';const pv=$(k=='head'?'pvHead':'pvImg');if(pv)pv.innerHTML='<span class="note">없음</span>'}
   else if(b.id=='csAuto'){const g=k=>+($('cs_'+k)?.value||0);const con=g('con'),siz=g('siz'),pow=g('pow'),str=g('str'),dex=g('dex');
       if(con&&siz){const h=Math.floor((con+siz)/10);$('seH1').value=h;if(!$('seH0').value)$('seH0').value=h}
