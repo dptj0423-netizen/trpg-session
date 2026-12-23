@@ -2295,23 +2295,25 @@ const sanLim=sd=>Math.max(1,Math.floor((+sd.start||0)/5));
 function sanCheck(o,n,old){if(!o||!(n>0))return;const cs=o.cs=o.cs||{},now=+(o.san||[])[0]||0;
   {st.sanDay=st.sanDay||{};const sd=sanDayPeek(o,old);sd.lost+=n;st.sanDay[o.name]=sd;save();o._sdHit=!cs.indefIns&&sd.lost>=sanLim(sd)}
   if(now<=0){cs.indefIns=true;madState(o,'당신은 영구적 광기에 빠집니다');return shSaveAny(o)}
-  if(n>=5){const int=+cs.int;
-    if(!int)sysLine(`${o.name} 이성 ${n}점 손실`,'한 번에 5점 이상이라 지능 판정을 해야 하는데, 시트에 지능 특성치가 없어요.');
-    else{const r=rollCard(o,'지능',Math.min(99,int));if(r.ok){cs.tempIns=true;madState(o,'당신은 일시적 광기에 빠집니다');madBout(o,'rt')}}}
-  if(o._sdHit&&!cs.indefIns&&now>0){cs.indefIns=true;const sd=st.sanDay[o.name];madState(o,'당신은 장기적 광기에 빠집니다');sysLine(`${o.name} 장기적 광기`,`${st.sanDayN||1}일째에 잃은 이성 ${sd.lost}점이 그날 시작 이성(${sd.start})의 1/5(${sanLim(sd)}) 이상이에요.`)}delete o._sdHit;
+  if(n>=5)madState(o,'지능 판정에 성공하면 일시적 광기에 빠집니다');
+  if(o._sdHit&&!cs.indefIns&&now>0){cs.indefIns=true;const sd=st.sanDay[o.name];madState(o,'당신은 장기적 광기에 빠집니다');}delete o._sdHit;
   shSaveAny(o)}
 function cmdTarget(tok){const all=[pc,kpc!==pc?kpc:null].filter(Boolean);if(tok){const t=tok.trim();const f=all.find(o=>o.name==t||o.name.includes(t));if(f)return f;const sh=npcSh(t)||Object.values(npcShAll()).find(x=>x.name&&x.name.includes(t));if(sh)return sh;return null}
   const a=asObj();return a&&a.hp&&a!==window.__nickO?a:pc}
 const amtOf=e=>{const d=diceExpr(e);if(d)return{v:Math.max(0,d.v),r:d.r};const n=parseInt(e);return isNaN(n)?null:{v:Math.max(0,n),r:''}};
 function hpSanCmd(x){if(/^\/(하루|다음날)$/.test(x)){$('chatTx').value='';if(!keeper()){miniToast('키퍼만 쓸 수 있어요');return true}st.sanDayN=(st.sanDayN||1)+1;st.sanDay={};save();miniToast(`🌙 ${st.sanDayN}일째로 넘겼어요`);return true}
-  const m=x.match(/^\/(이성|광기)(?:\s+(.+))?$/);if(!m)return false;$('chatTx').value='';if(!keeper()){miniToast('키퍼만 쓸 수 있어요');return true}
+  const m=x.match(/^\/(이성|광기|지능)(?:\s+(.+))?$/);if(!m)return false;$('chatTx').value='';const K=keeper();
   const arg=(m[2]||'').trim().split(/\s+/).filter(Boolean);
-  if(m[1]=='광기'){const k=arg[arg.length-1]=='요약'?'sum':arg[arg.length-1]=='실시간'?'rt':null;if(k)arg.pop();const o=cmdTarget(arg.join(' '));if(!o){miniToast('그런 캐릭터가 없어요');return true}madBout(o,k||'rt');return true}
+  if(m[1]=='광기'){const k=arg[arg.length-1]=='요약'?'sum':arg[arg.length-1]=='실시간'?'rt':null;if(k)arg.pop();const o=K?cmdTarget(arg.join(' ')):pc;if(!o){miniToast('그런 캐릭터가 없어요');return true}madBout(o,k||'rt');return true}
+  if(m[1]=='지능'){const o=K?cmdTarget(arg.join(' ')):pc;const int=+(o?.cs?.int);if(!int){miniToast('시트에 지능 특성치가 없어요');return true}rollCard(o,'지능',Math.min(99,int));return true}
+  if(!K){miniToast('키퍼만 쓸 수 있어요');return true}
   const last=arg.pop()||'',o=cmdTarget(arg.join(' '));
-  if(!o){miniToast('그런 캐릭터가 없어요');return true}o.san=o.san||[0,0];
-  const sm=last.match(/^([^/]+)\/([^/]+)$/);if(!sm){miniToast('예: /이성 1/1d6');return true}const sv=+o.san[0]||0;const r=rollCard(o,'이성',Math.max(1,Math.min(99,sv)));
-    const big=r.r=='대실패',a=big?(()=>{const d=sm[2].replace(/\s/g,'').match(/^(\d*)d(\d+)([+-]\d+)?$/i);return d?{v:(+(d[1]||1))*(+d[2])+(+(d[3]||0)),r:'최댓값'}:amtOf(sm[2])})():amtOf(r.ok?sm[1]:sm[2]);
-    if(!a){miniToast('예: /이성 1/1d6');return true}o.san[0]=Math.max(0,sv-a.v);{const sd=sanDayPeek(o,sv);sysLine(`${o.name} 이성 ${sv} → ${o.san[0]}`,`${r.ok?'성공':big?'대실패':'실패'}: ${a.v}점 잃음${a.r?` (${r.ok?sm[1]:sm[2]}: ${a.r})`:''} · ${sd.n}일째 누적 ${sd.lost+a.v}/${sanLim(sd)}`)}if(a.v>0)sanCheck(o,a.v,sv);else shSaveAny(o)
+  if(!o){miniToast('그런 캐릭터가 없어요');return true}o.san=o.san||[0,0];const sv=+o.san[0]||0;
+  const sm=last.match(/^([^/]+)\/([^/]+)$/);let a;
+  if(sm){const r=rollCard(o,'이성',Math.max(1,Math.min(99,sv)));const big=r.r=='대실패';
+    a=big?(()=>{const d=sm[2].replace(/\s/g,'').match(/^(\d*)d(\d+)([+-]\d+)?$/i);return d?{v:(+(d[1]||1))*(+d[2])+(+(d[3]||0))}:amtOf(sm[2])})():amtOf(r.ok?sm[1]:sm[2])}
+  else a=amtOf(last);
+  if(!a){miniToast('예: /이성 1d5');return true}o.san[0]=Math.max(0,sv-a.v);sysLine(`${o.name} 이성 ${sv} → ${o.san[0]}`,'');if(a.v>0)sanCheck(o,a.v,sv);else shSaveAny(o)
   return true}
 function applyChg(c){const cl=(v,m)=>Math.max(0,Math.min(m,v)),n=parseInt(c.value)||0,t=nm(c.target);const pc=c.who=='kpc'&&kpc?kpc:window.__pc();
     if(c.type=='hp')pc.hp[0]=cl(pc.hp[0]+n,pc.hp[1]);else if(c.type=='san'){const o0=pc.san[0];pc.san[0]=cl(pc.san[0]+n,99);if(keeper()&&n<0)setTimeout(()=>sanCheck(pc,o0-pc.san[0],o0),50)}else if(c.type=='mp')pc.mp[0]=cl(pc.mp[0]+n,pc.mp[1]);else if(c.type=='luck')pc.luck=cl(pc.luck+n,99);
