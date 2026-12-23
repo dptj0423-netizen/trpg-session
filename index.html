@@ -1292,7 +1292,7 @@ body.keeper:not(.noMaster) header:has(>.kbar){border-bottom:1px solid var(--lcLi
     </div>
     <div>
       <h2>NPC <span class="k" style="margin-left:auto;gap:4px" id="modes"></span></h2>
-      <div class="row" style="margin-top:0"><select id="npc" aria-label="NPC 선택" style="flex:1;width:auto"></select><button class="small" id="naOpen">+ 새 NPC</button></div>
+      <div class="row" style="margin-top:0"><select id="npc" aria-label="NPC 선택" style="flex:1;width:auto"></select><button class="small" id="naOpen">+ 새 NPC</button><button class="small" id="npcAdd2" type="button">+ NPC</button></div>
       <div id="naBox" class="impsec" style="display:none"><b>즉석 NPC 추가</b><span class="note">대충 적어도 돼요. AI가 정리해요.</span>
         <textarea id="naText" rows="3" placeholder="예: 모텔 앞에 차 세운 견인차 기사 박씨. 50대, 말 많고 돈 밝힘. 사실 다른 NPC와 한패라 투숙객 차 번호를 몰래 적어둔다."></textarea>
         <div class="row"><select id="naScope" style="width:auto" hidden><option value="ch">이 챕터에만</option><option value="all">모든 챕터에</option></select><button class="pri small" id="naAI">AI로 정리해서 추가</button><button class="small" id="naRaw">그대로 추가</button><span class="note" id="naMsg"></span></div></div>
@@ -1441,6 +1441,11 @@ document.getElementById('clues').addEventListener('click',async e=>{const b=e.ta
   if(r=='del'){if(!await askYes(`'${k.n}' 단서를 지울까요?`,'지우기',1))return;C.clues.splice(ki,1);const rc={};for(const [id,v] of Object.entries(st.rc||{})){const [a,c]=id.split('-').map(Number);if(a!=ci)rc[id]=v;else if(c<ki)rc[id]=v;else if(c>ki)rc[a+'-'+(c-1)]=v}st.rc=rc}
   else{if(!r.n)return;Object.assign(k,r);if(b.dataset.ce==null)C.clues.push(k)}
   scenSave();save();renderAll()});
+document.getElementById('npcAdd2').addEventListener('click',async()=>{
+  const r=await edDlg('NPC 추가',[{k:'n',lab:'이름'},{k:'t',lab:'한 줄 소개'},{k:'look',lab:'외형',multi:1},{k:'show',lab:'겉으로 (플레이어가 보는 모습)',multi:1},{k:'truth',lab:'진실 (키퍼만)',multi:1},{k:'guide',lab:'시나리오상 역할 (키퍼만)',multi:1},{k:'chk',lab:'시나리오 판정 (키퍼만)'}]);
+  if(!r||r=='del'||!r.n)return;{const b=r.n;let k=2;while(allNpcs().some(o=>o.n==r.n))r.n=b+' '+(k++)}
+  S.common=S.common||{npcs:[]};S.common.npcs=S.common.npcs||[];S.common.npcs.push({n:r.n,t:r.t,look:r.look,show:r.show,truth:r.truth,guide:r.guide,chk:r.chk});
+  scenSave();renderAll();const i=npcList.findIndex(o=>o.n==r.n);if(i>=0){document.getElementById('npc').value=i;card()}try{fvChatAs()}catch(e){}});
 async function npcEditDlg(o){const r=await edDlg(o.n+' 고치기',[{k:'t',lab:'한 줄 소개',v:o.t},{k:'look',lab:'외형',v:o.look,multi:1},{k:'show',lab:'겉으로 (플레이어가 보는 모습)',v:o.show,multi:1},{k:'truth',lab:'진실 (키퍼만)',v:o.truth,multi:1},{k:'guide',lab:'시나리오상 역할 (키퍼만)',v:o.guide,multi:1},{k:'chk',lab:'시나리오 판정 (키퍼만)',v:o.chk}],1);
   if(!r)return;if(r=='del'){if(!await askYes(`'${o.n}' 인물을 지울까요?`,'지우기',1))return;const n=o.n,f=a=>(a||[]).filter(x=>x.n!=n);
     if(S.common)S.common.npcs=f(S.common.npcs);S.chapters.forEach(c=>c.npcs=f(c.npcs));st.extra=f(st.extra);if(st.met)delete st.met[n];
@@ -2242,7 +2247,7 @@ const moodWord=m=>m>=2?'호의적':m==1?'조금 열림':m==0?'보통':m==-1?'경
 let npcList=[];
 function renderNpcSel(){npcList=allNpcs().filter(o=>!isK(o));$('npc').innerHTML=npcList.length?npcList.map((o,i)=>`<option value="${i}">${esc(o.n)}</option>`).join(''):'<option>NPC가 없어요</option>';card()}
 function card(){const o=npcList[+$('npc').value];if(!o){$('npcc').innerHTML='';return}const m=st.mood[o.n]||0;
-  $('npcc').innerHTML=`<div><b>${esc(o.t)}</b></div><div><b>겉으로</b>${esc(o.show)}</div>${o.truth?`<div class="sec"><b>진실 · 키퍼만</b>${esc(o.truth)}</div>`:''}${o.guide?`<div><b>시나리오상 역할</b>${esc(o.guide)}</div>`:''}${o.chk?`<div><b>시나리오 판정</b>${esc(o.chk)}</div>`:''}<div><b>호감도</b>${moodRows(o.n)}</div><label class="lab" for="npcPatch">이 NPC 실시간 개변 · 시나리오보다 우선</label><textarea id="npcPatch" rows="2" placeholder="예: 사실 다른 NPC와 아는 사이다 / 탐사자에게만 반말">${esc(st.patch?.[o.n]||'')}</textarea><div class="row"><button class="small" id="npcSheet">${npcSh(o.n)?'NPC 시트 열기':'+ NPC 시트 만들기'}</button><button class="small" id="npcEdit">고치기</button><button class="small" id="npcReset">이 NPC 대화 초기화</button>${o.extra?'<button class="small" id="npcDel">즉석 NPC 지우기</button><span class="note">세션 중 추가한 NPC</span>':''}</div>`;
+  $('npcc').innerHTML=`${o.t?`<div><b>${esc(o.t)}</b></div>`:''}${o.show?`<div><b>겉으로</b>${esc(o.show)}</div>`:''}${o.truth?`<div class="sec"><b>진실 · 키퍼만</b>${esc(o.truth)}</div>`:''}${o.guide?`<div><b>시나리오상 역할</b>${esc(o.guide)}</div>`:''}${o.chk?`<div><b>시나리오 판정</b>${esc(o.chk)}</div>`:''}<div><b>호감도</b>${moodRows(o.n)}</div><label class="lab" for="npcPatch">이 NPC 실시간 개변 · 시나리오보다 우선</label><textarea id="npcPatch" rows="2" placeholder="예: 사실 다른 NPC와 아는 사이다 / 탐사자에게만 반말">${esc(st.patch?.[o.n]||'')}</textarea><div class="row"><button class="small" id="npcSheet">${npcSh(o.n)?'NPC 시트 열기':'+ NPC 시트 만들기'}</button><button class="small" id="npcEdit">고치기</button><button class="small" id="npcReset">이 NPC 대화 초기화</button>${o.extra?'<button class="small" id="npcDel">즉석 NPC 지우기</button><span class="note">세션 중 추가한 NPC</span>':''}</div>`;
   $('npcSheet').onclick=()=>{sheetEdit(o.n);popWin(o.n+' 시트','sheet')};$('npcEdit').onclick=()=>npcEditDlg(o);if(o.extra)$('npcDel').onclick=()=>{st.extra=(st.extra||[]).filter(x=>x!==o&&x.n!=o.n);save();renderAll()};renderTl(o);
   if(0)$('npcc').querySelectorAll('[data-npcimg]').forEach(inp=>inp.onchange=async()=>{const f=inp.files[0];if(!f)return;const head=inp.dataset.npcimg=='1';try{const src=await seLoad(f,head?360:900);const m=npcImgs();m[o.n]={src,head};ls.set('trpg-npcimg-'+S.id,m);card();if(fvOn)fvStage();renderChat()}catch(e){}});
   if(0&&$('npcImgDel'))$('npcImgDel').onclick=()=>{const m=npcImgs();delete m[o.n];ls.set('trpg-npcimg-'+S.id,m);card();if(fvOn)fvStage();renderChat()};
