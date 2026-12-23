@@ -1143,6 +1143,7 @@ body.keeper:not(.noMaster) header:has(>.kbar){border-bottom:1px solid var(--lcLi
 #fv #kdr .drawer>div{background:var(--bg)!important}
 .wChip.me .wAv{border:1px solid var(--lcLine)}.wAv{font-weight:500;color:var(--sub)}.wChip.on .wAv{border:2px solid var(--ink);outline:none;color:var(--ink);font-weight:700}.wChip.on .wN{font-weight:700}
 .dd.ddDown>button{height:38px;border:1px solid var(--line);border-radius:4px;background:var(--bg);padding:0 12px;font-size:14px}.dd.ddDown>button:hover{border-color:light-dark(#bdbdbd,#555);background:var(--bg)}.dd.ddDown ul{bottom:auto;top:calc(100% + 4px);z-index:30}
+#kWin{display:none!important}.wsBtns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:6px}.wsBtns button{width:100%;height:32px!important;min-height:0!important;padding:0 4px!important;font-size:12.5px;white-space:nowrap;display:grid;place-items:center;box-sizing:border-box}.wsInR{display:flex;gap:6px;margin-top:10px;align-items:stretch}.wsInR textarea{flex:1;min-width:0;height:32px;min-height:32px;resize:none;font-size:12.5px;padding:6px 8px;box-sizing:border-box;line-height:1.4}.wsInR button{height:32px!important;min-height:0!important;padding:0 14px!important;flex:none}.wsHelpRow{display:none!important}h2:has(+#wsLines:empty){display:none}
 </style>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/brands.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
 </head>
@@ -1311,9 +1312,9 @@ body.keeper:not(.noMaster) header:has(>.kbar){border-bottom:1px solid var(--lcLi
     </div>
     <div>
       <h2>키퍼 작업실 연결</h2>
-      <div class="row" style="margin-top:0"><a id="wsLink" href="#" target="_blank" rel="noopener" class="note">작업실 열기 ↗</a><details class="wsHelp"><summary aria-label="설명">?</summary><p class="note">AI 일(채팅 분석, NPC 대사, 시나리오, 키퍼 메모)은 작업실에서 해요. ① 세션 내용 복사 → 작업실 1번에 붙여넣기. ② 작업실 결과 코드 → 아래 칸에 붙여넣고 적용. 대사는 아래 보낼 대사에, 상태 변화는 왼쪽 아래 카드로 떠요.</p></details></div>
-      <div class="row"><button class="pri" id="wsOut">① 세션 내용 복사</button><button class="small" id="wsNew" title="마지막으로 복사한 뒤에 나온 대사·반응만 복사해요">새 내용만 복사</button><button class="small ghostL" id="wsMarkReset" title="새 채팅에서 다시 시작할 때 눌러요">복사 지점 초기화</button></div><div class="row" style="margin-top:4px"><span class="note" id="wsOutMsg"></span></div>
-      <textarea id="wsIn" rows="2" style="margin-top:10px" placeholder="② 작업실 결과 붙여넣기 (TRPG1 {…})" aria-label="작업실 결과 붙여넣기"></textarea><div class="row"><button class="pri" id="wsApply">적용</button><span class="note" id="wsMsg"></span></div>
+      <div class="row wsHelpRow"><a id="wsLink" href="#" hidden></a><details class="wsHelp"><summary aria-label="설명">?</summary><p class="note">AI 일(채팅 분석, NPC 대사, 시나리오, 키퍼 메모)은 작업실에서 해요. ① 세션 내용 복사 → 작업실 1번에 붙여넣기. ② 작업실 결과 코드 → 아래 칸에 붙여넣고 적용. 대사는 아래 보낼 대사에, 상태 변화는 왼쪽 아래 카드로 떠요.</p></details></div>
+      <div class="wsBtns"><button class="small" id="wsOut">세션 내용 복사</button><button class="small" id="wsNew" title="마지막으로 복사한 뒤에 나온 대사·반응만 복사해요">새 내용만 복사</button><button class="small" id="wsMarkReset" title="복사 지점을 처음으로 되돌려요. 새 채팅에서 다시 시작할 때 눌러요">지점 초기화</button></div><div class="row" style="margin-top:4px"><span class="note" id="wsOutMsg"></span></div>
+      <div class="wsInR"><textarea id="wsIn" rows="1" placeholder="작업실 결과 붙여넣기 (TRPG1 {…})" aria-label="작업실 결과 붙여넣기"></textarea><button class="small" id="wsApply">적용</button></div><div class="row" style="margin-top:4px"><span class="note" id="wsMsg"></span></div>
       <h2 style="margin-top:16px">보낼 대사</h2>
       <div id="wsLines"></div>
     </div>
@@ -2552,7 +2553,7 @@ $('wsMarkReset').addEventListener('click',()=>askYes('복사 지점을 처음으
 {const _r=renderAll;renderAll=function(){_r();try{wsMarkNote()}catch(e){}}}
 wsMarkNote();
 function renderWsQ(){const q=st.wsQ||[];$('wsBadge').hidden=!q.length;$('wsBadge').textContent=q.length;
-  $('wsLines').innerHTML=q.length?q.map((it,i)=>`<div class="wsl"><b>${esc(it.n)}</b><textarea rows="3" data-wsi="${i}" aria-label="${esc(it.n)} 대사">${esc(it.x)}</textarea><span class="note">${breaths(it.x).length>1?breaths(it.x).length+'번에 나눠 보내요 · ':''}호감도 ${esc(dTxt(it.d))}${nm(it.mind)?' · 속마음 '+esc(it.mind):''}</span><div class="row" style="margin-top:6px"><button class="small pri" data-wss="${i}">채팅에 보내기</button><button class="small" data-wsd="${i}">버리기</button></div></div>`).join(''):'<div class="empty">작업실에서 받은 대사가 여기 모여요.</div>'}
+  $('wsLines').innerHTML=q.length?q.map((it,i)=>`<div class="wsl"><b>${esc(it.n)}</b><textarea rows="3" data-wsi="${i}" aria-label="${esc(it.n)} 대사">${esc(it.x)}</textarea><span class="note">${breaths(it.x).length>1?breaths(it.x).length+'번에 나눠 보내요 · ':''}호감도 ${esc(dTxt(it.d))}${nm(it.mind)?' · 속마음 '+esc(it.mind):''}</span><div class="row" style="margin-top:6px"><button class="small pri" data-wss="${i}">채팅에 보내기</button><button class="small" data-wsd="${i}">버리기</button></div></div>`).join(''):''}
 $('wsLines').addEventListener('input',e=>{const t=e.target.closest('[data-wsi]');if(t){st.wsQ[+t.dataset.wsi].x=t.value;save()}});
 $('wsLines').addEventListener('click',e=>{const b=e.target.closest('[data-wss],[data-wsd]');if(!b)return;const q=st.wsQ||[];
   if(b.dataset.wsd!=null){q.splice(+b.dataset.wsd,1);save();renderWsQ();return}
