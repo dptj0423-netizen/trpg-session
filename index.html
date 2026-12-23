@@ -1160,6 +1160,11 @@ label[for=chSel]{display:none!important}
 :is(#pop,.popw) .fc .fh{position:absolute;left:4px;top:50px;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.92);border:1px dashed #9aa0a6;display:grid;place-items:center;font-size:9.5px;color:#555;cursor:pointer;overflow:hidden;box-sizing:border-box}
 :is(#pop,.popw) .fc .fh.has{border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.25)}:is(#pop,.popw) .fc .fh img{width:100%;height:100%;object-fit:cover}
 :is(#pop,.popw) .fc .fhx{all:unset;position:absolute;left:28px;top:48px;width:14px;height:14px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font-size:10px;line-height:14px;text-align:center;cursor:pointer}
+.fvScr.headMode #fvChars{display:none!important}
+.dlgMd{position:absolute;top:10px;right:10px;z-index:6;display:none;gap:2px;padding:2px;background:rgba(240,240,240,.92);border-radius:8px}
+body.keeper .dlgMd{display:flex}.dlgMd button{all:unset;cursor:pointer;font-size:11.5px;padding:3px 9px;border-radius:6px;color:#666}.dlgMd button.on{background:#fff;color:#111;font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.fvScr .fvDlg.por{--por:clamp(64px,13cqh,104px);padding-left:calc(var(--por) + 30px)!important;min-height:calc(var(--por) + 16px)!important}
+.fvScr .fvDlg.por .fvPor{display:block!important;position:absolute;left:8px;top:8px;translate:none;width:var(--por);height:var(--por);object-fit:cover;object-position:center top;border-radius:8px;border:1px solid light-dark(#e2e2e2,#3a3a3c);background:light-dark(#f4f4f4,#222)}
 </style>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/brands.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
 </head>
@@ -1554,7 +1559,12 @@ function fvLayout(){const want=true;if(want===fvOn)return;fvOn=want;$('fv').appe
   else{$('kcBody').append($('chatLog'));$('kchat').append($('fvIn'));$('kcBody').before($('fvIt'));$('fvIn').style.display=$('fvIt').style.display='';fvChatAs();renderChat();renderMap()}
   fvRender()}
 function fvRender(){if(!fvOn)return;setTimeout(snapAll);renderMap();fvStage();fvSheet();fvPeople();fvChatAs();renderChat()}
-function fvStage(){const P=masked(pc,'pc'),K=kpc?masked(kpc,'kpc'):null;
+const hdOf=(o,e)=>{if(!o)return '';if(o.n&&!o.name){const sh=npcSh(o.n);if(shHasImg(sh))o=sh;else return headOf(o)||bustOf(o,e)||''}const f=faceOf(o,e);return okImg(f&&(f.head||f.av))||okImg(o.head)||bustOf(o,e)||okImg(o.img)||''};
+function dlgModeUi(){const sc=$('fvScr');if(!sc)return;const hm=st.dlgMode=='head';sc.classList.toggle('headMode',hm);let el=$('dlgMd');
+  if(!el){el=document.createElement('div');el.id='dlgMd';el.className='dlgMd';el.setAttribute('role','group');el.setAttribute('aria-label','대사창 모양');el.innerHTML='<button type="button" data-dm="bust">반신</button><button type="button" data-dm="head">두상</button>';
+    el.addEventListener('click',e=>{const b=e.target.closest('[data-dm]');if(!b)return;e.stopPropagation();st.dlgMode=b.dataset.dm=='head'?'head':null;save();fvStage()});sc.append(el)}
+  el.querySelectorAll('[data-dm]').forEach(b=>b.classList.toggle('on',(b.dataset.dm=='head')==hm))}
+function fvStage(){try{dlgModeUi()}catch(e){}const P=masked(pc,'pc'),K=kpc?masked(kpc,'kpc'):null;
   {const sw=SH()===kpc&&kpc!==pc?'kpc':'pc';$('fvTok').innerHTML=figHtml(masked(SH(),sw),sw)}
   const SW=SH()===kpc&&kpc!==pc?'kpc':'pc',SO=masked(SH(),SW);$('fvLk').innerHTML='';
   $('fvWs').innerHTML='';lookPut(SO,SW=='kpc'&&(SH().hide?.outfit||SH().hide?.body));
@@ -1566,7 +1576,7 @@ function fvStage(){const P=masked(pc,'pc'),K=kpc?masked(kpc,'kpc'):null;
   const key=live?(last.k||last.at):0,fresh=key&&key!==fvLastKey;
   fvCast(P,K,live?last:null);
   const dl=$('fvDlg');$('fvScr').classList.toggle('idle',!live);if(!live){dl.hidden=true;fvLastKey=0;return}
-  dl.hidden=false;$('fvWho').textContent=last.n;{const hd='';dl.classList.toggle('por',!!hd);if(hd&&$('fvPor').getAttribute('src')!==hd)$('fvPor').src=hd}if(fresh){fvLastKey=key;typeLine(dlgText(last.x))}else if(!fvTyping)$('fvLine').innerHTML=fmtLine(dlgText(last.x))}
+  dl.hidden=false;$('fvWho').textContent=last.n;{const so=spk=='pc'?P:spk=='kpc'?K:npcO,se=so&&so.faceAt&&so.faceAt>(last.at||0)&&so.face?so.face:last.e;const hd=st.dlgMode=='head'?hdOf(so,se):'';dl.classList.toggle('por',!!hd);if(hd&&$('fvPor').getAttribute('src')!==hd)$('fvPor').src=hd}if(fresh){fvLastKey=key;typeLine(dlgText(last.x))}else if(!fvTyping)$('fvLine').innerHTML=fmtLine(dlgText(last.x))}
 let fvLastKey=0,fvTyping=null;
 const npcFind=n=>[...allNpcs(),...S.chapters.flatMap(h=>h.npcs||[])].find(o=>o.n==n)||null;
 /* 무대: 이번 장면에서 최근 대사 8줄 안에 말한 사람(그림 있는 사람만, 최대 4명). 자리는 탐사자 왼쪽 · NPC 가운데 · KPC 오른쪽 */
@@ -2880,7 +2890,7 @@ document.addEventListener('click',e=>{if(e.target.closest('#roomB'))roomDlg()});
 const PRIV=new Set(['truth','guide','chk','steps','checks','memo','patch','patchAll','mind','log','mood','met']);
 function pubS(s){const strip=v=>Array.isArray(v)?v.map(strip):v&&typeof v=='object'?Object.fromEntries(Object.entries(v).filter(([k])=>!PRIV.has(k)).map(([k,x])=>[k,strip(x)])):(typeof v=='string'&&v.startsWith('data:')&&v.length>150000?'':v);
   let o=strip(s);if(JSON.stringify(o).length>900000)o=JSON.parse(JSON.stringify(o,(k,v)=>typeof v=='string'&&v.startsWith('data:')?'':v));return o}
-const RSH=['ch','rp','rc','here','cg','layers','sceneAt','chans','met','clr'];
+const RSH=['ch','rp','rc','here','cg','layers','sceneAt','chans','met','clr','dlgMode'];
 let lastPub='',lastGot='',stBusy=false;
 function stBody(){const sh={};for(const k of RSH)sh[k]=st[k]??null;/* 키퍼가 공개한 인물 이름만 */sh.met=Object.fromEntries(Object.entries(st.met||{}).filter(([,v])=>v));sh.extra=pubS(st.extra||[]);sh.chgL=st.chgL||[];sh.cut=room?.cut||0;try{sh.pcS=pubS(pc);sh.kpcS=kpc&&kpc!==pc?pubS(kpc):null}catch(e){}return{sid:S.id,S:pubS(S),st:sh,mc:mcAll().filter(m=>!m.gm&&m.bar&&nm(m.x)).map(({id,n,x})=>({id,n,x,bar:1,gm:0}))}}
 async function roomPushState(){if(!room||!isKeeperRoom()||stBusy)return;const body=stBody(),j=JSON.stringify(body);if(j==lastPub)return;stBusy=true;
