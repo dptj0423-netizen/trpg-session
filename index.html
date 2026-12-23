@@ -1295,7 +1295,7 @@ body.keeper:not(.noMaster) header:has(>.kbar){border-bottom:1px solid var(--lcLi
       <div class="row" style="margin-top:0"><select id="npc" aria-label="NPC 선택" style="flex:1;width:auto"></select><button class="small" id="naOpen">+ 새 NPC</button></div>
       <div id="naBox" class="impsec" style="display:none"><b>즉석 NPC 추가</b><span class="note">대충 적어도 돼요. AI가 정리해요.</span>
         <textarea id="naText" rows="3" placeholder="예: 모텔 앞에 차 세운 견인차 기사 박씨. 50대, 말 많고 돈 밝힘. 사실 다른 NPC와 한패라 투숙객 차 번호를 몰래 적어둔다."></textarea>
-        <div class="row"><select id="naScope" style="width:auto"><option value="ch">이 챕터에만</option><option value="all">모든 챕터에</option></select><button class="pri small" id="naAI">AI로 정리해서 추가</button><button class="small" id="naRaw">그대로 추가</button><span class="note" id="naMsg"></span></div></div>
+        <div class="row"><select id="naScope" style="width:auto" hidden><option value="ch">이 챕터에만</option><option value="all">모든 챕터에</option></select><button class="pri small" id="naAI">AI로 정리해서 추가</button><button class="small" id="naRaw">그대로 추가</button><span class="note" id="naMsg"></span></div></div>
       <label class="lab" for="sessPatch">이번 세션 개변 메모 · 모든 NPC에 적용, 시나리오보다 우선</label><textarea id="sessPatch" rows="2" placeholder="예: 관리인은 지하실 얘기를 #4 전에는 안 꺼낸다 / 종업원 이름을 바꾼다"></textarea>
       <div class="npcc" id="npcc"></div>
       <textarea id="sit" rows="2" style="margin-top:8px" aria-label="지금 장면이나 탐사자 행동"></textarea>
@@ -1362,7 +1362,7 @@ const EX={id:'blank',title:'시나리오 없음',common:{npcs:[]},chapters:[{t:'
   if(Object.keys(bin).length)localStorage.setItem('trpg-trash-dummy',JSON.stringify({at:Date.now(),keys:bin}));
   localStorage.setItem('trpg-dummy-gone','1')})();
 /* 2차 정리: 다른 id로 들어온 테스트 시나리오(제목으로 찾음)와, 프로필에 붙어 있던 테스트 방을 치운다 */
-(()=>{if(localStorage.getItem('trpg-dummy-gone2'))return;const bin={};const T=/꺼진 등대|애인 대행|MAD BAD XMAS/;
+(()=>{if(localStorage.getItem('trpg-dummy-gone2'))return;const bin={};const T=/꺼진 등대|애인 대행/;
   try{const sc=JSON.parse(localStorage.getItem('trpg-scen')||'[]');const ids=sc.filter(x=>T.test(x?.title||'')).map(x=>x.id);
     if(ids.length){bin['trpg-scen']=JSON.stringify(sc.filter(x=>ids.includes(x.id)));localStorage.setItem('trpg-scen',JSON.stringify(sc.filter(x=>!ids.includes(x?.id))));
       const keys=[];for(let i=0;i<localStorage.length;i++)keys.push(localStorage.key(i));
@@ -1475,7 +1475,7 @@ $('web').addEventListener('keydown',e=>{const g=e.target.closest('.pn');if(g&&e.
 $('pcard').addEventListener('click',e=>{if(!e.target.closest('[data-met]'))return;const n=$('pcard').dataset.n;st.met[n]=!st.met[n];save();renderWeb();pick(webList.findIndex(p=>p.n==n))});
 
 function renderDoc(){const c=CH();
-  $('doc').innerHTML=`<h4>${esc(c.t)}</h4><p>${esc(c.sum)}</p>${(c.steps||[]).length?`<h4>진행 순서</h4><ol>${c.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`:''}${(c.checks||[]).length?`<h4>이 챕터 판정</h4><ul>${c.checks.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`:''}`;
+  $('doc').innerHTML=`<h4>${esc(c.t)}</h4><p>${esc(c.sum)}</p>${(c.steps||[]).length?`<h4>진행 순서</h4><ol>${c.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`:''}${(c.checks||[]).length?`<h4>판정</h4><ul>${c.checks.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`:''}`;
   const sk=[...new Set([...(c.checks||[]).map(x=>x.split(/[\s(:]/)[0]),'관찰력','심리학','설득','말재주','근력'])].filter(Boolean).slice(0,10);
   $('skill').innerHTML=sk.map(n=>`<option>${esc(n)}</option>`).join('');
 }
@@ -2235,7 +2235,7 @@ $('modes').addEventListener('click',e=>{const b=e.target.closest('.mode');if(!b)
 const moodHtml=m=>`<span class="mood mbar" role="img" aria-label="호감도 ${m>0?'+':''}${m}">${[-3,-2,-1].map(k=>`<i class="${m<=k?'on neg':''}"></i>`).join('')}<b aria-hidden="true"></b>${[1,2,3].map(k=>`<i class="${m>=k?'on pos':''}"></i>`).join('')}</span>`;
 const moodWord=m=>m>=2?'호의적':m==1?'조금 열림':m==0?'보통':m==-1?'경계':m==-2?'비협조':'적대';
 let npcList=[];
-function renderNpcSel(){npcList=allNpcs().filter(o=>!isK(o));$('npc').innerHTML=npcList.length?npcList.map((o,i)=>`<option value="${i}">${esc(o.n)}</option>`).join(''):'<option>이 챕터엔 NPC가 없어요</option>';card()}
+function renderNpcSel(){npcList=allNpcs().filter(o=>!isK(o));$('npc').innerHTML=npcList.length?npcList.map((o,i)=>`<option value="${i}">${esc(o.n)}</option>`).join(''):'<option>NPC가 없어요</option>';card()}
 function card(){const o=npcList[+$('npc').value];if(!o){$('npcc').innerHTML='';return}const m=st.mood[o.n]||0;
   $('npcc').innerHTML=`<div><b>${esc(o.t)}</b></div><div><b>겉으로</b>${esc(o.show)}</div>${o.truth?`<div class="sec"><b>진실 · 키퍼만</b>${esc(o.truth)}</div>`:''}${o.guide?`<div><b>시나리오상 역할</b>${esc(o.guide)}</div>`:''}${o.chk?`<div><b>시나리오 판정</b>${esc(o.chk)}</div>`:''}<div><b>호감도</b>${moodRows(o.n)}</div><label class="lab" for="npcPatch">이 NPC 실시간 개변 · 시나리오보다 우선</label><textarea id="npcPatch" rows="2" placeholder="예: 사실 다른 NPC와 아는 사이다 / 탐사자에게만 반말">${esc(st.patch?.[o.n]||'')}</textarea><div class="row"><button class="small" id="npcSheet">${npcSh(o.n)?'NPC 시트 열기':'+ NPC 시트 만들기'}</button><button class="small" id="npcEdit">고치기</button><button class="small" id="npcReset">이 NPC 대화 초기화</button>${o.extra?'<button class="small" id="npcDel">즉석 NPC 지우기</button><span class="note">세션 중 추가한 NPC</span>':''}</div>`;
   $('npcSheet').onclick=()=>{sheetEdit(o.n);popWin(o.n+' 시트','sheet')};$('npcEdit').onclick=()=>npcEditDlg(o);if(o.extra)$('npcDel').onclick=()=>{st.extra=(st.extra||[]).filter(x=>x!==o&&x.n!=o.n);save();renderAll()};renderTl(o);
@@ -2460,7 +2460,7 @@ $('impSave').addEventListener('click',async()=>{
 
 /* ---------- 즉석 NPC ---------- */
 $('naOpen').addEventListener('click',()=>{const b=$('naBox');b.style.display=b.style.display=='none'?'block':'none';if(b.style.display=='block')$('naText').focus()});
-function addExtra(v){const o={n:nm(v.name)||'이름 없는 NPC',t:nm(v.role),look:nm(v.look),show:nm(v.claim),truth:nm(v.truth),guide:nm(v.guide),chk:nm(v.checks),extra:1,ch:$('naScope').value=='all'?null:st.ch};
+function addExtra(v){const o={n:nm(v.name)||'이름 없는 NPC',t:nm(v.role),look:nm(v.look),show:nm(v.claim),truth:nm(v.truth),guide:nm(v.guide),chk:nm(v.checks),extra:1,ch:null};
   st.extra=(st.extra||[]).filter(x=>x.n!=o.n);st.extra.push(o);save();renderAll();const i=npcList.findIndex(x=>x.n==o.n);if(i>=0){$('npc').value=i;$('npc').dispatchEvent(new Event('change'))}
   $('naText').value='';$('naBox').style.display='none';$('naMsg').textContent=''}
 $('naRaw').addEventListener('click',()=>{const t=nm($('naText').value);if(!t)return;const name=(t.match(/^[^\s,.·(]+(?:\s[^\s,.·(]+)?/)||[t])[0].slice(0,20);addExtra({name,claim:t})});
@@ -2554,7 +2554,7 @@ $('wsApply').addEventListener('click',()=>{let j;const raw=$('wsIn').value.trim(
   for(const it of its){
     if(it.k=='npc'&&nm(it.n)&&nm(it.x)){st.wsQ=st.wsQ||[];st.wsQ.push({n:nm(it.n),x:nm(it.x),d:it.d||{},mind:nm(it.mind),kind:it.kind,sit:nm(it.sit)});n.npc++}
     else if(it.k=='chg'&&it.c?.type){st.chgQ=(st.chgQ||[]).concat({...it.c,id:Math.random().toString(36).slice(2,8)});n.chg++}
-    else if(it.k=='npcAdd'&&it.o){const v=it.o,o={n:nm(v.name)||'이름 없는 NPC',t:nm(v.role),look:nm(v.look),show:nm(v.claim),truth:nm(v.truth),guide:nm(v.guide),chk:nm(v.checks),extra:1,ch:it.scope=='all'?null:(it.ch??st.ch)};st.extra=(st.extra||[]).filter(x=>x.n!=o.n);st.extra.push(o);n.npcAdd++}}
+    else if(it.k=='npcAdd'&&it.o){const v=it.o,o={n:nm(v.name)||'이름 없는 NPC',t:nm(v.role),look:nm(v.look),show:nm(v.claim),truth:nm(v.truth),guide:nm(v.guide),chk:nm(v.checks),extra:1,ch:null};st.extra=(st.extra||[]).filter(x=>x.n!=o.n);st.extra.push(o);n.npcAdd++}}
   save();renderAll();renderChgQ();renderWsQ();if(n.scn)pick(0);
   const parts=[n.scn&&`시나리오 ${n.scn}개`,n.npc&&`대사 ${n.npc}개`,n.chg&&`상태 변화 ${n.chg}개`,n.npcAdd&&`새 NPC ${n.npcAdd}명`,n.memo&&'키퍼 메모'].filter(Boolean);
   $('wsMsg').textContent=parts.length?parts.join(', ')+' 적용했어요.'+(other?' (다른 시나리오에서 만든 결과예요. 확인해줘요.)':''):'적용할 게 없었어요.';
@@ -2654,25 +2654,25 @@ const mfOpen=k=>{const o=ls.get('trpg-memofold',{});return k in o?!!o[k]:k=='for
 $('kHelpIn').addEventListener('toggle',e=>{const k=e.target.dataset?.mf;if(!k||mfOpen(k)==e.target.open)return;const o=ls.get('trpg-memofold',{});o[k]=e.target.open;ls.set('trpg-memofold',o)},true);
 /* 도우미 보기: 한 번에 하나씩. '지금'에는 당장 필요한 것만 */
 let mhT=ls.get('trpg-memotab','now');
-const MH=[['now','지금'],['kpc','KPC'],['ch','챕터'],['place','장소'],['etc','그 밖']];
+const MH=[['now','지금'],['kpc','KPC'],['ch','진행'],['place','장소'],['etc','그 밖']];
 const mhBar=()=>`<div class="mhBar" role="tablist">${MH.map(([k,l])=>`<button type="button" role="tab" data-mh="${k}" aria-selected="${mhT==k}">${l}</button>`).join('')}</div>`;
 const mhL=t=>String(t||'').split('\n').map(x=>x.trim()).filter(Boolean);
 const mhUl=t=>{const a=mhL(t);return a.length>1?`<ul>${a.map(x=>`<li>${esc(x.replace(/^[-·•ㄴ]\s*/,''))}</li>`).join('')}</ul>`:`<p>${esc(a[0]||'')}</p>`};
 const mhC=(h,body,cls,go)=>`<section class="mhC ${cls||''}"><h4>${h}${go?`<button type="button" class="mhGo" data-mh="${go}">더 보기</button>`:''}</h4>${body}</section>`;
 const mhNo=t=>`<p class="mhNo">${t}</p>`;
-function memoView(m,K){const c=CH(),inCh=x=>x.t&&(memoCh(x)==null||memoCh(x)==st.ch),all=[...(m?.fore||[]),...(m?.events||[])],mine=all.filter(inCh),todo=mine.filter(x=>!chk(x.id)),done=mine.filter(x=>chk(x.id)),oth=all.filter(x=>x.t&&!inCh(x));
+function memoView(m,K){const c=CH(),inCh=x=>!!x.t,all=[...(m?.fore||[]),...(m?.events||[])],mine=all.filter(inCh),todo=mine.filter(x=>!chk(x.id)),done=mine.filter(x=>chk(x.id)),oth=all.filter(x=>x.t&&!inCh(x));
   const row=x=>`<label class="mhCk${chk(x.id)?' done':''}"><input type="checkbox" data-mck="${x.id}"${chk(x.id)?' checked':''}><span>${x.when?`<em>${esc(x.when)}</em>`:''}${esc(x.t)}</span></label>`;
   const here=st.here||'',ps=(m?.places||[]).filter(p=>p.n||p.d),hit=p=>here&&p.n&&(p.n.includes(here)||here.includes(p.n.replace(/^★\s*/,'')));let cur=ps.filter(hit);if(!cur.length)cur=ps.filter(p=>/^★/.test(p.n));
   const pl=p=>mhC(esc(p.n)+(p.when?` <span>${esc(p.when)}</span>`:''),p.d?mhUl(p.d):mhNo('설명이 없어요'));
   const has=K&&(K.name||K.intro||K.goal||K.truth);
   if(mhT=='kpc'){if(!has&&!K?.qa?.length)return mhNo('KPC 정보가 없어요.');
     return mhC(esc(K.name||'KPC'),`${K.intro?`<p>${nl(K.intro)}</p>`:''}`)+(K.truth?mhC('숨긴 진실',mhUl(K.truth),'red'):'')+[['goal','목적'],['acting','연기 방향'],['voice','목소리'],['look','외형'],['check','판정'],['change','변화']].filter(([k])=>K[k]).map(([k,l])=>mhC(l,mhUl(K[k]))).join('')+(K.qa.some(x=>x.q)?mhC('물어보면',`<dl>${K.qa.filter(x=>x.q).map(x=>`<dt>${esc(x.q)}</dt><dd>${esc(x.a)}</dd>`).join('')}</dl>`):'')}
-  if(mhT=='ch')return mhC(esc(c.t||''),(c.sum?`<p>${esc(c.sum)}</p>`:''))+((c.steps||[]).length?mhC('진행 순서',`<ol>${c.steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`):'')+((c.checks||[]).length?mhC('이 챕터 판정',`<ul>${c.checks.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`):'')
-    +mhC(`복선 이벤트 <span>${done.length}/${mine.length}</span>`,(todo.length?todo.map(row).join(''):mhNo(mine.length?'이 챕터 건 다 했어요':'이 챕터엔 없어요'))+(done.length?`<details><summary>한 것 ${done.length}개</summary>${done.map(row).join('')}</details>`:''))
+  if(mhT=='ch')return S.chapters.map(c=>mhC(esc(c.t||''),(c.sum?`<p>${esc(c.sum)}</p>`:'')+((c.steps||[]).length?`<ol>${c.steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:'')+((c.checks||[]).length?`<p class="mhNo">판정: ${c.checks.map(esc).join(', ')}</p>`:''))).join('')
+    +mhC(`복선 이벤트 <span>${done.length}/${mine.length}</span>`,(todo.length?todo.map(row).join(''):mhNo(mine.length?'다 했어요':'없어요'))+(done.length?`<details><summary>한 것 ${done.length}개</summary>${done.map(row).join('')}</details>`:''))
     +(oth.length?`<details class="mhC mhD"><summary>다른 챕터 복선 ${oth.length}개</summary>${[...new Set(oth.map(memoCh))].sort((a,b)=>a-b).map(i=>`<h5>${esc(chShort(i))}</h5>${oth.filter(x=>memoCh(x)==i).map(row).join('')}`).join('')}</details>`:'');
   if(mhT=='place'){const rest=ps.filter(p=>!cur.includes(p));return cur.map(pl).join('')+rest.map(pl).join('')||mhNo('장소 메모가 없어요.')}
   if(mhT=='etc'){const ap=(m?.appeal||[]).filter(x=>x.t),pc_=(m?.pc||[]).filter(x=>x.v);return ((ap.length?mhC('분위기 · 어필',`<ul>${ap.map(x=>`<li>${esc(x.t)}</li>`).join('')}</ul>`):'')+(m?.ref?mhC('참조 · 고증',mhUl(m.ref)):'')+(m?.creatures||[]).map(c=>mhC(esc(c.name||'크리처'),(c.rules?mhUl(c.rules):'')+(c.hint?`<label class="mhCk${chk(c.id)?' done':''}"><input type="checkbox" data-mck="${c.id}"${chk(c.id)?' checked':''}><span><em>암시</em>${nl(c.hint)}</span></label>`:''))).join('')+[['overview','개요 설정'],['items','소지품'],['look','외형'],['partner','상대 상태']].filter(([k])=>m?.[k]).map(([k,l])=>mhC(l,mhUl(m[k]))).join('')+(pc_.length?mhC('PC 정보',`<dl>${pc_.map(x=>`<dt>${esc(x.k)}</dt><dd>${esc(x.v)}</dd>`).join('')}</dl>`):''))||mhNo('더 적힌 게 없어요.')}
-  return mhC('다음에 꺼낼 것',(todo.length?todo.slice(0,3).map(row).join('')+(todo.length>3?`<p class="mhNo">이 챕터에 ${todo.length-3}개 더 있어요</p>`:''):(c.steps||[]).length&&!mine.length?`<ol>${c.steps.slice(0,4).map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:mhNo('이 챕터 복선은 다 꺼냈어요')),'top','ch')
+  return mhC('다음에 꺼낼 것',(todo.length?todo.slice(0,3).map(row).join('')+(todo.length>3?`<p class="mhNo">${todo.length-3}개 더 있어요</p>`:''):(c.steps||[]).length&&!mine.length?`<ol>${c.steps.slice(0,4).map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:mhNo('복선은 다 꺼냈어요')),'top','ch')
     +(cur.length?mhC(`여기 · ${esc(cur[0].n)}`,cur[0].d?`<div class="mhCl">${mhUl(cur[0].d)}</div>`:mhNo('설명이 없어요'),'','place'):here?mhC(`여기 · ${esc(here)}`,mhNo('이 장소 메모는 없어요')):'')
     +(m?.keep?mhC('계속 기억할 것',mhUl(m.keep)):'')
     +(has?mhC(esc(K.name||'KPC'),(K.goal?`<p class="mhCl"><em>목적</em>${esc(K.goal)}</p>`:'')+(K.truth?`<p class="mhCl red"><em>진실</em>${esc(K.truth)}</p>`:'')||`<p class="mhCl">${esc(K.intro)}</p>`,'','kpc'):'')}
@@ -2685,17 +2685,17 @@ function renderMemo(){const m=getMemo();renderRem();
   if(!E){$('kmemo').innerHTML=mhBar()+`<div class="mhV">${memoView(m,K)}</div>`+(Object.keys(st.memoChk||{}).length&&mhT=='ch'?'<div class="row"><button class="small" id="memoReset">체크 모두 풀기</button></div>':'');
     if($('memoReset'))$('memoReset').onclick=()=>{st.memoChk={};save();renderMemo()};return}
   const box=(h,body)=>`<section class="mmS"><h4>${h}</h4>${body}</section>`,fold=(h,body)=>E?box(h,body):`<details class="mmS mmF" data-mf="etc"${mfOpen('etc')?' open':''}><summary>${h}</summary>${body}</details>`,sec=(k,h,prev,body)=>E?box(h,body):`<details class="mmS mmF" data-mf="${k}"${mfOpen(k)?' open':''}><summary>${h} <span class="mmPrev">${esc(String(prev||'').split('\n').map(x=>x.trim()).filter(Boolean)[0]||'')}</span></summary>${body}</details>`;
-  const cnt=a=>{const it=a.filter(x=>x.t&&(memoCh(x)==null||memoCh(x)==st.ch));return it.filter(x=>chk(x.id)).length+'/'+it.length};
+  const cnt=a=>{const it=a.filter(x=>x.t);return it.filter(x=>chk(x.id)).length+'/'+it.length};
   const ta=(p,v,r,ph)=>`<textarea data-mp="${p}" rows="${r||2}"${ph?` placeholder="${esc(ph)}"`:''}>${esc(v||'')}</textarea>`;
   const kvRows=(arr,key,add)=>E?arr.map((x,i)=>`<div class="mmKv"><input data-mp="${key}.${i}.k" value="${esc(x.k)}" aria-label="항목"><input data-mp="${key}.${i}.v" value="${esc(x.v)}" aria-label="${esc(x.k)}"><button class="small" data-mdel="${key}.${i}" aria-label="지우기">✕</button></div>`).join('')+`<button class="small" data-madd="${key}">+ ${add}</button>`:(arr.filter(x=>x.v).length?`<dl class="mmDl">${arr.filter(x=>x.v).map(x=>`<dt>${esc(x.k)}</dt><dd>${esc(x.v)}</dd>`).join('')}</dl>`:'<p class="note">비어 있어요</p>');
   const txt=(key,label)=>E?`<label class="lab">${label}</label>${ta(key,m[key],3)}`:(m[key]?`<div class="mmTx"><b>${label}</b><p>${nl(m[key])}</p></div>`:'');
   const row=x=>`<div class="mmCk mmS1${chk(x.id)?' done':''}"><input type="checkbox" data-mck="${x.id}"${chk(x.id)?' checked':''} aria-label="했어요"><span class="mmT" title="${esc((x.when?x.when+' · ':'')+x.t)}">${x.when?`<b class="mmW">${esc(x.when)}</b>`:''}${esc(x.t)}</span></div>`;
   const list=(key,add,when)=>E?m[key].map((x,i)=>`<div class="mmRow"><textarea data-mp="${key}.${i}.t" rows="2" aria-label="내용">${esc(x.t)}</textarea>${when?`<select data-mp="${key}.${i}.ch" aria-label="챕터"><option value="">챕터 상관없음</option>${S.chapters.map((c,j)=>`<option value="${j}"${memoCh(x)===j?' selected':''}>${esc(chShort(j))}</option>`).join('')}</select><input data-mp="${key}.${i}.when" value="${esc(x.when)}" placeholder="언제 꺼낼지" aria-label="언제">`:''}<button class="small" data-mdel="${key}.${i}" aria-label="지우기">✕</button></div>`).join('')+`<button class="small" data-madd="${key}">+ ${add}</button>`
     :(()=>{const all=m[key].filter(x=>x.t);if(!all.length)return '<p class="note">비어 있어요</p>';
-      const byCh=when&&all.some(x=>memoCh(x)!=null),it=byCh?all.filter(x=>{const c=memoCh(x);return c==null||c==st.ch}):all,other=byCh?all.filter(x=>{const c=memoCh(x);return c!=null&&c!=st.ch}):[];
+      const byCh=false,it=byCh?all.filter(x=>{const c=memoCh(x);return c==null||c==st.ch}):all,other=byCh?all.filter(x=>{const c=memoCh(x);return c!=null&&c!=st.ch}):[];
       const todo=it.filter(x=>!chk(x.id)),done=it.filter(x=>chk(x.id));
       const oth=other.length?`<details class="mmDone"><summary>다른 챕터 ${other.length}개</summary>${[...new Set(other.map(memoCh))].sort((a,b)=>a-b).map(c=>`<div class="mmChH">${esc(chShort(c))}</div>${other.filter(x=>memoCh(x)==c).map(row).join('')}`).join('')}</details>`:'';
-      return (todo.length?todo.map(row).join(''):`<p class="note">${it.length?'이 챕터 건 다 했어요':'이 챕터엔 없어요'}</p>`)+(done.length?`<details class="mmDone"><summary>한 것 ${done.length}개</summary>${done.map(row).join('')}</details>`:'')+oth})();
+      return (todo.length?todo.map(row).join(''):`<p class="note">${it.length?'다 했어요':'없어요'}</p>`)+(done.length?`<details class="mmDone"><summary>한 것 ${done.length}개</summary>${done.map(row).join('')}</details>`:'')+oth})();
   /* KPC */
   const KF=[['look','외형'],['voice','목소리'],['goal','처음 목적'],['acting','연기 방향'],['check','판정'],['truth','숨긴 진실'],['change','변화']];
   const kpcHas=K.name||K.intro||KF.some(([k])=>K[k])||K.qa.some(x=>x.q||x.a);
@@ -3124,9 +3124,9 @@ function jrObj(n){return allNpcs().find(o=>o.n==n)||npcSh(n)||{n}}
 function jrRender(){const L=$('jrL');if(!L||!document.querySelector('.pwin[data-w="6"]'))return;
   const q=($('jrQ').value||'').trim().toLowerCase(),cur=$('chatAs').value,chN=new Set(allNpcs().map(o=>o.n));
   const it=[{n:pc.name,o:pc,g:'탐사자',t:pc.job||'PC',k:'pc'}];if(kpc&&kpc!==pc&&kpc.name)it.push({n:kpc.name,o:kpc,g:'탐사자',t:kpc.job||'KPC',k:'kpc'});
-  npcNames().forEach(n=>{const o=jrObj(n);it.push({n,o,g:chN.has(n)?'NPC · 이 챕터':'NPC · 다른 챕터',t:o.t||'',k:'npc'})});
+  npcNames().forEach(n=>{const o=jrObj(n);it.push({n,o,g:'NPC',t:o.t||'',k:'npc'})});
   const sh=it.filter(x=>!q||x.n.toLowerCase().includes(q));
-  const grp=['탐사자','NPC · 이 챕터','NPC · 다른 챕터'];
+  const grp=['탐사자','NPC'];
   L.innerHTML=sh.length?grp.map(g=>{const xs=sh.filter(x=>x.g==g);if(!xs.length)return'';return `<h5 class="jrG">${g} <span>${xs.length}</span></h5><ul class="jrU">${xs.map(x=>{let av='';try{av=avHtml(x.o,x.n)}catch(e){av=esc((x.n||'?')[0])}
       const on=cur==x.n,op=jrOpen==x.n,o=x.o;const lk=String(o.look||'').trim(),gd=x.k=='npc'?String(o.guide||'').trim():'';
       const st_=x.k!='npc'&&o.hp?`<div class="jrSt"><span>체력 <b>${o.hp[0]}/${o.hp[1]}</b></span><span>이성 <b>${o.san[0]}/${o.san[1]}</b></span>${o.mp?`<span>마력 <b>${o.mp[0]}/${o.mp[1]}</b></span>`:''}</div>`:'';
