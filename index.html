@@ -1168,6 +1168,7 @@ body.keeper .dlgMd{display:flex}.dlgMd button{all:unset;cursor:pointer;font-size
 :is(#pop,.popw) .fc img.hd{object-position:center}
 #chatSend{white-space:nowrap;flex:none}
 #mToast{position:fixed;z-index:9999;translate:-50% -100%;background:rgba(30,30,30,.88);color:#fff;font-size:12px;padding:5px 11px;border-radius:7px;pointer-events:none;opacity:0;transition:opacity .2s;white-space:nowrap}#mToast.on{opacity:1}
+.sysL{margin:6px 10px;padding:7px 10px;border-radius:8px;background:light-dark(#f3f3f3,#2a2a2c);font-size:12.5px;line-height:1.45;text-align:left}.sysL b{display:block;font-weight:700}.sysL span{display:block;color:light-dark(#555,#bbb)}.sysL.warn{background:light-dark(#fdecec,#3a2222)}.sysL.warn b{color:light-dark(#c62828,#ff8a80)}
 </style>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/brands.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
 </head>
@@ -1584,7 +1585,7 @@ let fvLastKey=0,fvTyping=null;
 const npcFind=n=>[...allNpcs(),...S.chapters.flatMap(h=>h.npcs||[])].find(o=>o.n==n)||null;
 /* 무대: 이번 장면에서 최근 대사 8줄 안에 말한 사람(그림 있는 사람만, 최대 4명). 자리는 탐사자 왼쪽 · NPC 가운데 · KPC 오른쪽 */
 const STAGE_LINES=8,STAGE_MAX=4;
-function fvCast(P,K,cur){const lines=[];for(const c of [...(st.chat||[])].reverse()){if((c.ch||'main')!='main')continue;if(c.t=='desc'||(st.sceneAt&&c.at<st.sceneAt))break;if(c.t=='pc'||c.t=='kpc'||c.t=='npc'){lines.push(c);if(lines.length>=STAGE_LINES)break}}
+function fvCast(P,K,cur){const lines=[];for(const c of [...(st.chat||[])].reverse()){if((c.ch||'main')!='main')continue;if(c.t=='desc'&&!c.sys||(st.sceneAt&&c.at<st.sceneAt))break;if(c.sys)continue;if(c.t=='pc'||c.t=='kpc'||c.t=='npc'){lines.push(c);if(lines.length>=STAGE_LINES)break}}
   const ppl=[];for(const c of lines){const id=c.t+':'+c.n;if(ppl.some(x=>x.id==id))continue;const o=c.t=='pc'?P:c.t=='kpc'?K:npcFind(c.n);if(!o||!(bustOf(o,c.e)||okImg(o.img)))continue;ppl.push({id,t:c.t,o,e:(o.faceAt&&o.faceAt>(c.at||0)&&o.face)?o.face:c.e,first:0});if(ppl.length>=STAGE_MAX)break}
   const npcOrder=[];for(const c of (st.chat||[]))if(c.t=='npc'&&!npcOrder.includes(c.n))npcOrder.push(c.n);
   const arr=[...lines].reverse().map(c=>c.t+':'+c.n);const rank=x=>arr.indexOf(x.id);ppl.sort((a,b)=>rank(a)-rank(b));{/* PC와 KPC는 늘 나란히: 나중에 나온 쪽을 먼저 나온 쪽 바로 옆으로 */const ip=ppl.findIndex(x=>x.t=='pc'),ik=ppl.findIndex(x=>x.t=='kpc');if(ip>=0&&ik>=0&&Math.abs(ip-ik)>1){const lo=Math.min(ip,ik),hi=Math.max(ip,ik);const [m]=ppl.splice(hi,1);ppl.splice(lo+1,0,m)}}
@@ -1727,7 +1728,7 @@ function chatEdit(row){const i=+row.dataset.ci,c=st.chat[i];if(!c||row.querySele
 function renderChat(){renderChans();const L=$('chatLog');const cs=(st.chat||[]).filter(c=>(c.ch||(c.t=='ooc'?'ooc':'main'))==chatCh);const atBottom=L.parentElement.scrollHeight-L.parentElement.scrollTop-L.parentElement.clientHeight<60;
   let prev=null;
   L.innerHTML=cs.length?cs.map(c=>{const p=prev;prev=c;
-    if(c.t=='desc')return `<div class="desc" data-ci="${st.chat.indexOf(c)}">${c.h?`<b>${esc(c.h)}</b>`:''}${richText(c.x)}${edB(c)}</div>`;
+    if(c.sys){const w=/^[⚠💀]/.test(c.h||'');return `<div class="sysL${w?' warn':''}" data-ci="${st.chat.indexOf(c)}"><b>${esc(c.h||'')}</b>${c.x?`<span>${esc(c.x)}</span>`:''}</div>`}if(c.t=='desc')return `<div class="desc" data-ci="${st.chat.indexOf(c)}">${c.h?`<b>${esc(c.h)}</b>`:''}${richText(c.x)}${edB(c)}</div>`;
     if(c.t=='em')return `<div class="emo" data-ci="${st.chat.indexOf(c)}">${esc(c.n)} ${richText(c.x)}${edB(c)}</div>`;
     if(c.t=='w')return `<div class="wsp"><span>${esc(c.n)} → ${esc(c.to)} (귓속말)</span>${richText(c.x)}</div>`;
     {const ci=cocInfo(c);if(ci){const o=c.n==pc.name?pc:kpc&&c.n==kpc.name?kpc:npcFind(c.n);const me=keeper()?!!(kpc&&kpc!==pc&&c.n==kpc.name):c.n==pc.name;prev=null;return `<div class="m r2 coc${me?' kp':''}"><span class="av">${c.a&&st.avs?.[c.a]?`<img src="${st.avs[c.a]}" alt="" style="object-position:center">`:avHtml(o,c.n,c.e)}</span><div class="tx"><b class="by">${esc(c.n)}:</b>${cocCard(ci)}</div></div>`}}
@@ -1739,7 +1740,7 @@ function renderChat(){renderChans();const L=$('chatLog');const cs=(st.chat||[]).
 function diceExpr(x){const m=x.replace(/\s/g,'').match(/^(\d*)d(\d+)([+-]\d+)?$/i);if(!m)return null;const n=Math.min(20,+(m[1]||1)),f=+m[2],b=+(m[3]||0);const rs=Array.from({length:n},()=>1+Math.floor(Math.random()*f));return{v:rs.reduce((a,c)=>a+c,0)+b,r:rs.join('+')+(b?(b>0?'+':'')+b:'')}}
 function miniToast(msg){let t=document.getElementById('mToast');if(!t){t=document.createElement('div');t.id='mToast';t.setAttribute('role','status');document.body.append(t)}
   const box=(document.getElementById('chatTx')||document.body).getBoundingClientRect();t.textContent=msg;t.style.left=(box.left+box.width/2)+'px';t.style.top=(box.top-8)+'px';t.classList.remove('on');void t.offsetWidth;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),1600)}
-function chatSend(){const x=$('chatTx').value.trim();if(!x)return;if(x[0]=='@'){const o=asObj(),f=(o?.faces||[]).slice().sort((a,b)=>b.n.length-a.n.length).find(f=>x==='@'+f.n||x.startsWith('@'+f.n+' ')||x.startsWith('@'+f.n+'\n'));
+function chatSend(){const x=$('chatTx').value.trim();if(!x)return;if(x[0]=='/'&&hpSanCmd(x))return;if(x[0]=='@'){const o=asObj(),f=(o?.faces||[]).slice().sort((a,b)=>b.n.length-a.n.length).find(f=>x==='@'+f.n||x.startsWith('@'+f.n+' ')||x.startsWith('@'+f.n+'\n'));
     if(f){o.faceAt=Date.now();o.face=f.n;saveAs(o);fvChatAs();if(fvOn)fvStage();const rest=x.slice(f.n.length+1).trim();$('chatTx').value=rest;if(rest)chatSend();return}const tk=x.slice(1).split(/\s/)[0];if(tk){miniToast((o?.faces||[]).length?`'${tk}' 표정이 없어요`:'이 캐릭터는 표정이 없어요');return}}if(/\?\{[^|}]+(?:\|[^}]*)?\}/.test(x)){const ta=$('chatTx');mcAsk(x).then(r=>{if(r!=null){ta.value=r;chatSend()}});return}{const L=x.split(/\n+/).map(l=>l.trim()).filter(Boolean);if(L.length>1&&L.some(l=>l.startsWith('/'))){L.forEach(l=>{$('chatTx').value=l;chatSend()});$('chatTx').value='';return}}if(chatCh!='main'&&myNick()&&[...$('chatAs').options].some(o=>o.value==myNick()))$('chatAs').value=myNick();const as=$('chatAs').value||pc.name;$('chatHint').textContent='';
   if(/^\/비우기$/.test(x)){$('chatTx').value='';if(!keeper()){$('chatHint').textContent='키퍼만 쓸 수 있어요';return}
     askYes('채팅 기록을 전부 지울까요? (메인·잡담 모두, 친구 화면도)','지우기',1).then(async y=>{if(!y)return;st.chat=[];st.clr=Date.now();save();renderChat();fvStage();
@@ -1795,6 +1796,7 @@ async function exportLog(){const cs=(st.chat||[]).slice();if(!cs.length){$('logO
   const avOf=async c=>{const o=c.t=='kpc'?kpc:c.t=='pc'?pc:c.t=='npc'?npcFind(c.n):(c.n==pc.name?pc:kpc&&c.n==kpc.name?kpc:null);let src=c.a&&st.avs?.[c.a]||'';if(!src){const h=avHtml(o,c.n,c.e),m=h.match(/src="([^"]+)"/);src=m?m[1].replace(/&amp;/g,'&'):''}return img(src)};
   let out=[],prev=null;
   for(const c of cs){const p=prev;prev=c;const mid=rid(),fid=mid.slice(1);
+    if(c.sys){const w=/^[⚠💀]/.test(c.h||'');out.push(`<div class="message sysL${w?' warn':''}" data-messageid="${mid}"><b>${esc(c.h||'')}</b>${c.x?`<span>${esc(c.x)}</span>`:''}</div>`);prev=null;continue}
     if(c.t=='desc'){out.push(`<div class="message desc" data-messageid="${mid}" style="${DESC}">${SP(0)}${c.h?`<strong style="box-sizing: content-box; font-weight: bold;">${TX(c.h)}</strong><br>`:''}${TX(c.x)}${FLY(fid)}</div>`);prev=null;continue}
     if(c.t=='em'){out.push(`<div class="message emote" data-messageid="${mid}" style="box-sizing: content-box; padding-left: 15px; padding-right: 16px; padding-bottom: 7px; background-color: rgb(241, 241, 241); position: relative; color: rgb(255, 99, 0); font-style: italic; font-weight: bold; text-align: center; ${F}${TAIL}">${SP(0)}${esc(c.n)} ${TX(c.x)}${FLY(fid)}</div>`);prev=null;continue}
     if(c.t=='w'){out.push(`<div class="message whisper" data-messageid="${mid}" style="${MSG(0)} font-style: italic;">${SP(0)}<span class="by" style="box-sizing: content-box; font-weight: bold; position: relative; left: -5px;">(To ${esc(c.to)}):</span>${TX(c.x)}${FLY(fid)}</div>`);prev=null;continue}
@@ -1966,7 +1968,7 @@ $('popIn').addEventListener('click',async e=>{const b=e.target.closest('button')
     else if(b.id=='seDelSh'){const n=npcEditN;if(n==null)return;if(!await askYes(`'${n}' 시트를 삭제할까요?`,'삭제',1))return;
       const all=npcShAll();delete all[n];ls.set('trpg-npcsh-'+S.id,all);if((st.extra||[]).some(x=>x.n==n)){st.extra=st.extra.filter(x=>x.n!=n);save()}
       npcEditN=null;if($('chatAs').value==n){fvChatAs()}popClose();$('popIn').classList.remove('wide');renderAll();fvChatAs();try{fvSheet()}catch(x){}try{jrRender()}catch(x){}}
-    else if(b.id=='seSave'){const o=seT(),oldN=npcEditN;const n=nm($('seN').value);if(!n)return;const iv=id=>{const v=parseInt($(id).value);return isNaN(v)?0:v};
+    else if(b.id=='seSave'){const o=seT(),oldN=npcEditN;{const _oh=o.hp?.[0],_os=o.san?.[0];setTimeout(()=>{try{const d=(+_oh||0)-(+o.hp?.[0]||0),s2=(+_os||0)-(+o.san?.[0]||0);if(_oh!=null&&d>0)hpCheck(o,d,+_oh);if(_os!=null&&s2>0)sanCheck(o,s2,+_os)}catch(e){}},400)}const n=nm($('seN').value);if(!n)return;const iv=id=>{const v=parseInt($(id).value);return isNaN(v)?0:v};
     o.name=n;o.job=nm($('seJ').value);o.look=$('seL').value.trim();o.hp=[iv('seH0'),iv('seH1')];o.san=[iv('seS0'),iv('seS1')];o.mp=[iv('seM0'),iv('seM1')];o.luck=iv('seLk');
     o.tags=rwRead('tags').map(r=>nm(r[0])).filter(Boolean);
     const sk={},grow=[];for(const [g,n0,v] of rwRead('sk')){const k=nm(n0);if(!k)continue;sk[k]=Math.min(99,+v||0);if(g)grow.push(k)}
@@ -2250,8 +2252,42 @@ $('r20Go').addEventListener('click',async()=>{
   $('r20Msg').textContent=lim?'요청이 많아요. 잠시 후 다시.':`새 메시지 ${r20msgs.length}개 · NPC 반응 ${b.value?.length||0} · 상태 변화 ${a.value?.length||0}`;
   $('r20Go').disabled=false;
 });
+/* ---------- 체력·이성 자동 판정 (롤20 CoC 시트처럼) ---------- */
+const SAN_FEEL=n=>n<=2?'불쾌감과 불편':n<=4?'역겨움, 오한, 일시적 마비':n<=9?'공포와 혼란':n<=19?'정신을 뒤트는 공포':'우주적 악. 정신이 부서져요';
+const SAN_BOUT=['단기 기억상실','심신성 장애 (눈·귀·팔다리가 말을 안 들음)','폭력과 파괴','편집증 (모두가 나를 해치려 한다)','중요한 사람 착각','기절 (1D10라운드 뒤 깨어남)','필사적인 도주','발작적 감정 폭발 (웃음·울음·비명)','공포증 (새 공포증이 생김)','집착증'];
+const d_n=n=>1+Math.floor(Math.random()*n);
+function sysLine(h,x){chatPush({t:'desc',sys:1,h,x,ch:'main'})}
+function shSaveAny(o){saveAs(o);try{renderPc()}catch(e){}try{if(fvOn)fvRender()}catch(e){}}
+function rollCard(o,lab,sv){const {v,vals}=d100(0),r=cocGrade(sv,v);chatPush({t:'roll',n:o.name,x:lab+' '+sv,v,r,sk:lab,sv,dice:vals,ch:'main'});return{v,r,ok:v<=sv}}
+function hpCheck(o,d,old){if(!o||!(d>0))return;const cs=o.cs=o.cs||{},max=+(o.hp||[])[1]||0,now=+(o.hp||[])[0]||0;
+  if(max&&d>max){cs.dying=true;sysLine(`💀 ${o.name} 사망`,`한 번에 ${d} 피해. 최대 체력(${max})보다 커서 죽음을 피할 수 없어요.`);return shSaveAny(o)}
+  const major=!!max&&d>=Math.ceil(max/2);if(major)cs.major=true;
+  if(now<=0){if(cs.major){cs.dying=true;sysLine(`⚠ ${o.name} 빈사`,`${major?`한 번에 ${d} 피해로 중상, `:'중상 상태에서 '}체력 0. 1시간 안에 응급처치에 성공하면 체력 +1, 못 하면 사망해요.`)}else sysLine(`${o.name} 의식 불명`,'보통 피해로 체력 0. 기절했지만 죽지는 않아요.')}
+  else if(major){sysLine(`⚠ ${o.name} 중상`,`한 번에 ${d} 피해 (최대 체력 ${max}의 절반 이상). 바로 쓰러져요. 건강 판정에 성공하면 의식을 유지해요.`);const con=+cs.con;if(con){const r=rollCard(o,'건강 (의식 유지)',Math.min(99,con));if(!r.ok)sysLine(`${o.name} 기절`,'건강 판정 실패. 의식을 잃었어요.')}else sysLine('건강 판정','시트에 건강 특성치가 없어서 굴리지 못했어요.')}
+  shSaveAny(o)}
+function sanCheck(o,n,old){if(!o||!(n>0))return;const cs=o.cs=o.cs||{},now=+(o.san||[])[0]||0;
+  if(now<=0){cs.indefIns=true;sysLine(`💀 ${o.name} 영구적 광기`,'이성이 0이 됐어요. 영원히 미쳐버려요.');return shSaveAny(o)}
+  const day=new Date().toDateString();st.sanDay=st.sanDay||{};let sd=st.sanDay[o.name];if(!sd||sd.day!==day)sd=st.sanDay[o.name]={day,start:old,lost:0};sd.lost+=n;save();
+  if(n>=5){sysLine(`${o.name} 이성 ${n}점 손실`,`${SAN_FEEL(n)}. 한 번에 5점 이상이라 지능 판정을 해요.`);const int=+cs.int;
+    if(!int)sysLine('지능 판정','시트에 지능 특성치가 없어서 굴리지 못했어요.');
+    else{const r=rollCard(o,'지능 (일시적 광기)',Math.min(99,int));if(r.ok){cs.tempIns=true;const h=d_n(10),b=d_n(10);sysLine(`⚠ ${o.name} 일시적 광기 · ${h}시간`,`광기 발작 1D10 = ${b}: ${SAN_BOUT[b-1]}`)}else sysLine(`${o.name} 정신을 붙잡았어요`,'지능 판정 실패. 무슨 일인지 다 이해하지 못해서 광기는 피했어요.')}}
+  if(!cs.indefIns&&sd.lost>=Math.max(1,Math.floor(sd.start/5))){cs.indefIns=true;sysLine(`⚠ ${o.name} 장기적 광기`,`오늘 잃은 이성 ${sd.lost}점이 하루 시작 이성(${sd.start})의 1/5 이상이에요. 키퍼가 광기 증상을 정해요.`)}
+  shSaveAny(o)}
+function cmdTarget(tok){const all=[pc,kpc!==pc?kpc:null].filter(Boolean);if(tok){const t=tok.trim();const f=all.find(o=>o.name==t||o.name.includes(t));if(f)return f;const sh=npcSh(t)||Object.values(npcShAll()).find(x=>x.name&&x.name.includes(t));if(sh)return sh;return null}
+  const a=asObj();return a&&a.hp&&a!==window.__nickO?a:pc}
+const amtOf=e=>{const d=diceExpr(e);if(d)return{v:Math.max(0,d.v),r:d.r};const n=parseInt(e);return isNaN(n)?null:{v:Math.max(0,n),r:''}};
+function hpSanCmd(x){const m=x.match(/^\/(피해|이성|회복)(?:\s+(.+))?$/);if(!m)return false;$('chatTx').value='';if(!keeper()){miniToast('키퍼만 쓸 수 있어요');return true}
+  const arg=(m[2]||'').trim().split(/\s+/).filter(Boolean),last=arg.pop()||'',o=cmdTarget(arg.join(' '));
+  if(!o){miniToast('그런 캐릭터가 없어요');return true}o.hp=o.hp||[0,0];o.san=o.san||[0,0];
+  if(m[1]=='피해'){const a=amtOf(last);if(!a){miniToast('예: /피해 1d6');return true}const old=+o.hp[0]||0;o.hp[0]=Math.max(0,old-a.v);
+    sysLine(`${o.name} 체력 ${old} → ${o.hp[0]}`,`피해 ${a.v}${a.r?` (${last}: ${a.r})`:''}`);if(a.v>0)hpCheck(o,a.v,old);else shSaveAny(o)}
+  else if(m[1]=='회복'){const a=amtOf(last);if(!a){miniToast('예: /회복 1');return true}const old=+o.hp[0]||0;o.hp[0]=Math.min(+o.hp[1]||99,old+a.v);if(o.hp[0]>0&&o.cs)o.cs.dying=false;sysLine(`${o.name} 체력 ${old} → ${o.hp[0]}`,`회복 ${a.v}${a.r?` (${last}: ${a.r})`:''}`);shSaveAny(o)}
+  else{const sm=last.match(/^([^/]+)\/([^/]+)$/);if(!sm){miniToast('예: /이성 1/1d6');return true}const sv=+o.san[0]||0;const r=rollCard(o,'이성',Math.max(1,Math.min(99,sv)));
+    const big=r.r=='대실패',a=big?(()=>{const d=sm[2].replace(/\s/g,'').match(/^(\d*)d(\d+)([+-]\d+)?$/i);return d?{v:(+(d[1]||1))*(+d[2])+(+(d[3]||0)),r:'최댓값'}:amtOf(sm[2])})():amtOf(r.ok?sm[1]:sm[2]);
+    if(!a){miniToast('예: /이성 1/1d6');return true}o.san[0]=Math.max(0,sv-a.v);sysLine(`${o.name} 이성 ${sv} → ${o.san[0]}`,`${r.ok?'성공':big?'대실패':'실패'}: ${a.v}점 잃음${a.r?` (${r.ok?sm[1]:sm[2]}: ${a.r})`:''}`);if(a.v>0)sanCheck(o,a.v,sv);else shSaveAny(o)}
+  return true}
 function applyChg(c){const cl=(v,m)=>Math.max(0,Math.min(m,v)),n=parseInt(c.value)||0,t=nm(c.target);const pc=c.who=='kpc'&&kpc?kpc:window.__pc();
-    if(c.type=='hp')pc.hp[0]=cl(pc.hp[0]+n,pc.hp[1]);else if(c.type=='san')pc.san[0]=cl(pc.san[0]+n,99);else if(c.type=='mp')pc.mp[0]=cl(pc.mp[0]+n,pc.mp[1]);else if(c.type=='luck')pc.luck=cl(pc.luck+n,99);
+    if(c.type=='hp'){const o0=pc.hp[0];pc.hp[0]=cl(pc.hp[0]+n,pc.hp[1]);if(keeper()&&n<0)setTimeout(()=>hpCheck(pc,o0-pc.hp[0],o0),50)}else if(c.type=='san'){const o0=pc.san[0];pc.san[0]=cl(pc.san[0]+n,99);if(keeper()&&n<0)setTimeout(()=>sanCheck(pc,o0-pc.san[0],o0),50)}else if(c.type=='mp')pc.mp[0]=cl(pc.mp[0]+n,pc.mp[1]);else if(c.type=='luck')pc.luck=cl(pc.luck+n,99);
     else if(c.type=='item_add'){if(t&&!pc.items.find(i=>i.n==t))pc.items.push({n:t,s:nm(c.state)})}
     else if(c.type=='item_remove')pc.items=pc.items.filter(i=>i.n!=t);
     else if(c.type=='item_state'){const it=pc.items.find(i=>i.n==t);if(it)it.s=nm(c.state)}
@@ -2282,9 +2318,9 @@ async function copyTxt(t){try{await navigator.clipboard.writeText(t);return true
 function alertChg(m){let el=$('chgQ');renderChgQ();el=$('chgQ');const d=document.createElement('div');d.className='cq';d.innerHTML=`<b>${esc(m)}</b>`;el.prepend(d);setTimeout(()=>{d.remove()},3000)}
 /* 메인 채팅 → 상태 변화 자동 감지 (키퍼가 적용/무시) */
 let autoChgT=null,autoChgBusy=false;
-function autoChgKick(){if(NOAI)return;clearTimeout(autoChgT);const fresh=(st.chat||[]).filter(c=>(c.ch||'main')=='main'&&c.at>(st.chgAt||0)&&c.t!='roll');
+function autoChgKick(){if(NOAI)return;clearTimeout(autoChgT);const fresh=(st.chat||[]).filter(c=>(c.ch||'main')=='main'&&c.at>(st.chgAt||0)&&c.t!='roll'&&!c.sys);
   if(fresh.length>=8)autoChgRun();else if(fresh.length)autoChgT=setTimeout(autoChgRun,20000)}
-async function autoChgRun(){if(autoChgBusy||!sample)return;const fresh=(st.chat||[]).filter(c=>(c.ch||'main')=='main'&&c.at>(st.chgAt||0));if(!fresh.length){if(NOAI)alertChg('지난번 확인 뒤로 새 메인 채팅이 없어요.');return}
+async function autoChgRun(){if(autoChgBusy||!sample)return;const fresh=(st.chat||[]).filter(c=>(c.ch||'main')=='main'&&c.at>(st.chgAt||0)&&!c.sys&&c.t!='roll');if(!fresh.length){if(NOAI)alertChg('지난번 확인 뒤로 새 메인 채팅이 없어요.');return}
   autoChgBusy=true;const upTo=fresh[fresh.length-1].at;
   const line=c=>c.t=='desc'?`[지문] ${plainText(c.x)}`:c.t=='em'?`${c.n} ${plainText(c.x)}`:c.t=='roll'?`${c.n}: ${c.x} 굴림 ${c.v} ${c.r||''}`:`${c.n}: ${plainText(c.x)}`;
   try{const ch=await findChanges(fresh.map(line).join('\n'));st.chgAt=upTo;st.chgQ=(st.chgQ||[]).concat(ch.map(c=>({...c,id:Math.random().toString(36).slice(2,8)})));save();renderChgQ()}catch(e){}
