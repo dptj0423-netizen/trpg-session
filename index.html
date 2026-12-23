@@ -1978,7 +1978,7 @@ function renderPc(){const pc=SH();renderDuo();
   $('pcName').textContent=pc.name;$('pcJob').textContent=pc.job;{const o=pc;$('pcWs').innerHTML=(keeper()?' <button class="small" id="teOpen" type="button">외형·상처 편집</button>':'')}lookPut(pc,false);
   const shw=pc===kpc&&kpc!==window.__pc?.()?'kpc':'pc';$('pcBars').innerHTML=hbar(pc,shw,'hp','체력')+hbar(pc,shw,'san','이성','san')+hbar(pc,shw,'mp','마력')+(pc.luck?bar('행운',pc.luck,0,'luck'):'');
   $('pcTags').innerHTML=pc.tags.map(t=>`<span class="tag red">${esc(t)}</span>`).join('');
-  $('pcStats').innerHTML=mainOf(pc).map(k=>`<button data-st="${esc(k)}" title="눌러서 ${esc(k)} 판정">${esc(k)}<b>${esc(pc.skills[k])}</b></button>`).join('')+(mainOf(pc).length?'':'<button class="add" data-st-edit>+ 주요스탯 고르기</button>');
+  $('pcStats').innerHTML=mainOf(pc).map(k=>`<button data-st="${esc(k)}" title="눌러서 ${esc(k)} 판정">${esc(k)}<b>${esc(pc.skills[k])}</b></button>`).join('')+(mainOf(pc).length?'':'<button class="add" data-st-edit title="주요스탯 고르기" aria-label="주요스탯 고르기">+</button>');
   $('pcInv').innerHTML=(pc.items.length?pc.items.map((it,i)=>`<button data-it="${i}" class="${it.d?'has':''}${itOpen.has(it.n)?' open':''}" aria-expanded="${itOpen.has(it.n)}">${esc(it.n)}<small>${esc(it.s||'')}</small></button><div class="itd"${itOpen.has(it.n)&&fvOn?'':' hidden'}>${esc(it.d||'설명이 없어요.')}</div>`).join(''):'<div class="empty" style="grid-column:1/-1">비어 있음</div>')+(keeper()?'<button class="add" data-it-add>+ 소지품</button>':'');
   $('pcNote').textContent=pc.at?'마지막 반영: '+pc.at:'캐릭터 시트는 예시예요.';
 }
