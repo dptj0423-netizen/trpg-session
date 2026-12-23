@@ -1141,7 +1141,7 @@ body.keeper:not(.noMaster) header:has(>.kbar){border-bottom:1px solid var(--lcLi
 #chgQ{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:0 8px 8px;box-shadow:0 6px 24px rgba(0,0,0,.12)}
 #chgQ .cqH{position:sticky;top:0;background:var(--bg);padding:8px 2px 6px;z-index:1}#chgQ .cqH>*{white-space:nowrap}#chgQ .cq{box-shadow:none}
 #fv #kdr .drawer>div{background:var(--bg)!important}
-.wChip.me .wAv{border:1px solid var(--lcLine)}.wAv{font-weight:500;color:var(--sub)}.wChip.on .wAv{border:2px solid var(--ink);outline:2px solid var(--ink);outline-offset:2px;color:var(--ink);font-weight:700}.wChip.on .wN{font-weight:700}
+.wChip.me .wAv{border:1px solid var(--lcLine)}.wAv{font-weight:500;color:var(--sub)}.wChip.on .wAv{border:2px solid var(--ink);outline:none;color:var(--ink);font-weight:700}.wChip.on .wN{font-weight:700}
 </style>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/brands.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
 </head>
@@ -1452,8 +1452,8 @@ document.getElementById('npcAdd2').addEventListener('click',async()=>{
   if(!r||r=='del'||!r.n)return;{const b=r.n;let k=2;while(allNpcs().some(o=>o.n==r.n))r.n=b+' '+(k++)}
   S.common=S.common||{npcs:[]};S.common.npcs=S.common.npcs||[];S.common.npcs.push({n:r.n,t:r.t,look:r.look,show:r.show,truth:r.truth,guide:r.guide,chk:r.chk});
   scenSave();renderAll();const i=npcList.findIndex(o=>o.n==r.n);if(i>=0){document.getElementById('npc').value=i;card()}try{fvChatAs()}catch(e){}});
-async function npcEditDlg(o){const r=await edDlg(o.n+' 수정',[{k:'t',lab:'한 줄 소개',v:o.t},{k:'look',lab:'외형',v:o.look,multi:1},{k:'show',lab:'겉으로 (플레이어가 보는 모습)',v:o.show,multi:1},{k:'truth',lab:'진실 (키퍼만)',v:o.truth,multi:1},{k:'guide',lab:'시나리오상 역할 (키퍼만)',v:o.guide,multi:1},{k:'chk',lab:'시나리오 판정 (키퍼만)',v:o.chk}]);
-  if(!r)return;Object.assign(o,r);if(o.extra)save();else scenSave();
+async function npcEditDlg(o){const wasK=isK(o);const r=await edDlg(o.n+' 수정',[{k:'t',lab:'한 줄 소개',v:o.t},{k:'look',lab:'외형',v:o.look,multi:1},{k:'show',lab:'겉으로 (플레이어가 보는 모습)',v:o.show,multi:1},{k:'truth',lab:'진실 (키퍼만)',v:o.truth,multi:1},{k:'guide',lab:'시나리오상 역할 (키퍼만)',v:o.guide,multi:1},{k:'chk',lab:'시나리오 판정 (키퍼만)',v:o.chk}]);
+  if(!r)return;if(wasK&&!/KPC/.test(r.t||''))r.t='KPC'+(r.t?' · '+r.t:'');Object.assign(o,r);if(o.extra)save();else scenSave();
   {const sh=npcSh(o.n);if(sh){sh.job=o.t;sh.look=o.look;npcShPut(sh)}if(isK(o)&&kpc&&kpc!==pc){kpc.job=o.t;kpc.look=o.look;ls.set(kpcKey(),kpc)}}renderPc();renderAll()}
 
 let webList=[];
@@ -1480,9 +1480,10 @@ function pick(i){const p=webList[i];if(!p)return;const K=keeper(),m=st.mood[p.n]
   /* 간단하게: 이름·역할 / 외형(역할과 겹치는 앞부분은 뺌) / 호감도 한 줄 */
   const lk=(()=>{let L=String(p.look||'').trim();const T=String(p.t||'');for(let k=0;k<3;k++){const m=L.match(/^([^,.，。]+)[,.，。]\s*/);if(m&&m[1].trim()&&T.includes(m[1].trim()))L=L.slice(m[0].length);else break}return L})();
   const mc=npc?who().map(w=>{const v=moodOf(p.n,w);return `<span class="mChip ${v>0?'pos':v<0?'neg':''}"><i aria-hidden="true"></i>${esc(w)} · ${moodWord(v)}</span>`}).join(''):'';
-  $('pcard').innerHTML=`<div class="pcH"><b>${esc(p.n)}</b>${p.t?`<span>${esc(p.t)}</span>`:''}</div>${lk?`<p class="pcLk">${esc(lk)}</p>`:''}${mc?`<div class="pcM">${mc}</div>`:''}${K&&p.truth?`<details class="pcT"><summary>숨은 설정 (키퍼)</summary><p>${esc(p.truth)}</p></details>`:''}${K&&npc?`<div class="row"><button class="small" data-met="1">${st.met[p.n]?'플레이어 화면 인물에서 숨기기':'플레이어 화면 인물에 추가'}</button></div>`:''}`;
+  $('pcard').innerHTML=`<div class="pcH"><b>${esc(p.n)}</b>${p.t?`<span>${esc(p.t)}</span>`:''}</div>${lk?`<p class="pcLk">${esc(lk)}</p>`:''}${mc?`<div class="pcM">${mc}</div>`:''}${K&&p.truth?`<details class="pcT"><summary>숨은 설정 (키퍼)</summary><p>${esc(p.truth)}</p></details>`:''}${K&&!p.pc?`<div class="row"><button class="small" data-pced="1">수정</button>${npc?`<button class="small" data-met="1">${st.met[p.n]?'플레이어 화면 인물에서 숨기기':'플레이어 화면 인물에 추가'}</button>`:''}</div>`:''}`;
   $('pcard').dataset.n=p.n;try{$('pcard').scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}}
 $('web').addEventListener('click',e=>{const g=e.target.closest('.pn');if(g)pick(+g.dataset.i)});
+$('pcard').addEventListener('click',e=>{if(!e.target.closest('[data-pced]'))return;const p=webList.find(x=>x.n==$('pcard').dataset.n);if(p&&!p.pc)npcEditDlg(p).then(()=>{const i=webList.findIndex(x=>x===p);$('pcard').hidden=true;if(i>=0)pick(i)})});
 $('web').addEventListener('keydown',e=>{const g=e.target.closest('.pn');if(g&&e.key=='Enter')pick(+g.dataset.i)});
 $('pcard').addEventListener('click',e=>{if(!e.target.closest('[data-met]'))return;const n=$('pcard').dataset.n;st.met[n]=!st.met[n];save();renderWeb();pick(webList.findIndex(p=>p.n==n))});
 
