@@ -1693,6 +1693,10 @@ function cocGrade(sv,v){return v==1?'대성공':v<=Math.floor(sv/5)?'극단적 �
 const COC_I18N={'대성공':'critical','극단적 성공':'extreme','어려운 성공':'hard','보통 성공':'success','실패':'fail','대실패':'fumble'};
 function cocInfo(c){if(c.t!='roll')return null;if(c.sv!=null)return{n:c.sk,sv:+c.sv,bp:+c.bp||0,dice:c.dice||[c.v],v:c.v,res:c.r};
   if(!c.r||c.r=='굴림')return null;const m=String(c.x).match(/^(.+?)\s+(\d+)(?:\s*·\s*(보너스|패널티)\s*(\d))?/);if(!m)return null;return{n:m[1],sv:+m[2],bp:m[3]?(m[3]=='보너스'?1:-1)*+m[4]:0,dice:[c.v],v:c.v,res:c.r,old:1}}
+function madCard(k){const TD='box-sizing: content-box; padding: 3px 6px; border-bottom: 1px solid black; text-align: center;',IR=v=>`<span style="background: rgb(190, 190, 190); border: 2px solid black; padding: 0px 4px; font-weight: bold; font-size: 1.1em; display: inline-block; min-width: 1.5em; text-align: center;">${esc(String(v))}</span>`;
+  return `<div class="sheet-rolltemplate-coc-1 madC"><table style="border-spacing:0;border-collapse:collapse;background:#fff;width:100%;border:1px solid black;color:black"><caption style="padding:2px;color:white;text-align:center;background:black;font-weight:bold;border:1px solid black;line-height:1.6em">${esc(k.title)}</caption><tbody>`
+   +`<tr><td style="${TD} font-weight:bold">${esc(k.name||'')}</td></tr>`+(k.desc?`<tr><td style="${TD}${k.warn?' font-weight:bold;':''}">${k.warn?esc(k.desc).replace('광기','<span style="color:#b00000">광기</span>'):esc(k.desc)}</td></tr>`:'')
+   +(k.rows||[]).map(([l,v])=>`<tr><td style="${TD}"><b>${esc(l)}:</b> ${IR(v)}</td></tr>`).join('')+`</tbody></table></div>`}
 function cocCard(ci){const b=ci.sv,TD='box-sizing: content-box; padding: 2px; border-bottom: 1px solid black;',
   IR=(v,t)=>`<span class="inlinerollresult showtip tipsy-n-right" title="${esc(t)}" style="box-sizing: content-box; background: rgb(190, 190, 190); border: 2px solid black; padding: 0px 3px; font-weight: bold; cursor: help; font-size: 1.1em; display: inline-block; min-width: 1.5em; text-align: center;">${esc(String(v))}</span>`,
   roll=v=>IR(v,`Rolling 1d100cs1cf100 = (<span class="basicdiceroll">${v}</span>)`),
@@ -1731,6 +1735,7 @@ function renderChat(){renderChans();const L=$('chatLog');const cs=(st.chat||[]).
     if(c.sys){const w=/^[⚠💀]/.test(c.h||'');return `<div class="sysL${w?' warn':''}" data-ci="${st.chat.indexOf(c)}"><b>${esc(c.h||'')}</b>${c.x?`<span>${esc(c.x)}</span>`:''}</div>`}if(c.t=='desc')return `<div class="desc" data-ci="${st.chat.indexOf(c)}">${c.h?`<b>${esc(c.h)}</b>`:''}${richText(c.x)}${edB(c)}</div>`;
     if(c.t=='em')return `<div class="emo" data-ci="${st.chat.indexOf(c)}">${esc(c.n)} ${richText(c.x)}${edB(c)}</div>`;
     if(c.t=='w')return `<div class="wsp"><span>${esc(c.n)} → ${esc(c.to)} (귓속말)</span>${richText(c.x)}</div>`;
+    if(c.t=='mad'&&c.card){const o=c.n==pc.name?pc:kpc&&c.n==kpc.name?kpc:npcFind(c.n);prev=null;return `<div class="m r2 coc"><span class="av">${avHtml(o,c.n,c.e)}</span><div class="tx"><b class="by">${esc(c.n)}:</b>${madCard(c.card)}</div></div>`}
     {const ci=cocInfo(c);if(ci){const o=c.n==pc.name?pc:kpc&&c.n==kpc.name?kpc:npcFind(c.n);const me=keeper()?!!(kpc&&kpc!==pc&&c.n==kpc.name):c.n==pc.name;prev=null;return `<div class="m r2 coc${me?' kp':''}"><span class="av">${c.a&&st.avs?.[c.a]?`<img src="${st.avs[c.a]}" alt="" style="object-position:center">`:avHtml(o,c.n,c.e)}</span><div class="tx"><b class="by">${esc(c.n)}:</b>${cocCard(ci)}</div></div>`}}
     if(c.t=='roll')return `<div class="rl${c.gm?' gm':''}"><span>${esc(c.n)} · ${esc(c.x)}</span><b>${c.v}</b>${c.r&&c.r!='굴림'?`<em class="${/실패/.test(c.r)?'ng':''}">${esc(c.r)}</em>`:''}</div>`;
     const o=c.nk?null:c.t=='kpc'?kpc:c.t=='pc'?pc:c.t=='npc'?npcFind(c.n):null;
@@ -1968,7 +1973,7 @@ $('popIn').addEventListener('click',async e=>{const b=e.target.closest('button')
     else if(b.id=='seDelSh'){const n=npcEditN;if(n==null)return;if(!await askYes(`'${n}' 시트를 삭제할까요?`,'삭제',1))return;
       const all=npcShAll();delete all[n];ls.set('trpg-npcsh-'+S.id,all);if((st.extra||[]).some(x=>x.n==n)){st.extra=st.extra.filter(x=>x.n!=n);save()}
       npcEditN=null;if($('chatAs').value==n){fvChatAs()}popClose();$('popIn').classList.remove('wide');renderAll();fvChatAs();try{fvSheet()}catch(x){}try{jrRender()}catch(x){}}
-    else if(b.id=='seSave'){const o=seT(),oldN=npcEditN;{const _oh=o.hp?.[0],_os=o.san?.[0];setTimeout(()=>{try{const d=(+_oh||0)-(+o.hp?.[0]||0),s2=(+_os||0)-(+o.san?.[0]||0);if(_oh!=null&&d>0)hpCheck(o,d,+_oh);if(_os!=null&&s2>0)sanCheck(o,s2,+_os)}catch(e){}},400)}const n=nm($('seN').value);if(!n)return;const iv=id=>{const v=parseInt($(id).value);return isNaN(v)?0:v};
+    else if(b.id=='seSave'){const o=seT(),oldN=npcEditN;{const _oh=o.hp?.[0],_os=o.san?.[0];setTimeout(()=>{try{const d=(+_oh||0)-(+o.hp?.[0]||0),s2=(+_os||0)-(+o.san?.[0]||0);if(_os!=null&&s2>0)sanCheck(o,s2,+_os)}catch(e){}},400)}const n=nm($('seN').value);if(!n)return;const iv=id=>{const v=parseInt($(id).value);return isNaN(v)?0:v};
     o.name=n;o.job=nm($('seJ').value);o.look=$('seL').value.trim();o.hp=[iv('seH0'),iv('seH1')];o.san=[iv('seS0'),iv('seS1')];o.mp=[iv('seM0'),iv('seM1')];o.luck=iv('seLk');
     o.tags=rwRead('tags').map(r=>nm(r[0])).filter(Boolean);
     const sk={},grow=[];for(const [g,n0,v] of rwRead('sk')){const k=nm(n0);if(!k)continue;sk[k]=Math.min(99,+v||0);if(g)grow.push(k)}
@@ -2259,35 +2264,53 @@ const d_n=n=>1+Math.floor(Math.random()*n);
 function sysLine(h,x){chatPush({t:'desc',sys:1,h,x,ch:'main'})}
 function shSaveAny(o){saveAs(o);try{renderPc()}catch(e){}try{if(fvOn)fvRender()}catch(e){}}
 function rollCard(o,lab,sv){const {v,vals}=d100(0),r=cocGrade(sv,v);chatPush({t:'roll',n:o.name,x:lab+' '+sv,v,r,sk:lab,sv,dice:vals,ch:'main'});return{v,r,ok:v<=sv}}
-function hpCheck(o,d,old){if(!o||!(d>0))return;const cs=o.cs=o.cs||{},max=+(o.hp||[])[1]||0,now=+(o.hp||[])[0]||0;
-  if(max&&d>max){cs.dying=true;sysLine(`💀 ${o.name} 사망`,`한 번에 ${d} 피해. 최대 체력(${max})보다 커서 죽음을 피할 수 없어요.`);return shSaveAny(o)}
-  const major=!!max&&d>=Math.ceil(max/2);if(major)cs.major=true;
-  if(now<=0){if(cs.major){cs.dying=true;sysLine(`⚠ ${o.name} 빈사`,`${major?`한 번에 ${d} 피해로 중상, `:'중상 상태에서 '}체력 0. 1시간 안에 응급처치에 성공하면 체력 +1, 못 하면 사망해요.`)}else sysLine(`${o.name} 의식 불명`,'보통 피해로 체력 0. 기절했지만 죽지는 않아요.')}
-  else if(major){sysLine(`⚠ ${o.name} 중상`,`한 번에 ${d} 피해 (최대 체력 ${max}의 절반 이상). 바로 쓰러져요. 건강 판정에 성공하면 의식을 유지해요.`);const con=+cs.con;if(con){const r=rollCard(o,'건강 (의식 유지)',Math.min(99,con));if(!r.ok)sysLine(`${o.name} 기절`,'건강 판정 실패. 의식을 잃었어요.')}else sysLine('건강 판정','시트에 건강 특성치가 없어서 굴리지 못했어요.')}
-  shSaveAny(o)}
+const MAD_RT=[['기억상실','탐사자는 마지막으로 안전했던 곳 이후의 일을 기억하지 못합니다. 1D10 라운드 동안 지금 무슨 일이 벌어지는지 모릅니다.'],
+ ['심신성 장애','1D10 라운드 동안 심리적인 이유로 눈이 멀거나, 귀가 들리지 않거나, 팔다리를 쓰지 못합니다.'],
+ ['폭력','1D10 라운드 동안 주변의 사람이나 물건에 폭력을 휘두르고 마구 부숩니다.'],
+ ['편집증','1D10 라운드 동안 극심한 편집증에 빠집니다. 모두가 나를 해치려 하고, 아무도 믿을 수 없습니다.'],
+ ['중요한 사람들','탐사자의 배경에서 중요한 사람을 고릅니다. 1D10 라운드 동안 눈앞의 누군가를 그 사람으로 착각하고 그에 맞게 행동합니다.'],
+ ['기절','탐사자는 그 자리에서 기절합니다. 1D10 라운드 뒤에 깨어납니다.'],
+ ['공황 도주','1D10 라운드 동안 할 수 있는 모든 수단을 써서 최대한 멀리 도망칩니다.'],
+ ['신체적 히스테리 · 감정 폭발','1D10 라운드 동안 웃음, 울음, 비명 같은 감정 폭발로 아무것도 하지 못합니다.'],
+ ['공포증','탐사자에게 새로운 공포증이 생깁니다. 공포증 표에서 1D100을 굴리거나 수호자가 적절한 것을 고릅니다. 공포의 대상이 자리에 없어도 1D10 라운드 동안 그 모습을 상상하고 공포에 질립니다.'],
+ ['집착증','탐사자에게 새로운 집착증이 생깁니다. 집착증 표에서 1D100을 굴리거나 수호자가 적절한 것을 고릅니다. 1D10 라운드 동안 새로운 집착증에 몰입합니다.']];
+const MAD_SUM=[['기억상실','탐사자는 낯선 곳에서 정신을 차리며, 자기가 누구인지도 기억하지 못합니다. 시간이 지나면 기억이 조금씩 돌아옵니다.'],
+ ['도둑맞음','탐사자는 시간이 지나 정신을 차립니다. 다치지는 않았지만 가진 것을 도둑맞았습니다. 소중한 물건이 있다면 행운 판정에 실패하면 그것도 사라집니다.'],
+ ['구타당함','탐사자는 시간이 지나 정신을 차립니다. 온몸이 멍투성이로 얻어맞은 상태입니다.'],
+ ['폭력','탐사자는 폭력과 파괴를 마구 휘두르다 정신을 차립니다. 무슨 짓을 했는지는 수호자가 정합니다.'],
+ ['이념 · 신념','탐사자의 배경에서 이념이나 신념을 고릅니다. 탐사자는 그것을 극단적이고 광적으로 실천하다 정신을 차립니다.'],
+ ['중요한 사람들','탐사자의 배경에서 중요한 사람을 고릅니다. 탐사자는 그 사람에게 가까이 가려고 무슨 짓이든 하다 정신을 차립니다.'],
+ ['수용','탐사자는 정신병원이나 경찰서 유치장에서 정신을 차립니다. 그동안 무슨 일이 있었는지 천천히 떠올립니다.'],
+ ['공황 도주','탐사자는 아주 멀리 떨어진 곳에서 정신을 차립니다. 황야 한가운데나 다른 도시의 기차 안일 수도 있습니다.'],
+ ['공포증','탐사자에게 새로운 공포증이 생깁니다. 공포증 표에서 1D100을 굴리거나 수호자가 적절한 것을 고릅니다. 탐사자는 그 공포의 대상을 피하려고 온갖 수단을 쓰다 정신을 차립니다.'],
+ ['집착증','탐사자에게 새로운 집착증이 생깁니다. 집착증 표에서 1D100을 굴리거나 수호자가 적절한 것을 고릅니다. 탐사자는 그 집착에 빠져 있다 정신을 차립니다.']];
+function madBout(o,kind){const b=d_n(10),sum=kind=='sum',[nm_,ds]=(sum?MAD_SUM:MAD_RT)[b-1],rows=[];
+  if(b==9)rows.push(['공포증 번호',d_n(100)]);if(b==10)rows.push(['집착증 번호',d_n(100)]);
+  if(sum)rows.push(['시간',d_n(10)]);else rows.push(['Rounds',d_n(10)]);rows.push(['잠재적 광기 지속 시간',d_n(10)]);
+  chatPush({t:'mad',n:o.name,ch:'main',x:`[광기의 발작 - ${sum?'요약':'실시간'}] ${nm_} ${rows.map(r=>r[0]+' '+r[1]).join(', ')}`,card:{title:'광기의 발작 - '+(sum?'요약':'실시간'),name:nm_+':',desc:ds,rows}})}
+function madState(o,txt){chatPush({t:'mad',n:o.name,ch:'main',x:'[현재 정신 상태] '+txt,card:{title:'현재 정신 상태',name:'주의:',desc:txt,warn:1}})}
 function sanCheck(o,n,old){if(!o||!(n>0))return;const cs=o.cs=o.cs||{},now=+(o.san||[])[0]||0;
-  if(now<=0){cs.indefIns=true;sysLine(`💀 ${o.name} 영구적 광기`,'이성이 0이 됐어요. 영원히 미쳐버려요.');return shSaveAny(o)}
+  if(now<=0){cs.indefIns=true;madState(o,'당신은 영구적 광기에 빠집니다');return shSaveAny(o)}
   const day=new Date().toDateString();st.sanDay=st.sanDay||{};let sd=st.sanDay[o.name];if(!sd||sd.day!==day)sd=st.sanDay[o.name]={day,start:old,lost:0};sd.lost+=n;save();
-  if(n>=5){sysLine(`${o.name} 이성 ${n}점 손실`,`${SAN_FEEL(n)}. 한 번에 5점 이상이라 지능 판정을 해요.`);const int=+cs.int;
-    if(!int)sysLine('지능 판정','시트에 지능 특성치가 없어서 굴리지 못했어요.');
-    else{const r=rollCard(o,'지능 (일시적 광기)',Math.min(99,int));if(r.ok){cs.tempIns=true;const h=d_n(10),b=d_n(10);sysLine(`⚠ ${o.name} 일시적 광기 · ${h}시간`,`광기 발작 1D10 = ${b}: ${SAN_BOUT[b-1]}`)}else sysLine(`${o.name} 정신을 붙잡았어요`,'지능 판정 실패. 무슨 일인지 다 이해하지 못해서 광기는 피했어요.')}}
-  if(!cs.indefIns&&sd.lost>=Math.max(1,Math.floor(sd.start/5))){cs.indefIns=true;sysLine(`⚠ ${o.name} 장기적 광기`,`오늘 잃은 이성 ${sd.lost}점이 하루 시작 이성(${sd.start})의 1/5 이상이에요. 키퍼가 광기 증상을 정해요.`)}
+  if(n>=5){const int=+cs.int;
+    if(!int)sysLine(`${o.name} 이성 ${n}점 손실`,'한 번에 5점 이상이라 지능 판정을 해야 하는데, 시트에 지능 특성치가 없어요.');
+    else{const r=rollCard(o,'지능',Math.min(99,int));if(r.ok){cs.tempIns=true;madState(o,'당신은 일시적 광기에 빠집니다');madBout(o,'rt')}}}
+  if(!cs.indefIns&&sd.lost>=Math.max(1,Math.floor(sd.start/5))){cs.indefIns=true;madState(o,'당신은 장기적 광기에 빠집니다')}
   shSaveAny(o)}
 function cmdTarget(tok){const all=[pc,kpc!==pc?kpc:null].filter(Boolean);if(tok){const t=tok.trim();const f=all.find(o=>o.name==t||o.name.includes(t));if(f)return f;const sh=npcSh(t)||Object.values(npcShAll()).find(x=>x.name&&x.name.includes(t));if(sh)return sh;return null}
   const a=asObj();return a&&a.hp&&a!==window.__nickO?a:pc}
 const amtOf=e=>{const d=diceExpr(e);if(d)return{v:Math.max(0,d.v),r:d.r};const n=parseInt(e);return isNaN(n)?null:{v:Math.max(0,n),r:''}};
-function hpSanCmd(x){const m=x.match(/^\/(피해|이성|회복)(?:\s+(.+))?$/);if(!m)return false;$('chatTx').value='';if(!keeper()){miniToast('키퍼만 쓸 수 있어요');return true}
-  const arg=(m[2]||'').trim().split(/\s+/).filter(Boolean),last=arg.pop()||'',o=cmdTarget(arg.join(' '));
-  if(!o){miniToast('그런 캐릭터가 없어요');return true}o.hp=o.hp||[0,0];o.san=o.san||[0,0];
-  if(m[1]=='피해'){const a=amtOf(last);if(!a){miniToast('예: /피해 1d6');return true}const old=+o.hp[0]||0;o.hp[0]=Math.max(0,old-a.v);
-    sysLine(`${o.name} 체력 ${old} → ${o.hp[0]}`,`피해 ${a.v}${a.r?` (${last}: ${a.r})`:''}`);if(a.v>0)hpCheck(o,a.v,old);else shSaveAny(o)}
-  else if(m[1]=='회복'){const a=amtOf(last);if(!a){miniToast('예: /회복 1');return true}const old=+o.hp[0]||0;o.hp[0]=Math.min(+o.hp[1]||99,old+a.v);if(o.hp[0]>0&&o.cs)o.cs.dying=false;sysLine(`${o.name} 체력 ${old} → ${o.hp[0]}`,`회복 ${a.v}${a.r?` (${last}: ${a.r})`:''}`);shSaveAny(o)}
-  else{const sm=last.match(/^([^/]+)\/([^/]+)$/);if(!sm){miniToast('예: /이성 1/1d6');return true}const sv=+o.san[0]||0;const r=rollCard(o,'이성',Math.max(1,Math.min(99,sv)));
+function hpSanCmd(x){const m=x.match(/^\/(이성|광기)(?:\s+(.+))?$/);if(!m)return false;$('chatTx').value='';if(!keeper()){miniToast('키퍼만 쓸 수 있어요');return true}
+  const arg=(m[2]||'').trim().split(/\s+/).filter(Boolean);
+  if(m[1]=='광기'){const k=arg[arg.length-1]=='요약'?'sum':arg[arg.length-1]=='실시간'?'rt':null;if(k)arg.pop();const o=cmdTarget(arg.join(' '));if(!o){miniToast('그런 캐릭터가 없어요');return true}madBout(o,k||'rt');return true}
+  const last=arg.pop()||'',o=cmdTarget(arg.join(' '));
+  if(!o){miniToast('그런 캐릭터가 없어요');return true}o.san=o.san||[0,0];
+  const sm=last.match(/^([^/]+)\/([^/]+)$/);if(!sm){miniToast('예: /이성 1/1d6');return true}const sv=+o.san[0]||0;const r=rollCard(o,'이성',Math.max(1,Math.min(99,sv)));
     const big=r.r=='대실패',a=big?(()=>{const d=sm[2].replace(/\s/g,'').match(/^(\d*)d(\d+)([+-]\d+)?$/i);return d?{v:(+(d[1]||1))*(+d[2])+(+(d[3]||0)),r:'최댓값'}:amtOf(sm[2])})():amtOf(r.ok?sm[1]:sm[2]);
-    if(!a){miniToast('예: /이성 1/1d6');return true}o.san[0]=Math.max(0,sv-a.v);sysLine(`${o.name} 이성 ${sv} → ${o.san[0]}`,`${r.ok?'성공':big?'대실패':'실패'}: ${a.v}점 잃음${a.r?` (${r.ok?sm[1]:sm[2]}: ${a.r})`:''}`);if(a.v>0)sanCheck(o,a.v,sv);else shSaveAny(o)}
+    if(!a){miniToast('예: /이성 1/1d6');return true}o.san[0]=Math.max(0,sv-a.v);sysLine(`${o.name} 이성 ${sv} → ${o.san[0]}`,`${r.ok?'성공':big?'대실패':'실패'}: ${a.v}점 잃음${a.r?` (${r.ok?sm[1]:sm[2]}: ${a.r})`:''}`);if(a.v>0)sanCheck(o,a.v,sv);else shSaveAny(o)
   return true}
 function applyChg(c){const cl=(v,m)=>Math.max(0,Math.min(m,v)),n=parseInt(c.value)||0,t=nm(c.target);const pc=c.who=='kpc'&&kpc?kpc:window.__pc();
-    if(c.type=='hp'){const o0=pc.hp[0];pc.hp[0]=cl(pc.hp[0]+n,pc.hp[1]);if(keeper()&&n<0)setTimeout(()=>hpCheck(pc,o0-pc.hp[0],o0),50)}else if(c.type=='san'){const o0=pc.san[0];pc.san[0]=cl(pc.san[0]+n,99);if(keeper()&&n<0)setTimeout(()=>sanCheck(pc,o0-pc.san[0],o0),50)}else if(c.type=='mp')pc.mp[0]=cl(pc.mp[0]+n,pc.mp[1]);else if(c.type=='luck')pc.luck=cl(pc.luck+n,99);
+    if(c.type=='hp')pc.hp[0]=cl(pc.hp[0]+n,pc.hp[1]);else if(c.type=='san'){const o0=pc.san[0];pc.san[0]=cl(pc.san[0]+n,99);if(keeper()&&n<0)setTimeout(()=>sanCheck(pc,o0-pc.san[0],o0),50)}else if(c.type=='mp')pc.mp[0]=cl(pc.mp[0]+n,pc.mp[1]);else if(c.type=='luck')pc.luck=cl(pc.luck+n,99);
     else if(c.type=='item_add'){if(t&&!pc.items.find(i=>i.n==t))pc.items.push({n:t,s:nm(c.state)})}
     else if(c.type=='item_remove')pc.items=pc.items.filter(i=>i.n!=t);
     else if(c.type=='item_state'){const it=pc.items.find(i=>i.n==t);if(it)it.s=nm(c.state)}
@@ -2318,9 +2341,9 @@ async function copyTxt(t){try{await navigator.clipboard.writeText(t);return true
 function alertChg(m){let el=$('chgQ');renderChgQ();el=$('chgQ');const d=document.createElement('div');d.className='cq';d.innerHTML=`<b>${esc(m)}</b>`;el.prepend(d);setTimeout(()=>{d.remove()},3000)}
 /* 메인 채팅 → 상태 변화 자동 감지 (키퍼가 적용/무시) */
 let autoChgT=null,autoChgBusy=false;
-function autoChgKick(){if(NOAI)return;clearTimeout(autoChgT);const fresh=(st.chat||[]).filter(c=>(c.ch||'main')=='main'&&c.at>(st.chgAt||0)&&c.t!='roll'&&!c.sys);
+function autoChgKick(){if(NOAI)return;clearTimeout(autoChgT);const fresh=(st.chat||[]).filter(c=>(c.ch||'main')=='main'&&c.at>(st.chgAt||0)&&c.t!='roll'&&c.t!='mad'&&!c.sys);
   if(fresh.length>=8)autoChgRun();else if(fresh.length)autoChgT=setTimeout(autoChgRun,20000)}
-async function autoChgRun(){if(autoChgBusy||!sample)return;const fresh=(st.chat||[]).filter(c=>(c.ch||'main')=='main'&&c.at>(st.chgAt||0)&&!c.sys&&c.t!='roll');if(!fresh.length){if(NOAI)alertChg('지난번 확인 뒤로 새 메인 채팅이 없어요.');return}
+async function autoChgRun(){if(autoChgBusy||!sample)return;const fresh=(st.chat||[]).filter(c=>(c.ch||'main')=='main'&&c.at>(st.chgAt||0)&&!c.sys&&c.t!='roll'&&c.t!='mad');if(!fresh.length){if(NOAI)alertChg('지난번 확인 뒤로 새 메인 채팅이 없어요.');return}
   autoChgBusy=true;const upTo=fresh[fresh.length-1].at;
   const line=c=>c.t=='desc'?`[지문] ${plainText(c.x)}`:c.t=='em'?`${c.n} ${plainText(c.x)}`:c.t=='roll'?`${c.n}: ${c.x} 굴림 ${c.v} ${c.r||''}`:`${c.n}: ${plainText(c.x)}`;
   try{const ch=await findChanges(fresh.map(line).join('\n'));st.chgAt=upTo;st.chgQ=(st.chgQ||[]).concat(ch.map(c=>({...c,id:Math.random().toString(36).slice(2,8)})));save();renderChgQ()}catch(e){}
