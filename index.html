@@ -2303,7 +2303,7 @@ function sanCheck(o,n,old){if(!o||!(n>0))return;const cs=o.cs=o.cs||{},now=+(o.s
 function cmdTarget(tok){const all=[pc,kpc!==pc?kpc:null].filter(Boolean);if(tok){const t=tok.trim();const f=all.find(o=>o.name==t||o.name.includes(t));if(f)return f;const sh=npcSh(t)||Object.values(npcShAll()).find(x=>x.name&&x.name.includes(t));if(sh)return sh;return null}
   const a=asObj();return a&&a.hp&&a!==window.__nickO?a:pc}
 const amtOf=e=>{const d=diceExpr(e);if(d)return{v:Math.max(0,d.v),r:d.r};const n=parseInt(e);return isNaN(n)?null:{v:Math.max(0,n),r:''}};
-function hpSanCmd(x){if(/^\/(하루|다음날)$/.test(x)){$('chatTx').value='';if(!keeper()){miniToast('키퍼만 쓸 수 있어요');return true}st.sanDayN=(st.sanDayN||1)+1;st.sanDay={};save();sysLine(`🌙 ${st.sanDayN}일째`,'날이 바뀌었어요. 오늘 잃은 이성 기록을 새로 시작해요.');return true}
+function hpSanCmd(x){if(/^\/(하루|다음날)$/.test(x)){$('chatTx').value='';if(!keeper()){miniToast('키퍼만 쓸 수 있어요');return true}st.sanDayN=(st.sanDayN||1)+1;st.sanDay={};save();miniToast(`🌙 ${st.sanDayN}일째로 넘겼어요`);return true}
   const m=x.match(/^\/(이성|광기)(?:\s+(.+))?$/);if(!m)return false;$('chatTx').value='';if(!keeper()){miniToast('키퍼만 쓸 수 있어요');return true}
   const arg=(m[2]||'').trim().split(/\s+/).filter(Boolean);
   if(m[1]=='광기'){const k=arg[arg.length-1]=='요약'?'sum':arg[arg.length-1]=='실시간'?'rt':null;if(k)arg.pop();const o=cmdTarget(arg.join(' '));if(!o){miniToast('그런 캐릭터가 없어요');return true}madBout(o,k||'rt');return true}
