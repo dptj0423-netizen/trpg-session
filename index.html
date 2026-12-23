@@ -2291,11 +2291,9 @@ function madBout(o,kind){const b=d_n(10),sum=kind=='sum',[nm_,ds]=(sum?MAD_SUM:M
 function madState(o,txt){chatPush({t:'mad',n:o.name,ch:'main',x:'[현재 정신 상태] '+txt,card:{title:'현재 정신 상태',name:'주의:',desc:txt,warn:1}})}
 function sanCheck(o,n,old){if(!o||!(n>0))return;const cs=o.cs=o.cs||{},now=+(o.san||[])[0]||0;
   if(now<=0){cs.indefIns=true;madState(o,'당신은 영구적 광기에 빠집니다');return shSaveAny(o)}
-  const day=new Date().toDateString();st.sanDay=st.sanDay||{};let sd=st.sanDay[o.name];if(!sd||sd.day!==day)sd=st.sanDay[o.name]={day,start:old,lost:0};sd.lost+=n;save();
   if(n>=5){const int=+cs.int;
     if(!int)sysLine(`${o.name} 이성 ${n}점 손실`,'한 번에 5점 이상이라 지능 판정을 해야 하는데, 시트에 지능 특성치가 없어요.');
     else{const r=rollCard(o,'지능',Math.min(99,int));if(r.ok){cs.tempIns=true;madState(o,'당신은 일시적 광기에 빠집니다');madBout(o,'rt')}}}
-  if(!cs.indefIns&&sd.lost>=Math.max(1,Math.floor(sd.start/5))){cs.indefIns=true;madState(o,'당신은 장기적 광기에 빠집니다')}
   shSaveAny(o)}
 function cmdTarget(tok){const all=[pc,kpc!==pc?kpc:null].filter(Boolean);if(tok){const t=tok.trim();const f=all.find(o=>o.name==t||o.name.includes(t));if(f)return f;const sh=npcSh(t)||Object.values(npcShAll()).find(x=>x.name&&x.name.includes(t));if(sh)return sh;return null}
   const a=asObj();return a&&a.hp&&a!==window.__nickO?a:pc}
