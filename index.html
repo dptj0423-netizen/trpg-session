@@ -2306,14 +2306,13 @@ function hpSanCmd(x){if(/^\/(하루|다음날)$/.test(x)){$('chatTx').value='';i
   const arg=(m[2]||'').trim().split(/\s+/).filter(Boolean);
   if(m[1]=='광기'){const k=arg[arg.length-1]=='요약'?'sum':arg[arg.length-1]=='실시간'?'rt':null;if(k)arg.pop();const o=K?cmdTarget(arg.join(' ')):pc;if(!o){miniToast('그런 캐릭터가 없어요');return true}madBout(o,k||'rt');return true}
   if(m[1]=='지능'){const o=K?cmdTarget(arg.join(' ')):pc;const int=+(o?.cs?.int);if(!int){miniToast('시트에 지능 특성치가 없어요');return true}rollCard(o,'지능',Math.min(99,int));return true}
-  if(!K){miniToast('키퍼만 쓸 수 있어요');return true}
-  const last=arg.pop()||'',o=cmdTarget(arg.join(' '));
+  const last=arg.pop()||'',o=K?cmdTarget(arg.join(' ')):pc;
   if(!o){miniToast('그런 캐릭터가 없어요');return true}o.san=o.san||[0,0];const sv=+o.san[0]||0;
   const sm=last.match(/^([^/]+)\/([^/]+)$/);let a;
   if(sm){const r=rollCard(o,'이성',Math.max(1,Math.min(99,sv)));const big=r.r=='대실패';
     a=big?(()=>{const d=sm[2].replace(/\s/g,'').match(/^(\d*)d(\d+)([+-]\d+)?$/i);return d?{v:(+(d[1]||1))*(+d[2])+(+(d[3]||0))}:amtOf(sm[2])})():amtOf(r.ok?sm[1]:sm[2])}
   else a=amtOf(last);
-  if(!a){miniToast('예: /이성 1d5');return true}o.san[0]=Math.max(0,sv-a.v);sysLine(`${o.name} 이성 ${sv} → ${o.san[0]}`,'');if(a.v>0)sanCheck(o,a.v,sv);else shSaveAny(o)
+  if(!a){miniToast('예: /이성 1d5');return true}o.san[0]=Math.max(0,sv-a.v);chatPush({t:'desc',sys:1,h:`${o.name} 이성 ${sv} → ${o.san[0]}`,x:'',ch:'main',...(K?{}:{sanSet:{n:o.name,v:o.san[0],flag:o.san[0]<=0?'indefIns':null}})});if(a.v>0)sanCheck(o,a.v,sv);else shSaveAny(o)
   return true}
 function applyChg(c){const cl=(v,m)=>Math.max(0,Math.min(m,v)),n=parseInt(c.value)||0,t=nm(c.target);const pc=c.who=='kpc'&&kpc?kpc:window.__pc();
     if(c.type=='hp')pc.hp[0]=cl(pc.hp[0]+n,pc.hp[1]);else if(c.type=='san'){const o0=pc.san[0];pc.san[0]=cl(pc.san[0]+n,99);if(keeper()&&n<0)setTimeout(()=>sanCheck(pc,o0-pc.san[0],o0),50)}else if(c.type=='mp')pc.mp[0]=cl(pc.mp[0]+n,pc.mp[1]);else if(c.type=='luck')pc.luck=cl(pc.luck+n,99);
@@ -2899,7 +2898,7 @@ async function roomPull(){if(!room)return;if(pulling){pullAgain=true;return}pull
       st.chat=st.chat||[];const need=new Set();
       for(const r of rows){const b=r.body||{};const at=Date.parse(r.at)||Date.now();let m=st.chat.find(x=>x.k==r.k);
         if(m){if(r.edited_at){for(const [k,v] of Object.entries(b))if(k!='chn')m[k]=v;m._ed=r.edited_at}}
-        else{m={...b,k:r.k,at,_r:1};delete m.chn;if(m.gm&&!r.gm)delete m.gm;st.chat.push(m);got++}
+        else{m={...b,k:r.k,at,_r:1};delete m.chn;if(m.gm&&!r.gm)delete m.gm;st.chat.push(m);got++;try{if(m.sanSet&&isKeeperRoom()){const o=[pc,kpc].find(x=>x&&x.name==m.sanSet.n);if(o){o.san=o.san||[0,0];o.san[0]=+m.sanSet.v;o.cs=o.cs||{};if(m.sanSet.flag)o.cs[m.sanSet.flag]=true;saveAs(o);try{renderPc()}catch(e){}}}}catch(e){}}
         if(b.ch&&!chans().find(x=>x.id==b.ch))st.chans.push({id:b.ch,n:String(b.chn||'탭').slice(0,12)});
         if(m.a&&!st.avs?.[m.a])need.add(m.a);room.last=Math.max(room.last||0,r.id)}
       if(need.size){const av=await rpc('get_avatars',{p_code:room.code,p_hashes:[...need]})||[];st.avs=st.avs||{};for(const a of av)if(/^data:image\//.test(a.data))st.avs[a.hash]=a.data}
