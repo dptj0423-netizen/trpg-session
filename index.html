@@ -1166,6 +1166,7 @@ body.keeper .dlgMd{display:flex}.dlgMd button{all:unset;cursor:pointer;font-size
 .fvScr .fvDlg.por{--por:clamp(64px,13cqh,104px);padding-left:calc(var(--por) + 30px)!important;min-height:calc(var(--por) + 16px)!important}
 .fvScr .fvDlg.por .fvPor{display:block!important;position:absolute;left:8px;top:8px;translate:none;width:var(--por);height:var(--por);object-fit:cover;object-position:center top;border-radius:8px;border:1px solid light-dark(#e2e2e2,#3a3a3c);background:light-dark(#f4f4f4,#222)}
 :is(#pop,.popw) .fc img.hd{object-position:center}
+#chatSend{white-space:nowrap;flex:none}
 </style>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/brands.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
 </head>
@@ -1736,14 +1737,13 @@ function renderChat(){renderChans();const L=$('chatLog');const cs=(st.chat||[]).
   if(atBottom||1)L.parentElement.scrollTop=L.parentElement.scrollHeight}
 function diceExpr(x){const m=x.replace(/\s/g,'').match(/^(\d*)d(\d+)([+-]\d+)?$/i);if(!m)return null;const n=Math.min(20,+(m[1]||1)),f=+m[2],b=+(m[3]||0);const rs=Array.from({length:n},()=>1+Math.floor(Math.random()*f));return{v:rs.reduce((a,c)=>a+c,0)+b,r:rs.join('+')+(b?(b>0?'+':'')+b:'')}}
 function chatSend(){const x=$('chatTx').value.trim();if(!x)return;if(x[0]=='@'){const o=asObj(),f=(o?.faces||[]).slice().sort((a,b)=>b.n.length-a.n.length).find(f=>x==='@'+f.n||x.startsWith('@'+f.n+' ')||x.startsWith('@'+f.n+'\n'));
-    if(f){o.faceAt=Date.now();o.face=f.n;saveAs(o);fvChatAs();if(fvOn)fvStage();const rest=x.slice(f.n.length+1).trim();$('chatTx').value=rest;if(rest)chatSend();return}
-    if(/^@\S+$/.test(x)&&(o?.faces||[]).length){$('chatHint').textContent='그런 표정이 없어요: '+o.faces.map(f=>'@'+f.n).join(', ');return}}if(/\?\{[^|}]+(?:\|[^}]*)?\}/.test(x)){const ta=$('chatTx');mcAsk(x).then(r=>{if(r!=null){ta.value=r;chatSend()}});return}{const L=x.split(/\n+/).map(l=>l.trim()).filter(Boolean);if(L.length>1&&L.some(l=>l.startsWith('/'))){L.forEach(l=>{$('chatTx').value=l;chatSend()});$('chatTx').value='';return}}if(chatCh!='main'&&myNick()&&[...$('chatAs').options].some(o=>o.value==myNick()))$('chatAs').value=myNick();const as=$('chatAs').value||pc.name;$('chatHint').textContent='';
+    if(f){o.faceAt=Date.now();o.face=f.n;saveAs(o);fvChatAs();if(fvOn)fvStage();const rest=x.slice(f.n.length+1).trim();$('chatTx').value=rest;if(rest)chatSend();return}}if(/\?\{[^|}]+(?:\|[^}]*)?\}/.test(x)){const ta=$('chatTx');mcAsk(x).then(r=>{if(r!=null){ta.value=r;chatSend()}});return}{const L=x.split(/\n+/).map(l=>l.trim()).filter(Boolean);if(L.length>1&&L.some(l=>l.startsWith('/'))){L.forEach(l=>{$('chatTx').value=l;chatSend()});$('chatTx').value='';return}}if(chatCh!='main'&&myNick()&&[...$('chatAs').options].some(o=>o.value==myNick()))$('chatAs').value=myNick();const as=$('chatAs').value||pc.name;$('chatHint').textContent='';
   if(/^\/비우기$/.test(x)){$('chatTx').value='';if(!keeper()){$('chatHint').textContent='키퍼만 쓸 수 있어요';return}
     askYes('채팅 기록을 전부 지울까요? (메인·잡담 모두, 친구 화면도)','지우기',1).then(async y=>{if(!y)return;st.chat=[];st.clr=Date.now();save();renderChat();fvStage();
       if(room&&isKeeperRoom()){try{await rpc('clear_messages',{p_code:room.code,p_keeper:room.keeper})}catch(e){try{let c=room.cut||0;for(;;){const r=await rpc('get_messages',{p_code:room.code,p_after:c,p_keeper:room.keeper})||[];if(!r.length)break;c=Math.max(...r.map(q=>q.id))}room.cut=c;room.last=c;roomSave()}catch(e2){}}}});return}
   const bgm=x.match(/^\/배경(?:\s+(.+))?$/);if(bgm){$('chatTx').value='';const a=(bgm[1]||'').trim();if(!a||a=='끝'||a=='없애기')lyBgSet(null);else if(/^https:\/\/\S+$/.test(a))lyBgSet(a);return}
   const cgm=x.match(/^\/일러(?:\s+(.+))?$/);if(cgm){$('chatTx').value='';const a=(cgm[1]||'').trim();if(a=='끝'||a=='닫기')st.cg=null;else if(!a){$('chatHint').textContent='/일러 뒤에 그림 주소를 적어요';return}else st.cg={src:a,at:Date.now()};save();fvStage();return}
-  const em=x.match(/^\/(?:표정|e)\s+(.+)$/i);if(em){const o=asObj(),f=(o.faces||[]).find(f=>f.n==em[1].trim());if(!f){$('chatHint').textContent='그런 표정이 없어요: '+(o.faces||[]).map(f=>f.n).join(', ');return}o.faceAt=Date.now();o.face=f.n;saveAs(o);$('chatTx').value='';fvChatAs();if(fvOn)fvStage();return}
+  const em=x.match(/^\/(?:표정|e)\s+(.+)$/i);if(em){const o=asObj(),f=(o.faces||[]).find(f=>f.n==em[1].trim());if(!f){$('chatTx').value='';return}o.faceAt=Date.now();o.face=f.n;saveAs(o);$('chatTx').value='';fvChatAs();if(fvOn)fvStage();return}
   const cmd=x.match(/^\/(em|me|emas|as|desc|ooc|w|gr|gmroll)\b\s*([\s\S]*)$/i);
   if(cmd){const k=cmd[1].toLowerCase(),rest=cmd[2].trim();let nm=as,body=rest;
     if(k=='as'||k=='emas'){const q=rest.match(/^"([^"]+)"\s*([\s\S]*)$/)||rest.match(/^(\S+)\s+([\s\S]*)$/);if(!q){$('chatHint').textContent='/as "이름" 대사 처럼 적어요';return}nm=q[1];body=q[2]}
