@@ -1361,6 +1361,17 @@ const EX={id:'blank',title:'시나리오 없음',common:{npcs:[]},chapters:[{t:'
   try{if(ids.includes(JSON.parse(localStorage.getItem('trpg-last')||'null')))take('trpg-last')}catch(e){}
   if(Object.keys(bin).length)localStorage.setItem('trpg-trash-dummy',JSON.stringify({at:Date.now(),keys:bin}));
   localStorage.setItem('trpg-dummy-gone','1')})();
+/* 2차 정리: 다른 id로 들어온 테스트 시나리오(제목으로 찾음)와, 프로필에 붙어 있던 테스트 방을 치운다 */
+(()=>{if(localStorage.getItem('trpg-dummy-gone2'))return;const bin={};const T=/꺼진 등대|애인 대행|MAD BAD XMAS/;
+  try{const sc=JSON.parse(localStorage.getItem('trpg-scen')||'[]');const ids=sc.filter(x=>T.test(x?.title||'')).map(x=>x.id);
+    if(ids.length){bin['trpg-scen']=JSON.stringify(sc.filter(x=>ids.includes(x.id)));localStorage.setItem('trpg-scen',JSON.stringify(sc.filter(x=>!ids.includes(x?.id))));
+      const keys=[];for(let i=0;i<localStorage.length;i++)keys.push(localStorage.key(i));
+      for(const k of keys)if(k&&k.startsWith('trpg-')&&ids.some(id=>k.endsWith('-'+id))){bin[k]=localStorage.getItem(k);localStorage.removeItem(k)}
+      try{if(ids.includes(JSON.parse(localStorage.getItem('trpg-last')||'null')))localStorage.removeItem('trpg-last')}catch(e){}}}catch(e){}
+  try{const ps=JSON.parse(localStorage.getItem('trpg-profiles')||'[]');if(ps.some(q=>q.room)){bin['trpg-profiles']=JSON.stringify(ps);localStorage.setItem('trpg-profiles',JSON.stringify(ps.map(q=>({...q,room:null}))))}}catch(e){}
+  for(const k of ['trpg-room','trpg-room-macros']){const v=localStorage.getItem(k);if(v!=null&&v!='null'){bin[k]=v;localStorage.removeItem(k)}}
+  if(Object.keys(bin).length)localStorage.setItem('trpg-trash-dummy2',JSON.stringify({at:Date.now(),keys:bin}));
+  localStorage.setItem('trpg-dummy-gone2','1')})();
 const DUMMY_IDS=['ex-mbx2','smxxlight2','rentalbf1'];
 
 /* ---------- 상태 ---------- */
