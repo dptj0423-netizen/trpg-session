@@ -1537,6 +1537,8 @@ function renderDoc(){const c=CH();
   $('skill').innerHTML=sk.map(n=>`<option>${esc(n)}</option>`).join('');
 }
 
+/* 키퍼: 판정 카드·시스템 줄 같은 모든 채팅 줄에도 지우기 버튼 */
+{const _rc=renderChat;renderChat=function(){_rc.apply(this,arguments);if(!keeper())return;document.querySelectorAll('#chatLog [data-ci]').forEach(r=>{if(r.querySelector(':scope>.mDel'))return;if(getComputedStyle(r).position=='static')r.style.position='relative';r.insertAdjacentHTML('beforeend','<button class="mDel" type="button" title="지우기" aria-label="메시지 지우기"><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>')})}}
 $('chatLog').addEventListener('click',e=>{const d=e.target.closest('.mDel');if(d){e.stopPropagation();const c=st.chat[+d.closest('[data-ci]').dataset.ci];if(!c)return;c.del=1;c.x='';save();try{roomEdit(c)}catch(x){}renderChat();if(fvOn)fvStage();return}const b=e.target.closest('.mEd');if(!b)return;e.stopPropagation();chatEdit(b.closest('[data-ci]'))});
 /* ---------- 키퍼 바 ---------- */
 const kbarH=()=>document.body.style.setProperty('--kbarh',(document.querySelector('.kbar')?.offsetHeight||0)+'px');addEventListener('resize',kbarH);
