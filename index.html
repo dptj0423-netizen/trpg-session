@@ -1172,6 +1172,7 @@ body.keeper .dlgMd{display:flex}.dlgMd button{all:unset;cursor:pointer;font-size
 /* 양쪽 맞춤 때문에 글자 사이가 벌어지지 않게 */
 .chat .m .tx,.chat .m.r2 .tx,.chat .m.r2.cont .tx,.kcBody .chat .tx{text-align:left!important;text-justify:auto!important;word-break:keep-all!important;overflow-wrap:anywhere}
 .csR{display:flex;align-items:center;gap:4px}.csR input{flex:1;min-width:0}.csR .skRoll{flex:none}
+.lbD{position:absolute;top:4px;left:34px;display:flex;gap:4px}.lbD .skRoll{width:18px!important;height:18px!important}
 </style>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/brands.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
 </head>
@@ -1915,7 +1916,8 @@ const CH8_L={str:'근력',dex:'민첩',pow:'정신',con:'건강',app:'외모',ed
 const SKDIE=i=>`<button type="button" class="skRoll g" data-skroll="${i}" data-all="0" title="일반 판정" aria-label="일반 판정">${DIE_SVG}</button><button type="button" class="skRoll p" data-skroll="${i}" data-all="1" title="보너스·패널티 판정 (+2부터 -2까지 한 번에)" aria-label="보너스·패널티 판정">${DIE_SVG}</button>`;
 /* 시트 안에서 판정: 지금 칸에 적힌 수치로 굴려 메인 채팅에 판정 카드로 올림. 결과는 채팅에서만 보여요 (시트는 그대로) */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-skroll]');if(!b)return;e.preventDefault();const g=k=>+(document.getElementById('cs_'+k)?.value||0);let n,sv;
-  if(b.dataset.skroll.startsWith('c:')){const k=b.dataset.skroll.slice(2);n=(CH8_L[k]||k);sv=g(k)}
+  if(b.dataset.skroll.startsWith('x:')){const id=b.dataset.skroll.slice(2);n=id=='seS0'?'이성':'행운';sv=parseInt($(id)?.value)||0}
+  else if(b.dataset.skroll.startsWith('c:')){const k=b.dataset.skroll.slice(2);n=(CH8_L[k]||k);sv=g(k)}
   else if(b.dataset.skroll=='r'){const ins=b.closest('.rw').querySelectorAll('input');n=nm(ins[1].value);sv=parseInt(ins[2].value)}
   else{const i=+b.dataset.skroll,[n0,base]=COC_SK[i],el=document.querySelector(`[data-skv="${i}"]`);n=n0;sv=el&&el.value.trim()!==''?+el.value:base=='DEX/2'?Math.floor(g('dex')/2):base=='EDU'?g('edu'):+base}
   const msg=$('skMsg');if(!n||!(sv>0)){if(msg)msg.textContent='기능 이름과 수치를 먼저 적어줘요.';return}if(msg)msg.textContent='';
@@ -1943,9 +1945,9 @@ function sheetEdit(npcN){npcEditN=typeof npcN=='string'?npcN:null;const o=seT(),
   <h5 class="seH">상태</h5>
   <label class="lab">능력치 (현재 / 최대)</label><div class="g3i">
    <div><label>체력</label><div class="pr">${num('seH0',o.hp[0])}/${num('seH1',o.hp[1])}</div></div>
-   <div><label>이성</label><div class="pr">${num('seS0',o.san[0])}/${num('seS1',o.san[1])}</div></div>
+   <div style="position:relative"><label>이성</label><span class="lbD">${SKDIE('x:seS0')}</span><div class="pr">${num('seS0',o.san[0])}/${num('seS1',o.san[1])}</div></div>
    <div><label>마력</label><div class="pr">${num('seM0',o.mp[0])}/${num('seM1',o.mp[1])}</div></div>
-   <div><label>행운</label>${num('seLk',o.luck||'')}</div></div>
+   <div><label>행운</label><div class="csR">${num('seLk',o.luck||'')}${SKDIE('x:seLk')}</div></div></div>
   <div class="g4i" style="margin-top:8px">${txt('sanStart','시작 이성')}${txt('db','피해 보너스')}${txt('build','체구')}</div>
   <div class="ckr"><label><input type="checkbox" id="cs_major"${ck('major')}>중상</label><label><input type="checkbox" id="cs_dying"${ck('dying')}>빈사</label><label><input type="checkbox" id="cs_tempIns"${ck('tempIns')}>일시적 광기</label><label><input type="checkbox" id="cs_indefIns"${ck('indefIns')}>장기적 광기</label></div>
   <label class="lab" for="cs_mental">현재 정신 상태</label><input id="cs_mental" value="${cv('mental')}" placeholder="예: 공포증(어둠), 망상">
