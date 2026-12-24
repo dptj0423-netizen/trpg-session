@@ -1787,7 +1787,7 @@ function chanEdit(id){const b=$('fvIt').querySelector(`[data-cid="${CSS.escape(i
   inp.addEventListener('keydown',e=>{if(e.key=='Enter'&&!e.isComposing){e.preventDefault();fin(true)}else if(e.key=='Escape')fin(false)});inp.addEventListener('blur',()=>fin(true))}
 $('chatSend').addEventListener('click',chatSend);
 /* 채팅 로그를 롤20 채팅 기록(Chat Archive) 모양 HTML로 저장 */
-async function toThumb(src){return new Promise(ok=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{try{const S=56,c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d'),w=im.naturalWidth,h=im.naturalHeight,k=Math.min(w,h);g.drawImage(im,(w-k)/2,0,k,k,0,0,S,S);ok(c.toDataURL('image/png'))}catch(e){ok('')}};im.onerror=()=>ok('');im.src=src})}
+async function toThumb(src){return new Promise(ok=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{try{const S=160,c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d'),w=im.naturalWidth,h=im.naturalHeight,k=Math.min(w,h);g.imageSmoothingQuality='high';g.drawImage(im,(w-k)/2,0,k,k,0,0,S,S);let u=c.toDataURL('image/webp',.92);if(!u.startsWith('data:image/webp'))u=c.toDataURL('image/png');ok(u)}catch(e){ok('')}};im.onerror=()=>ok('');im.src=src})}
 async function toData(src){if(src&&!/^data:image\/svg/.test(src)){const t=await toThumb(src);if(t)return t}if(!src||/^data:/.test(src))return src||'';try{const r=await fetch(new URL(src,location.href));const b=await r.blob();return await new Promise(ok=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=()=>ok('');f.readAsDataURL(b)})}catch(e){return ''}}
 async function logAll(){const loc=(st.chat||[]).filter(c=>!c.del);if(!room)return loc.slice();
   /* 방에 있으면 서버에 남은 전체 채팅을 처음부터 받아온다(화면에는 최근 300줄만 남아서) */
