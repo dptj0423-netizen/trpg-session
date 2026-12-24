@@ -1789,7 +1789,13 @@ $('chatSend').addEventListener('click',chatSend);
 /* 채팅 로그를 롤20 채팅 기록(Chat Archive) 모양 HTML로 저장 */
 async function toThumb(src){return new Promise(ok=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{try{const S=56,c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d'),w=im.naturalWidth,h=im.naturalHeight,k=Math.min(w,h);g.drawImage(im,(w-k)/2,0,k,k,0,0,S,S);ok(c.toDataURL('image/png'))}catch(e){ok('')}};im.onerror=()=>ok('');im.src=src})}
 async function toData(src){if(src&&!/^data:image\/svg/.test(src)){const t=await toThumb(src);if(t)return t}if(!src||/^data:/.test(src))return src||'';try{const r=await fetch(new URL(src,location.href));const b=await r.blob();return await new Promise(ok=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=()=>ok('');f.readAsDataURL(b)})}catch(e){return ''}}
-async function exportLog(){const cs=(st.chat||[]).slice();if(!cs.length){$('logOut').textContent='비어 있어요';setTimeout(()=>$('logOut').textContent='로그 저장',1500);return}
+async function logAll(){const loc=(st.chat||[]).filter(c=>!c.del);if(!room)return loc.slice();
+  /* 방에 있으면 서버에 남은 전체 채팅을 처음부터 받아온다(화면에는 최근 300줄만 남아서) */
+  try{const all=[];let c=Math.max(0,room.cut||0);for(let i=0;i<200;i++){const r=await rpc('get_messages',{p_code:room.code,p_after:c,p_keeper:room.keeper||null})||[];if(!r.length)break;for(const q of r){const b=q.body||{};if(b.t=='shx'||b.del)continue;const m={...b,k:q.k,at:Date.parse(q.at)||0};delete m.chn;all.push(m)}c=Math.max(...r.map(q=>q.id));if(r.length<500)break}
+    try{const need=[...new Set(all.map(m=>m.a).filter(h=>h&&!st.avs?.[h]))];for(let i=0;i<need.length;i+=50){const av=await rpc('get_avatars',{p_code:room.code,p_hashes:need.slice(i,i+50)})||[];st.avs=st.avs||{};for(const x of av)if(/^data:image\//.test(x.data))st.avs[x.hash]=x.data}}catch(e){}
+    if(!all.length)return loc.slice();const ks=new Set(all.map(m=>m.k));const lm=new Map(loc.map(m=>[m.k,m]));
+    const out=all.map(m=>{const l=lm.get(m.k);return l?{...m,...l}:m});for(const l of loc)if(!ks.has(l.k))out.push(l);return out.sort((a,b)=>(a.at||0)-(b.at||0))}catch(e){return loc.slice()}}
+async function exportLog(){$('logOut').textContent='모으는 중…';const cs=await logAll();$('logOut').textContent='로그 저장';if(!cs.length){$('logOut').textContent='비어 있어요';setTimeout(()=>$('logOut').textContent='로그 저장',1500);return}
   $('logOut').textContent='만드는 중…';const cache={},img=async src=>src?(cache[src]??=await toData(src)):'';
   const ts=t=>{if(!t)return'';const d=new Date(t);let h=d.getHours(),m=String(d.getMinutes()).padStart(2,'0');const ap=h<12?'AM':'PM';h=h%12||12;return `${d.toLocaleString('en-US',{month:'long'})} ${d.getDate()}, ${d.getFullYear()} ${h}:${m}${ap}`};
   const F='font-family: &quot;Proxima Nova&quot;, ProximaNova-Regular, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, sans-serif; font-size: 13.65px;',
