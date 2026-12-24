@@ -1982,7 +1982,7 @@ $('popIn').addEventListener('click',async e=>{const b=e.target.closest('button')
     {const c={};document.querySelectorAll('[id^="cs_"]').forEach(el=>{const k=el.id.slice(3);if(el.type=='checkbox'){if(el.checked)c[k]=1}else{const v=el.value.trim();if(v)c[k]=el.type=='number'?+v:v}});if(grow.length)c.grow=grow;const wp=rwRead('wp').filter(r=>nm(r[0]));if(wp.length)c.wp=wp;o.cs=c}if(o.main)o.main=o.main.filter(k=>k in sk);
     const old=o.items||[];o.items=rwRead('it').map(a=>a.map(x=>nm(x))).filter(a=>a[0]).map(([n,s2,d])=>({...(old.find(i=>i.n==n)||{}),n,s:s2||'',d:d||''}));
     const fs=seImg.faces;const nb=fs.find(f=>f.src)?.src||'';if((o.bust||'')!==nb){delete o.avImg}o.img=seImg.img;o.bust=nb;if(seImg.head)o.head=seImg.head;else delete o.head;o.faces=fs;if(!fs.some(f=>f.n==o.face))delete o.face;
-    if(o.avBox)await faceAvs(o);if(oldN!=null){npcShPut(o,oldN);try{npcSync(o,oldN)}catch(x){}if(oldN!==o.name){const x=(st.extra||[]).find(x=>x.n==oldN);if(x){x.n=o.name;save()}if($('chatAs').value==oldN){fvChatAs();$('chatAs').value=o.name}}npcEditN=null}else{saveAs(o);if(o===kpc&&kpc!==pc)kSync(true)}popClose();$('popIn').classList.remove('wide');renderPc();renderAll();fvChatAs();fvSheet()}});
+    if(o.avBox)await faceAvs(o);if(oldN!=null){npcShPut(o,oldN);try{npcSync(o,oldN)}catch(x){}if(oldN!==o.name){const x=(st.extra||[]).find(x=>x.n==oldN);if(x){x.n=o.name;save()}if($('chatAs').value==oldN){fvChatAs();$('chatAs').value=o.name}}npcEditN=null}else{saveAs(o);if(o===kpc&&kpc!==pc)kSync(true);if(room&&!isKeeperRoom()&&(o===pc||o===kpc))shxSend(o)}popClose();$('popIn').classList.remove('wide');renderPc();renderAll();fvChatAs();fvSheet()}});
 $('shEdit').addEventListener('click',()=>sheetEdit());
 
 /* 프사 위치 고르기 */
@@ -2888,6 +2888,11 @@ const rpc=async(fn,args)=>{const c=await sbLoad();const {data,error}=await c.rpc
 const isKeeperRoom=()=>!!(room&&room.keeper);
 const roomSave=()=>{const ps=ls.get('trpg-profiles',[]),q=ps.find(x=>x.id==window.__pf);if(q){q.room=room;ls.set('trpg-profiles',ps)}};
 function roomBody(c){const b={};for(const [k,v] of Object.entries(c))if(!['at','k','_r','_id','_ed'].includes(k))b[k]=v;b.chn=chName(c.ch||'main');return b}
+/* 친구가 자기 시트를 저장하면 키퍼에게도 보낸다(그림은 빼고). 채팅에는 안 보인다 */
+const SHX_F=['name','job','look','hp','san','mp','luck','tags','skills','main','items','cs','body','outfit'];
+async function shxSend(o){if(!room||isKeeperRoom()||!o)return;const who=o===kpc&&kpc!==pc?'kpc':'pc',v={};for(const f of SHX_F)if(o[f]!==undefined)v[f]=JSON.parse(JSON.stringify(o[f],(k,x)=>typeof x=='string'&&x.startsWith('data:')?undefined:x));
+  const at=Date.now(),k=at+'.'+Math.random().toString(36).slice(2,6);try{await rpc('post_message',{p_code:room.code,p_k:k,p_body:{t:'shx',ch:'main',who,old:o.__shxOld||o.name,v},p_gm:false,p_keeper:null});roomMark('ok')}catch(e){roomMark('bad',e)}}
+function shxApply(b){if(!isKeeperRoom()||!b.v)return;const o=b.who=='kpc'?kpc:pc;if(!o)return;for(const f of SHX_F)if(b.v[f]!==undefined)o[f]=b.v[f];fixSh(o);saveAs(o);try{renderPc();fvSheet();fvChatAs()}catch(e){}try{miniToast(`${o.name} 시트가 친구 쪽에서 바뀌었어요`)}catch(e){}}
 async function roomPost(c){if(!room||c._r)return;try{if(c.gm&&!isKeeperRoom())return;
   const id=await rpc('post_message',{p_code:room.code,p_k:c.k,p_body:roomBody(c),p_gm:!!c.gm,p_keeper:room.keeper||null});
   if(id&&id>(room.last||0)){/* 내 메시지 번호는 기억만, 다시 받지 않게 */}roomPing();roomMark('ok')}catch(e){roomMark('bad',e)}}
@@ -2900,6 +2905,7 @@ async function roomPull(){if(!room)return;if(pulling){pullAgain=true;return}pull
       st.chat=st.chat||[];const need=new Set();
       for(const r of rows){const b=r.body||{};const at=Date.parse(r.at)||Date.now();let m=st.chat.find(x=>x.k==r.k);
         if(m){if(r.edited_at){for(const [k,v] of Object.entries(b))if(k!='chn')m[k]=v;m._ed=r.edited_at}}
+        else if(b.t=='shx'){m={};try{shxApply(b)}catch(e){}}
         else{m={...b,k:r.k,at,_r:1};delete m.chn;if(m.gm&&!r.gm)delete m.gm;st.chat.push(m);got++;try{if(m.sanSet&&isKeeperRoom()){const o=[pc,kpc].find(x=>x&&x.name==m.sanSet.n);if(o){o.san=o.san||[0,0];o.san[0]=+m.sanSet.v;o.cs=o.cs||{};if(m.sanSet.flag)o.cs[m.sanSet.flag]=true;saveAs(o);try{renderPc()}catch(e){}}}}catch(e){}}
         if(b.ch&&!chans().find(x=>x.id==b.ch))st.chans.push({id:b.ch,n:String(b.chn||'탭').slice(0,12)});
         if(m.a&&!st.avs?.[m.a])need.add(m.a);room.last=Math.max(room.last||0,r.id)}
