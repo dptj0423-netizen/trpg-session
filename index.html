@@ -1171,6 +1171,7 @@ body.keeper .dlgMd{display:flex}.dlgMd button{all:unset;cursor:pointer;font-size
 .sysL{margin:6px 10px;padding:7px 10px;border-radius:8px;background:light-dark(#f3f3f3,#2a2a2c);font-size:12.5px;line-height:1.45;text-align:left}.sysL b{display:block;font-weight:700}.sysL span{display:block;color:light-dark(#555,#bbb)}.sysL.warn{background:light-dark(#fdecec,#3a2222)}.sysL.warn b{color:light-dark(#c62828,#ff8a80)}
 /* 양쪽 맞춤 때문에 글자 사이가 벌어지지 않게 */
 .chat .m .tx,.chat .m.r2 .tx,.chat .m.r2.cont .tx,.kcBody .chat .tx{text-align:left!important;text-justify:auto!important;word-break:keep-all!important;overflow-wrap:anywhere}
+.csR{display:flex;align-items:center;gap:4px}.csR input{flex:1;min-width:0}.csR .skRoll{flex:none}
 </style>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/brands.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
 </head>
@@ -1910,10 +1911,12 @@ document.addEventListener('change',e=>{const t=e.target;if(!t.matches('.rw-wp se
 document.addEventListener('click',e=>{const a=e.target.closest('[data-rwadd]');if(a){const box=document.querySelector(`[data-rw="${a.dataset.rwadd}"]`);box.insertAdjacentHTML('beforeend',rwRow(a.dataset.rwadd));box.lastElementChild.querySelector('input:not([type=checkbox])')?.focus();return}
   const d=e.target.closest('[data-rwdel]');if(d)d.closest('.rw').remove()});
 const DIE_SVG='<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2.5" y="2.5" width="11" height="11" rx="2.2"/><circle cx="5.6" cy="5.6" r=".9" fill="currentColor" stroke="none"/><circle cx="10.4" cy="10.4" r=".9" fill="currentColor" stroke="none"/><circle cx="8" cy="8" r=".9" fill="currentColor" stroke="none"/></svg>';
+const CH8_L={str:'근력',dex:'민첩',pow:'정신',con:'건강',app:'외모',edu:'교육',siz:'크기',int:'지능'};
 const SKDIE=i=>`<button type="button" class="skRoll g" data-skroll="${i}" data-all="0" title="일반 판정" aria-label="일반 판정">${DIE_SVG}</button><button type="button" class="skRoll p" data-skroll="${i}" data-all="1" title="보너스·패널티 판정 (+2부터 -2까지 한 번에)" aria-label="보너스·패널티 판정">${DIE_SVG}</button>`;
 /* 시트 안에서 판정: 지금 칸에 적힌 수치로 굴려 메인 채팅에 판정 카드로 올림. 결과는 채팅에서만 보여요 (시트는 그대로) */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-skroll]');if(!b)return;e.preventDefault();const g=k=>+(document.getElementById('cs_'+k)?.value||0);let n,sv;
-  if(b.dataset.skroll=='r'){const ins=b.closest('.rw').querySelectorAll('input');n=nm(ins[1].value);sv=parseInt(ins[2].value)}
+  if(b.dataset.skroll.startsWith('c:')){const k=b.dataset.skroll.slice(2);n=(CH8_L[k]||k);sv=g(k)}
+  else if(b.dataset.skroll=='r'){const ins=b.closest('.rw').querySelectorAll('input');n=nm(ins[1].value);sv=parseInt(ins[2].value)}
   else{const i=+b.dataset.skroll,[n0,base]=COC_SK[i],el=document.querySelector(`[data-skv="${i}"]`);n=n0;sv=el&&el.value.trim()!==''?+el.value:base=='DEX/2'?Math.floor(g('dex')/2):base=='EDU'?g('edu'):+base}
   const msg=$('skMsg');if(!n||!(sv>0)){if(msg)msg.textContent='기능 이름과 수치를 먼저 적어줘요.';return}if(msg)msg.textContent='';
   sv=Math.max(1,Math.min(99,sv));const all=b.dataset.all=='1',o=seT(),nmO=nm($('seN')?.value)||o.name;let v,vals;if(all){vals=d100(2).vals;v=vals[0]}else({v,vals}=d100(0));
@@ -1936,7 +1939,7 @@ function sheetEdit(npcN){npcEditN=typeof npcN=='string'?npcN:null;const o=seT(),
   <label class="lab" for="seJ">직업</label><input id="seJ" value="${esc(o.job||'')}" placeholder="예: 대학원생">
   <div class="g4i" style="margin-top:10px">${txt('player','플레이어')}${txt('age','나이')}${txt('sex','성별')}${txt('home','거주지')}${txt('birth','출생지')}</div>
   <label class="lab" for="seL">외형</label><textarea id="seL" rows="2">${esc(o.look||'')}</textarea>
-  <h5 class="seH">특성치 <button class="small" type="button" id="csAuto" title="특성치로 체력·마력·이성·이동력·피해 보너스·체구를 계산해요">자동 계산</button></h5><div class="g4i c3">${CH8.map(([k,l])=>`<div><label for="cs_${k}">${l}</label><input id="cs_${k}" type="number" min="0" max="999" value="${cv(k)}"></div>`).join('')}</div>
+  <h5 class="seH">특성치 <button class="small" type="button" id="csAuto" title="특성치로 체력·마력·이성·이동력·피해 보너스·체구를 계산해요">자동 계산</button></h5><div class="g4i c3">${CH8.map(([k,l])=>`<div><label for="cs_${k}">${l}</label>${k=='mov'?`<input id="cs_${k}" type="number" min="0" max="999" value="${cv(k)}">`:`<div class="csR"><input id="cs_${k}" type="number" min="0" max="999" value="${cv(k)}">${SKDIE('c:'+k)}</div>`}</div>`).join('')}</div>
   <h5 class="seH">상태</h5>
   <label class="lab">능력치 (현재 / 최대)</label><div class="g3i">
    <div><label>체력</label><div class="pr">${num('seH0',o.hp[0])}/${num('seH1',o.hp[1])}</div></div>
@@ -3281,8 +3284,9 @@ lyRender();lyList();
 {const home=document.createElement('div');home.hidden=true;home.innerHTML='<div id="fvJrn" class="fvJrn"><input id="jrQ" type="search" placeholder="이름 찾기" aria-label="캐릭터 이름 찾기" autocomplete="off"><div id="jrL"></div></div>';document.body.append(home)}
 let jrOpen=null;
 function jrObj(n){return allNpcs().find(o=>o.n==n)||npcSh(n)||{n}}
+let jrAs=null;
 function jrRender(){const L=$('jrL');if(!L||!document.querySelector('.pwin[data-w="6"]'))return;
-  const q=($('jrQ').value||'').trim().toLowerCase(),cur=$('chatAs').value,chN=new Set(allNpcs().map(o=>o.n));
+  const q=($('jrQ').value||'').trim().toLowerCase(),cur=jrAs,chN=new Set(allNpcs().map(o=>o.n));
   const it=[{n:pc.name,o:pc,g:'탐사자',t:pc.job||'PC',k:'pc'}];if(kpc&&kpc!==pc&&kpc.name)it.push({n:kpc.name,o:kpc,g:'탐사자',t:kpc.job||'KPC',k:'kpc'});
   npcNames().forEach(n=>{const o=jrObj(n);it.push({n,o,g:'NPC',t:o.t||'',k:'npc'})});
   const sh=it.filter(x=>!q||x.n.toLowerCase().includes(q));
@@ -3291,13 +3295,15 @@ function jrRender(){const L=$('jrL');if(!L||!document.querySelector('.pwin[data-
       const on=cur==x.n,op=jrOpen==x.n,o=x.o;const lk=String(o.look||'').trim(),gd=x.k=='npc'?String(o.guide||'').trim():'';
       const st_=x.k!='npc'&&o.hp?`<div class="jrSt"><span>체력 <b>${o.hp[0]}/${o.hp[1]}</b></span><span>이성 <b>${o.san[0]}/${o.san[1]}</b></span>${o.mp?`<span>마력 <b>${o.mp[0]}/${o.mp[1]}</b></span>`:''}</div>`:'';
       return `<li class="jrC${on?' on':''}${op?' op':''}"><button type="button" class="jrM" data-jas="${esc(x.n)}" title="${esc(x.n)}(으)로 말하기"><span class="jrAv">${av}</span><span class="jrT"><b>${esc(x.n)}</b>${x.t?`<span>${esc(x.t)}</span>`:''}</span>${on?'<em>말하는 중</em>':''}</button><button type="button" class="jrX" data-jop="${esc(x.n)}" aria-expanded="${op}" aria-label="${esc(x.n)} 자세히">${op?'접기':'자세히'}</button>${on?`<form class="jrSay" data-jsay="${esc(x.n)}"><input type="text" class="jrIn" placeholder="${esc(x.n)}(으)로 바로 보내기" aria-label="${esc(x.n)}(으)로 보낼 말" autocomplete="off"><button type="submit" class="small">보내기</button></form>`:''}${op?`<div class="jrD">${st_}${lk?`<p><span>외형</span>${esc(lk)}</p>`:''}${gd?`<p><span>이번 역할</span>${esc(gd)}</p>`:''}${!st_&&!lk&&!gd?'<p class="jrE">적힌 정보가 없어요.</p>':''}<div class="kEdR"><button type="button" class="small" data-jsh="${x.k}" data-jn="${esc(x.n)}">시트 열기</button>${x.k=='npc'?`<button type="button" class="small kDel" data-jdel="${esc(x.n)}" title="삭제" aria-label="${esc(x.n)} 삭제">${TRASH}</button>`:''}</div></div>`:''}</li>`}).join('')}</ul>`}).join(''):'<p class="jrE">찾는 캐릭터가 없어요.</p>';L.insertAdjacentHTML('beforeend','<button type="button" class="add jrAdd" data-jadd>+ NPC</button>')}
-$('fvJrn').addEventListener('submit',e=>{const f=e.target.closest('[data-jsay]');if(!f)return;e.preventDefault();const inp=f.querySelector('.jrIn'),t=inp.value.trim();if(!t)return;const n=f.dataset.jsay,s_=$('chatAs');if(s_.value!=n){if(![...s_.options].some(o=>o.value==n)){try{fvChatAs()}catch(x){}}s_.value=n;try{fvChatAs()}catch(x){}}const ta=$('chatTx'),keep=ta.value;ta.value=t;try{chatSend()}catch(x){console.error(x)}ta.value=keep;inp.value='';setTimeout(()=>{const g=document.querySelector('#fvJrn [data-jsay] .jrIn');if(g)g.focus()},0)});
-$('fvJrn').addEventListener('click',e=>{const a=e.target.closest('[data-jas]');if(a){const n=a.dataset.jas,s_=$('chatAs');if(![...s_.options].some(o=>o.value==n)){try{fvChatAs()}catch(x){}}s_.value=n;try{fvChatAs()}catch(x){}jrRender();$('chatTx').focus();return}
+$('fvJrn').addEventListener('submit',e=>{const f=e.target.closest('[data-jsay]');if(!f)return;e.preventDefault();const inp=f.querySelector('.jrIn'),t=inp.value.trim();if(!t)return;const n=f.dataset.jsay,s_=$('chatAs'),was=s_.value;if(s_.value!=n){if(![...s_.options].some(o=>o.value==n)){try{fvChatAs()}catch(x){}}s_.value=n}const ta=$('chatTx'),keep=ta.value;ta.value=t;try{chatSend()}catch(x){console.error(x)}ta.value=keep;s_.value=was;try{fvChatAs()}catch(x){}try{typeSet('')}catch(x){}inp.value='';setTimeout(()=>{const g=document.querySelector('#fvJrn [data-jsay] .jrIn');if(g)g.focus()},0)});
+$('fvJrn').addEventListener('click',e=>{const a=e.target.closest('[data-jas]');if(a){const n=a.dataset.jas;jrAs=jrAs==n?null:n;jrRender();setTimeout(()=>{const g=document.querySelector('#fvJrn [data-jsay] .jrIn');if(g)g.focus()},0);return}
   if(e.target.closest('[data-jadd]')){$('npcAdd2').click();return}
   const jd=e.target.closest('[data-jdel]');if(jd){const n=jd.dataset.jdel,ob=allNpcs().find(x=>x.n==n);if(ob){npcDel(ob)}else askYes(`'${n}' 시트를 삭제할까요?`,'삭제',1).then(y=>{if(!y)return;const all=npcShAll();delete all[n];ls.set('trpg-npcsh-'+S.id,all);renderAll()});return}
   const o=e.target.closest('[data-jop]');if(o){jrOpen=jrOpen==o.dataset.jop?null:o.dataset.jop;jrRender();return}
   const h=e.target.closest('[data-jsh]');if(h){if(h.dataset.jsh=='npc'){const n=h.dataset.jn;try{sheetEdit(n);popWin(n+' 시트','sheet')}catch(x){}}else openWin(1);return}});
 $('jrQ').addEventListener('input',jrRender);
+/* 저널 입력칸에서 칠 때도 그 캐릭터 이름으로 '입력 중' 표시 */
+$('fvJrn').addEventListener('input',e=>{const f=e.target.closest('[data-jsay]');if(!f||!e.target.classList.contains('jrIn'))return;try{if(!e.target.value.trim())typeSet('');else if(Date.now()-tyLast>1500){tyLast=Date.now();typeSet(f.dataset.jsay)}}catch(x){}});
 $('chatAs').addEventListener('change',()=>{try{jrRender()}catch(e){}});
 $('fvTabs').addEventListener('click',e=>{if(e.target.closest('[data-fp="6"]'))setTimeout(jrRender,0)});
 {const _r=renderAll;renderAll=function(){_r.apply(this,arguments);try{jrRender()}catch(e){}}}
