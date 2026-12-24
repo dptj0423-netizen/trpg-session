@@ -2891,7 +2891,7 @@ function roomBody(c){const b={};for(const [k,v] of Object.entries(c))if(!['at','
 /* 친구가 자기 시트를 저장하면 키퍼에게도 보낸다(그림은 빼고). 채팅에는 안 보인다 */
 const SHX_F=['name','job','look','hp','san','mp','luck','tags','skills','main','items','cs','body','outfit'];
 async function shxSend(o){if(!room||isKeeperRoom()||!o)return;const who=o===kpc&&kpc!==pc?'kpc':'pc',v={};for(const f of SHX_F)if(o[f]!==undefined)v[f]=JSON.parse(JSON.stringify(o[f],(k,x)=>typeof x=='string'&&x.startsWith('data:')?undefined:x));
-  const at=Date.now(),k=at+'.'+Math.random().toString(36).slice(2,6);try{await rpc('post_message',{p_code:room.code,p_k:k,p_body:{t:'shx',ch:'main',who,old:o.__shxOld||o.name,v},p_gm:false,p_keeper:null});roomMark('ok')}catch(e){roomMark('bad',e)}}
+  const at=Date.now(),k=at+'.'+Math.random().toString(36).slice(2,6);try{await rpc('post_message',{p_code:room.code,p_k:k,p_body:{t:'shx',ch:'main',who,old:o.__shxOld||o.name,v},p_gm:false,p_keeper:null});roomPing();roomMark('ok')}catch(e){roomMark('bad',e)}}
 function shxApply(b){if(!isKeeperRoom()||!b.v)return;const o=b.who=='kpc'?kpc:pc;if(!o)return;for(const f of SHX_F)if(b.v[f]!==undefined)o[f]=b.v[f];fixSh(o);saveAs(o);try{renderPc();fvSheet();fvChatAs()}catch(e){}try{miniToast(`${o.name} 시트가 친구 쪽에서 바뀌었어요`)}catch(e){}}
 async function roomPost(c){if(!room||c._r)return;try{if(c.gm&&!isKeeperRoom())return;
   const id=await rpc('post_message',{p_code:room.code,p_k:c.k,p_body:roomBody(c),p_gm:!!c.gm,p_keeper:room.keeper||null});
