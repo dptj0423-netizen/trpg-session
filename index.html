@@ -13,7 +13,7 @@
    COLOUR white / near-black ground, ink, grey planes, one red for sanity, secrets and danger
    TYPE Pretendard throughout, weight contrast only
    LAYOUT three columns (me | place+clues | people+memo), keeper drawer below; stacks on phone */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111111);--ink:light-dark(#141414,#ededed);--sub:light-dark(#6b6b6b,#9a9a9a);--line:light-dark(#e3e3e3,#2a2a2a);--pane:light-dark(#f6f6f6,#191919);--hov:light-dark(#ececec,#232323);--red:light-dark(#c8102e,#ff5468);--inv:light-dark(#141414,#ededed);--invk:light-dark(#ffffff,#111111)}
+:root{color-scheme:light;--bg:light-dark(#ffffff,#111111);--ink:light-dark(#141414,#ededed);--sub:light-dark(#6b6b6b,#9a9a9a);--line:light-dark(#e3e3e3,#2a2a2a);--pane:light-dark(#f6f6f6,#191919);--hov:light-dark(#ececec,#232323);--red:light-dark(#c8102e,#ff5468);--inv:light-dark(#141414,#ededed);--invk:light-dark(#ffffff,#111111)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -2893,7 +2893,10 @@ const SHX_F=['name','job','look','hp','san','mp','luck','tags','skills','main','
 async function shxSend(o){if(!room||isKeeperRoom()||!o)return;const who=o===kpc&&kpc!==pc?'kpc':'pc',v={};for(const f of SHX_F)if(o[f]!==undefined)v[f]=JSON.parse(JSON.stringify(o[f],(k,x)=>typeof x=='string'&&x.startsWith('data:')?undefined:x));
   const at=Date.now(),k=at+'.'+Math.random().toString(36).slice(2,6);try{await rpc('post_message',{p_code:room.code,p_k:k,p_body:{t:'shx',ch:'main',who,old:o.__shxOld||o.name,v},p_gm:false,p_keeper:null});roomPing();roomMark('ok')}catch(e){roomMark('bad',e)}}
 function shxApply(b){if(!isKeeperRoom()||!b.v)return;const o=b.who=='kpc'?kpc:pc;if(!o)return;for(const f of SHX_F)if(b.v[f]!==undefined)o[f]=b.v[f];fixSh(o);saveAs(o);try{renderPc();fvSheet();fvChatAs()}catch(e){}try{miniToast(`${o.name} 시트가 친구 쪽에서 바뀌었어요`)}catch(e){}}
-async function roomPost(c){if(!room||c._r)return;try{if(c.gm&&!isKeeperRoom())return;
+/* 여러 줄을 한꺼번에 보내도 순서가 안 섞이게 하나씩 차례로 보낸다 */
+let postQ=Promise.resolve();
+function roomPost(c){const r=postQ.then(()=>roomPost1(c));postQ=r.catch(()=>{});return r}
+async function roomPost1(c){if(!room||c._r)return;try{if(c.gm&&!isKeeperRoom())return;
   const id=await rpc('post_message',{p_code:room.code,p_k:c.k,p_body:roomBody(c),p_gm:!!c.gm,p_keeper:room.keeper||null});
   if(id&&id>(room.last||0)){/* 내 메시지 번호는 기억만, 다시 받지 않게 */}roomPing();roomMark('ok')}catch(e){roomMark('bad',e)}}
 async function roomEdit(c){if(!room||!c.k)return;try{await rpc('edit_message',{p_code:room.code,p_k:c.k,p_body:roomBody(c),p_keeper:room.keeper||null});roomPing()}catch(e){roomMark('bad',e)}}
