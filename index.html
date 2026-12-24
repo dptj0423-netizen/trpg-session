@@ -1173,6 +1173,7 @@ body.keeper .dlgMd{display:flex}.dlgMd button{all:unset;cursor:pointer;font-size
 .chat .m .tx,.chat .m.r2 .tx,.chat .m.r2.cont .tx,.kcBody .chat .tx{text-align:left!important;text-justify:auto!important;word-break:keep-all!important;overflow-wrap:anywhere}
 .csR{display:flex;align-items:center;gap:4px}.csR input{flex:1;min-width:0}.csR .skRoll{flex:none}
 .lbD{position:absolute;top:4px;left:34px;display:flex;gap:4px}.lbD .skRoll{width:18px!important;height:18px!important}
+.chat .mDel{all:unset;position:absolute;right:28px;top:6px;width:22px;height:22px;display:grid;place-items:center;border-radius:4px;color:var(--sub);cursor:pointer;opacity:0}.chat [data-ci]:hover>.mDel{opacity:1}.chat .mDel:hover{background:var(--hov);color:var(--red)}.chat .m.r2.cont .mDel{top:-2px}.chat .editing>.mDel{display:none}
 </style>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/brands.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
 </head>
@@ -1536,7 +1537,7 @@ function renderDoc(){const c=CH();
   $('skill').innerHTML=sk.map(n=>`<option>${esc(n)}</option>`).join('');
 }
 
-$('chatLog').addEventListener('click',e=>{const b=e.target.closest('.mEd');if(!b)return;e.stopPropagation();chatEdit(b.closest('[data-ci]'))});
+$('chatLog').addEventListener('click',e=>{const d=e.target.closest('.mDel');if(d){e.stopPropagation();const c=st.chat[+d.closest('[data-ci]').dataset.ci];if(!c)return;c.del=1;c.x='';save();try{roomEdit(c)}catch(x){}renderChat();if(fvOn)fvStage();return}const b=e.target.closest('.mEd');if(!b)return;e.stopPropagation();chatEdit(b.closest('[data-ci]'))});
 /* ---------- 키퍼 바 ---------- */
 const kbarH=()=>document.body.style.setProperty('--kbarh',(document.querySelector('.kbar')?.offsetHeight||0)+'px');addEventListener('resize',kbarH);
 $('kp').addEventListener('click',()=>{setTimeout(()=>memoFit(),50);setTimeout(kbarH,0);const on=$('kp').getAttribute('aria-pressed')!='true';$('kp').setAttribute('aria-pressed',on);document.body.classList.toggle('keeper',on);if(!on)$('tokEd').style.display='none';if(!on)$('r20').classList.remove('show');renderAll();pick(0);renderPc();fvLayout();fvRender()});
@@ -1727,13 +1728,13 @@ async function snapAv(c,quiet){if(c.a||(c.t!='pc'&&c.t!='kpc'&&c.t!='npc'))retur
   put(st);const cur=ls.get(stKey(),null);if(cur&&cur.chat){put(cur);ls.set(stKey(),cur)}else save();
   if(!quiet)renderChat();return 1}
 async function snapAll(){let n=0;for(const c of (st.chat||[]).slice())if(!c.a&&await snapAv(c,1))n++;if(n)renderChat()}
-const edB=c=>(keeper()||c.t=='pc'||(c.nk&&c.n==myNick())||(c.t=='em'&&c.n==pc.name)||(c.t=='ooc'&&!keeper()))?'<button class="mEd" type="button" title="수정" aria-label="메시지 수정"><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M11 2.5l2.5 2.5L6 12.5 3 13l.5-3z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg></button>':'';
+const edB=c=>(keeper()||c.t=='pc'||(c.nk&&c.n==myNick())||(c.t=='em'&&c.n==pc.name)||(c.t=='ooc'&&!keeper()))?'<button class="mEd" type="button" title="수정" aria-label="메시지 수정"><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M11 2.5l2.5 2.5L6 12.5 3 13l.5-3z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg></button>'+(keeper()?'<button class="mDel" type="button" title="지우기" aria-label="메시지 지우기"><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>':''):'';
 function chatEdit(row){const i=+row.dataset.ci,c=st.chat[i];if(!c||row.querySelector('.mEdBox'))return;
   if(!row.classList.contains('m'))row.innerHTML='';const ta=document.createElement('textarea');ta.className='mEdBox';ta.value=c.x||'';ta.rows=1;row.classList.add('editing');row.append(ta);
   const fit=()=>{ta.style.height='auto';ta.style.height=ta.scrollHeight+2+'px'};fit();ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length);
   let done=false;const fin=ok=>{if(done)return;done=true;const v=ta.value.trim();if(ok&&v&&v!==c.x){c.x=v;save();try{roomEdit(c)}catch(e){}}renderChat();if(fvOn)fvStage()};
   ta.addEventListener('input',fit);ta.addEventListener('keydown',e=>{if(e.key=='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();fin(true)}else if(e.key=='Escape'){e.preventDefault();fin(false)}});ta.addEventListener('blur',()=>fin(true))}
-function renderChat(){renderChans();const L=$('chatLog');const cs=(st.chat||[]).filter(c=>(c.ch||(c.t=='ooc'?'ooc':'main'))==chatCh);const atBottom=L.parentElement.scrollHeight-L.parentElement.scrollTop-L.parentElement.clientHeight<60;
+function renderChat(){if(st.chat&&st.chat.some(m=>m.del))st.chat=st.chat.filter(m=>!m.del);renderChans();const L=$('chatLog');const cs=(st.chat||[]).filter(c=>(c.ch||(c.t=='ooc'?'ooc':'main'))==chatCh);const atBottom=L.parentElement.scrollHeight-L.parentElement.scrollTop-L.parentElement.clientHeight<60;
   let prev=null;
   L.innerHTML=cs.length?cs.map(c=>{const p=prev;prev=c;
     if(c.sys){const w=/^[⚠💀]/.test(c.h||'');return `<div class="sysL${w?' warn':''}" data-ci="${st.chat.indexOf(c)}"><b>${esc(c.h||'')}</b>${c.x?`<span>${esc(c.x)}</span>`:''}</div>`}if(c.t=='desc')return `<div class="desc" data-ci="${st.chat.indexOf(c)}">${c.h?`<b>${esc(c.h)}</b>`:''}${richText(c.x)}${edB(c)}</div>`;
