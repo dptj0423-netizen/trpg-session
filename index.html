@@ -2312,6 +2312,8 @@ function cmdTarget(tok){const all=[pc,kpc!==pc?kpc:null].filter(Boolean);if(tok)
   const a=asObj();return a&&a.hp&&a!==window.__nickO?a:pc}
 const amtOf=e=>{const d=diceExpr(e);if(d)return{v:Math.max(0,d.v),r:d.r};const n=parseInt(e);return isNaN(n)?null:{v:Math.max(0,n),r:''}};
 function hpSanCmd(x){if(/^\/(하루|다음날)$/.test(x)){$('chatTx').value='';if(!keeper()){miniToast('키퍼만 쓸 수 있어요');return true}st.sanDayN=(st.sanDayN||1)+1;st.sanDay={};save();miniToast(`🌙 ${st.sanDayN}일째로 넘겼어요`);return true}
+  {const r=x.match(/^\/(\S+)\s+(이성|광기)(\s+.*)?$/);if(r&&r[1]!='이성'&&r[1]!='광기')x=`/${r[2]} ${r[1]}${r[3]||''}`}
+  x=x.replace(/(\d)D(\d)/g,'$1d$2');
   const m=x.match(/^\/(이성|광기)(?:\s+(.+))?$/);if(!m)return false;$('chatTx').value='';const K=keeper();
   const arg=(m[2]||'').trim().split(/\s+/).filter(Boolean);
   if(m[1]=='광기'){const k=arg[arg.length-1]=='요약'?'sum':arg[arg.length-1]=='실시간'?'rt':null;if(k)arg.pop();const o=K?cmdTarget(arg.join(' ')):pc;if(!o){miniToast('그런 캐릭터가 없어요');return true}madBout(o,k||'rt');return true}
