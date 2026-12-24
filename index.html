@@ -2034,13 +2034,16 @@ const pcKey=()=>'trpg-pc-'+S.id;
 const pair=v=>{if(Array.isArray(v))return[+v[0]||0,+(v[1]??v[0])||0];const m=String(v??'').match(/(\d+)\s*(?:\/\s*(\d+))?/);return m?[+m[1],+(m[2]??m[1])]:[0,0]};
 function toPc(o){if(!o||!nm(o.name))return null;const sk={};for(const [k,v] of Object.entries(o.skills||{}))if(nm(k)&&!isNaN(parseInt(v)))sk[nm(k)]=parseInt(v);
   return{name:nm(o.name),job:nm(o.job),look:nm(o.look),hp:pair(o.hp),san:pair(o.san),mp:pair(o.mp),luck:parseInt(o.luck)||0,tags:(o.status||[]).map(nm).filter(Boolean),skills:sk,main:Array.isArray(o.main)&&o.main.length?o.main.map(nm).filter(k=>k in sk):undefined,items:(o.items||[]).map(i=>typeof i=='string'?{n:nm(i),s:''}:{n:nm(i?.name||i?.n),s:nm(i?.state||i?.s),d:nm(i?.desc||i?.d)}).filter(i=>i.n)}}
+/* 시트에 빠진 칸이 있어도 화면이 멈추지 않게 기본값을 채운다 */
+function fixSh(o){if(!o||typeof o!='object')return o;for(const f of ['hp','san','mp'])if(!Array.isArray(o[f])||o[f].length<2)o[f]=[+((o[f]||[])[0])||0,+((o[f]||[])[1])||0];for(const f of ['tags','items','body','faces'])if(!Array.isArray(o[f]))o[f]=[];if(!o.skills||typeof o.skills!='object'||Array.isArray(o.skills))o.skills={};if(o.cs!=null&&typeof o.cs!='object')o.cs={};if(o.main!=null&&!Array.isArray(o.main))delete o.main;if(typeof o.name!='string')o.name=String(o.name||'');if(o.luck==null)o.luck=0;return o}
 const BLANK_PC={name:'탐사자',job:'',look:'',hp:[0,0],san:[0,0],mp:[0,0],luck:0,tags:[],skills:{},items:[]};
 function loadPc(){pc=ls.get(pcKey(),null)||(S.pc?structuredClone(S.pc):S===EX?(ls.get('trpg-pc',null)||structuredClone(PC0)):structuredClone(BLANK_PC));if(S===EX){if(pc.img===undefined&&pc.name==PC0.name)pc.img=PC0.img;if(pc.bust===undefined&&pc.name==PC0.name)pc.bust=PC0.bust;if(!pc.main&&pc.name==PC0.name)pc.main=[...PC0.main];for(const it of pc.items||[]){const z=PC0.items.find(x=>x.n==it.n);if(z&&z.d&&it.d==null)it.d=z.d}}}
-let pc;loadPc();window.__pc=()=>pc;
+let pc;loadPc();fixSh(pc);window.__pc=()=>pc;
 const kpcKey=()=>'trpg-kpc-'+S.id;
 let kpc,sheetView='pc';
 const KPC0={name:'KPC',job:'KPC',look:'',hp:[0,0],san:[0,0],mp:[0,0],luck:0,tags:[],skills:{},items:[]};
 function loadKpc(){const k=[...(S.common?.npcs||[]),...S.chapters.flatMap(c=>c.npcs||[])].find(isK);kpc=ls.get(kpcKey(),null)||(S.kpc?structuredClone(S.kpc):k?{...structuredClone(BLANK_PC),name:k.n,job:k.t||'KPC',look:k.look||''}:null);if(kpc&&S===EX&&!(kpc.hp||[])[1]){for(const f of ['hp','san','mp','luck'])kpc[f]=structuredClone(KPC0[f]);if(!Object.keys(kpc.skills||{}).length)kpc.skills={...KPC0.skills};if(!(kpc.items||[]).length)kpc.items=structuredClone(KPC0.items);if(!kpc.job||kpc.job=='KPC · 운전자')kpc.job=KPC0.job}if(kpc&&S===EX&&kpc.img===undefined&&kpc.name==KPC0.name)kpc.img=KPC0.img;if(!kpc)sheetView='pc'}
+{const _a=loadPc,_b=loadKpc;loadPc=function(){_a();fixSh(pc)};loadKpc=function(){_b();if(kpc)fixSh(kpc)}}
 const saveKpc=()=>{if(kpc){ls.set(kpcKey(),kpc);kSync()}};
 /* KPC 시트 이름을 바꾸면 시나리오 속 KPC 인물 이름도 같이 바꾼다 */
 function kSync(full){if(!kpc||!kpc.name||kpc===pc||S===EX||S._room)return false;const ks=[...(S.common?.npcs||[]),...S.chapters.flatMap(c=>c.npcs||[])].filter(isK);if(!ks.length)return false;const old=ks[0].n;
@@ -2076,7 +2079,7 @@ function renderTeList(){const o=teObj();$('teList').innerHTML=(o.body||[]).map((
 const savePc=()=>ls.set(pcKey(),pc);
 const bar=(l,v,m,cls)=>`<div class="bar${cls?' '+cls:''}${m&&v<=m/2?' low':''}"><span>${l}</span><i><s style="width:${m?Math.max(0,Math.min(100,v/m*100)):Math.max(0,Math.min(100,v))}%"></s></i><b>${m?v+' / '+m:v}</b></div>`;
 loadKpc();
-function renderPc(){const pc=SH();renderDuo();
+function renderPc(){fixSh(window.__pc());if(kpc)fixSh(kpc);const pc=SH();renderDuo();
   $('pcName').textContent=pc.name;$('pcJob').textContent=pc.job;{const o=pc;$('pcWs').innerHTML=(keeper()?' <button class="small" id="teOpen" type="button">외형·상처 편집</button>':'')}lookPut(pc,false);
   const shw=pc===kpc&&kpc!==window.__pc?.()?'kpc':'pc';$('pcBars').innerHTML=hbar(pc,shw,'hp','체력')+hbar(pc,shw,'san','이성','san')+hbar(pc,shw,'mp','마력')+(pc.luck?bar('행운',pc.luck,0,'luck'):'');
   $('pcTags').innerHTML=pc.tags.map(t=>`<span class="tag red">${esc(t)}</span>`).join('');
@@ -2976,7 +2979,7 @@ async function roomPullState(){if(!room||isKeeperRoom())return;try{const s=await
   if(S.id!=ns.id){renderAll();const sel=$('scSel'),k=list.indexOf(ns);if(sel&&k>=0){sel.value=k;sel.dispatchEvent(new Event('change'))}room.last=0;roomSave();setTimeout(roomPull,0)}else S=ns;
   if((s.st?.clr||0)>(st.clr||0)){st.chat=(st.chat||[]).filter(m=>(m.at||0)>s.st.clr);try{renderChat()}catch(e){}}
   for(const k of RSH)if(s.st&&k in s.st){if(s.st[k]==null&&(k=='rp'||k=='rc'||k=='chans'))continue;st[k]=s.st[k]}st.extra=Array.isArray(s.st?.extra)?s.st.extra:[];
-  {let ad=0;const code=room.code;for(const [f,key] of [['pcS','pc'],['kpcS','kpc']]){const v=s.st?.[f];if(!v||typeof v!='object')continue;const h=JSON.stringify(v),sk='trpg-shsync-'+key+'-'+code;if(ls.get(sk,'')===h)continue;ls.set(sk,h);if(key=='pc'){pc=structuredClone(v);savePc()}else{kpc=structuredClone(v);ls.set(kpcKey(),kpc)}ad=1}
+  {let ad=0;const code=room.code;for(const [f,key] of [['pcS','pc'],['kpcS','kpc']]){const v=s.st?.[f];if(!v||typeof v!='object')continue;const h=JSON.stringify(v),sk='trpg-shsync-'+key+'-'+code;if(ls.get(sk,'')===h)continue;ls.set(sk,h);if(key=='pc'){pc=fixSh(structuredClone(v));savePc()}else{kpc=fixSh(structuredClone(v));ls.set(kpcKey(),kpc)}ad=1}
    if(ad){if(Array.isArray(s.st?.chgL))ls.set('trpg-chgseen-'+code,s.st.chgL.map(c=>c.id));try{renderPc()}catch(e){}try{fvSheet()}catch(e){}try{fvChatAs()}catch(e){}}}
   roomChg(s.st?.chgL);
   save();renderAll();if(fvOn)fvStage()}catch(e){roomMark('bad',e)}}
